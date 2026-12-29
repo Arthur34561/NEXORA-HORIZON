@@ -1,0 +1,90 @@
+#include "HorizonCharacter.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/Controller.h"
+#include "Components/InputComponent.h"
+
+AHorizonCharacter::AHorizonCharacter()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+    GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
+
+    ThirdPersonBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("ThirdPersonBoom"));
+    ThirdPersonBoom->SetupAttachment(RootComponent);
+    ThirdPersonBoom->TargetArmLength = 360.0f;
+    ThirdPersonBoom->bUsePawnControlRotation = true;
+
+    ThirdPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("ThirdPersonCamera"));
+    ThirdPersonCamera->SetupAttachment(ThirdPersonBoom, USpringArmComponent::SocketName);
+    ThirdPersonCamera->bUsePawnControlRotation = false;
+
+    FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
+    FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
+    FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+    FirstPersonCamera->bUsePawnControlRotation = true;
+    FirstPersonCamera->SetActive(false);
+
+    bUseControllerRotationYaw = false;
+    GetCharacterMovement()->bOrientRotationToMovement = true;
+}
+
+void AHorizonCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AHorizonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AHorizonCharacter::MoveForward);
+    PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AHorizonCharacter::MoveRight);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AHorizonCharacter::StartSprint);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AHorizonCharacter::StopSprint);
+    PlayerInputComponent->BindAction(TEXT("ToggleCamera"), IE_Pressed, this, &AHorizonCharacter::ToggleCameraPerspective);
+}
+
+void AHorizonCharacter::MoveForward(float Value)
+{
+    if (Controller && !FMath::IsNearlyZero(Value))
+    {
+        const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+        AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Value);
+    }
+}
+
+void AHorizonCharacter::MoveRight(float Value)
+{
+    if (Controller && !FMath::IsNearlyZero(Value))
+    {
+        const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
+        AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
+    }
+}
+
+void AHorizonCharacter::StartSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
+}
+
+void AHorizonCharacter::StopSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AHorizonCharacter::ToggleCameraPerspective()
+{
+    bIsFirstPerson = !bIsFirstPerson;
+    FirstPersonCamera->SetActive(bIsFirstPerson);
+    ThirdPersonCamera->SetActive(!bIsFirstPerson);
+    bUseControllerRotationYaw = bIsFirstPerson;
+    GetCharacterMovement()->bOrientRotationToMovement = !bIsFirstPerson;
+}
