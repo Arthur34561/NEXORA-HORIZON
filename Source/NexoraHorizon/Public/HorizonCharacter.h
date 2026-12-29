@@ -39,6 +39,9 @@ private:
     UPROPERTY(EditAnywhere, Category="Movement")
     float SprintSpeed = 700.0f;
 
+    UPROPERTY(EditAnywhere, Category="NEXORA|Vehicle", meta=(ClampMin="100.0"))
+    float VehicleInteractionRange = 450.0f;
+
     bool bIsFirstPerson = false;
 
     void MoveForward(float Value);
@@ -47,4 +50,5 @@ private:
     void StartSprint();
     void StopSprint();
     void ToggleCameraPerspective();
+    void InteractWithVehicle();
 };
