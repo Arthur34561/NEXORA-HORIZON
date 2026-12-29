@@ -158,11 +158,21 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 
 
 ## Décima terceira camada: comércio, estoque e inventário
-- Catálogo fictício do Mercado Silva: pão, leite, maçã, água e sabão.
-- Catálogo fictício da Oficina Costa: pneu, bateria e peça de motor.
+- Catálogo fictício do Mercado Silva e da Oficina Costa.
 - Cada loja mantém estoque inicial de 20 unidades por produto; estoque e inventário dos moradores são persistidos.
 - PurchaseProduct valida morador, empresa, categoria do produto, quantidade (1–20), estoque e saldo antes de concluir a compra.
 - Uma compra aprovada debita o morador, credita a loja, reduz o estoque e adiciona os itens ao inventário individual.
 - O livro-caixa registra a saída do morador e a entrada da empresa.
 - SaveGame versão 5; versões anteriores continuam aceitas. Consultas Blueprint: GetShopCatalog, GetNPCItemQuantity e GetBusinessStock.
-- A API está pronta para ser conectada a uma interface Blueprint; ainda não existem balcões físicos, animação, UI de loja ou compras autônomas dos NPCs.
+- A API está pronta para ser conectada a uma interface Blueprint; ainda não existem balcões físicos ou UI final de loja.
+
+## Décima quarta camada: compras autônomas dos moradores
+- Moradores adultos podem decidir visitar o Mercado Silva no período simulado entre 17h e 21h, fora do horário de trabalho.
+- A decisão usa o inventário persistente: quando a reserva de pão e maçã está abaixo de duas unidades, o morador seleciona uma compra de dois pães.
+- O morador recebe um destino de navegação para o mercado e só conclui a compra ao chegar a até 180 cm do ponto comercial.
+- A compra usa PurchaseProduct, portanto valida saldo e estoque, atualiza carteira, caixa da empresa, estoque e inventário sem duplicar a lógica financeira.
+- Cada morador realiza no máximo uma tentativa por dia simulado; o produto pendente e o último dia de compra são persistidos.
+- Uma compra concluída cria um evento na memória individual do morador.
+- SaveGame versão 6; versões 1–5 continuam aceitas. Saves antigos inicializam o estado de compras sem criar compras retroativas.
+- Limites: o comportamento é uma rotina determinística simples, não uma IA de necessidades completa. Ainda não há consumo automático de alimentos, variedade de lojas, carrinhos, animação de compra, fila, reposição de estoque ou interface visual de comércio.
+- A movimentação depende de NavMesh configurada; sem rota navegável, o protótipo mantém o deslocamento direto já existente.
