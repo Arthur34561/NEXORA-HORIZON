@@ -173,6 +173,12 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Population")
     bool IsEnrolledInSchool(const FString& NPCId) const;
 
+    UFUNCTION(BlueprintPure, Category="NEXORA|Economy")
+    bool GetNPCBalance(const FString& NPCId, float& OutBalance) const;
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|Economy")
+    bool GetBusinessBalance(const FString& BusinessId, float& OutBalance) const;
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -186,6 +192,10 @@ private:
     void UpdateSocialInteractions();
     void UpdateFamilyInteractions();
     void UpdateNPCMilestones(bool bInitializeMissing = false);
+    void InitializeEconomy();
+    void UpdateEconomyClock();
+    void ProcessDailyEconomy();
+    float GetDailySalary(const FHorizonNPCProfile& Profile) const;
     bool AreFamilyMembers(const FHorizonNPCProfile& A, const FHorizonNPCProfile& B) const;
     void LoadSocialData();
     void SaveSocialData();
@@ -216,6 +226,16 @@ private:
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Memory")
     TArray<FHorizonSavedNPCMilestoneState> NPCMilestoneStates;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Economy")
+    TArray<FHorizonSavedNPCFinanceState> NPCFinanceStates;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Economy")
+    TArray<FHorizonSavedBusinessFinanceState> BusinessFinanceStates;
+
+    int64 EconomyDayNumber = 0;
+    float PreviousEconomyTimeOfDay = 0.0f;
+    bool bHasPreviousEconomyTime = false;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
     TArray<TObjectPtr<AHorizonResidentNPC>> SpawnedResidents;
