@@ -179,6 +179,18 @@ struct FHorizonSavedNPCShoppingState
     FString PendingProductId;
 };
 
+USTRUCT(BlueprintType)
+struct FHorizonNPCNeedsState
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString NPCId;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Hunger = 100.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Energy = 100.0f;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -186,7 +198,7 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 6;
+    int32 SaveVersion = 7;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
@@ -217,4 +229,7 @@ public:
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedNPCShoppingState> SavedNPCShoppingStates;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonNPCNeedsState> SavedNPCNeedsStates;
 };
