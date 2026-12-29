@@ -24,6 +24,7 @@ void AHorizonPopulationManager::BeginPlay()
     CreateDemoPopulation();
     LoadSocialData();
     InitializeEconomy();
+    InitializeCommerce();
     SpawnDemoResidences();
     SpawnDemoResidents();
 
@@ -148,7 +149,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || (SaveData->SaveVersion != 1 && SaveData->SaveVersion != 2 && SaveData->SaveVersion != 3 && SaveData->SaveVersion != 4))
+    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 5))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -247,6 +248,11 @@ void AHorizonPopulationManager::LoadSocialData()
         {
             NextEconomyTransactionSequence = FMath::Max(NextEconomyTransactionSequence, Transaction.Sequence + 1);
         }
+        if (SaveData->SaveVersion >= 5)
+        {
+            BusinessStocks = SaveData->SavedBusinessStocks;
+            NPCInventories = SaveData->SavedNPCInventories;
+        }
     }
 
     UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
@@ -264,7 +270,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 4;
+    SaveData->SaveVersion = 5;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -284,6 +290,8 @@ void AHorizonPopulationManager::SaveSocialData()
     SaveData->SavedBusinessFinanceStates = BusinessFinanceStates;
     SaveData->EconomyDayNumber = EconomyDayNumber;
     SaveData->SavedEconomyTransactions = EconomyTransactions;
+    SaveData->SavedBusinessStocks = BusinessStocks;
+    SaveData->SavedNPCInventories = NPCInventories;
 
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
