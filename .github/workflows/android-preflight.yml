@@ -95,6 +95,16 @@ jobs:
           grep -q 'AutoPerformanceEnabled' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'AutoPerformanceButton' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'ViewDistanceQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
+          test -f Source/NexoraHorizon/Public/HorizonResidentialHouse.h
+          test -f Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
+          test -f Source/NexoraHorizon/Public/HorizonHouseInterior.h
+          test -f Source/NexoraHorizon/Private/HorizonHouseInterior.cpp
+          grep -q 'OwnerNPCId' Source/NexoraHorizon/Public/HorizonResidentialHouse.h
+          grep -q 'InteriorLoadDistance' Source/NexoraHorizon/Public/HorizonResidentialHouse.h
+          grep -q 'InteriorUnloadDistance' Source/NexoraHorizon/Public/HorizonResidentialHouse.h
+          grep -q 'UpdateDistanceState' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
+          grep -q 'SpawnActor<AHorizonHouseInterior>' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
+          grep -q 'ApplyDetailLevel' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           grep -q 'ShadowQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'FpsLimit' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           echo "OK: runtime city, player, UMG touch actions and HUD setup"
@@ -113,6 +123,10 @@ jobs:
               Path("Source/NexoraHorizon/Public/HorizonMobileHUD.h"),
               Path("Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonVehiclePawn.h"),
+              Path("Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonResidentialHouse.h"),
+              Path("Source/NexoraHorizon/Private/HorizonHouseInterior.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonHouseInterior.h"),
           ]
           pairs = {"{": "}", "(": ")", "[": "]"}
           for path in files:
