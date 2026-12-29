@@ -22,7 +22,8 @@ struct FHorizonBubbleParticle
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHorizonOxygenChanged, float, OxygenPercent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FHorizonOxygenDepleted);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FHorizonSwimAnimationUpdate, float, HorizontalSpeed, float, VerticalSpeed, bool, bIsUnderwater);\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterSurfaceChanged, bool, bNearSurface, float, CurrentDepth);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FHorizonSwimAnimationUpdate, float, HorizontalSpeed, float, VerticalSpeed, bool, bIsUnderwater);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterSurfaceChanged, bool, bNearSurface, float, CurrentDepth);
 
 UCLASS(ClassGroup=(NEXORA), meta=(BlueprintSpawnableComponent))
 class NEXORAHORIZON_API UHorizonWaterInteractionComponent : public UActorComponent
@@ -39,7 +40,13 @@ public:
     bool IsUnderwater() const { return bUnderwater; }
 
     UFUNCTION(BlueprintPure, Category="NEXORA|Water")
-    float GetCurrentWaterDepth() const { return CurrentWaterDepth; }\n\n    UFUNCTION(BlueprintPure, Category="NEXORA|Water|Surface")\n    bool IsNearWaterSurface() const { return bNearSurface; }\n\n    UFUNCTION(BlueprintPure, Category="NEXORA|Water|Surface")\n    float GetDistanceToWaterSurface() const { return CurrentWaterDepth; }
+    float GetCurrentWaterDepth() const { return CurrentWaterDepth; }
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|Water|Surface")
+    bool IsNearWaterSurface() const { return bNearSurface; }
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|Water|Surface")
+    float GetDistanceToWaterSurface() const { return CurrentWaterDepth; }
 
     UFUNCTION(BlueprintPure, Category="NEXORA|Water|Oxygen")
     float GetOxygenPercent() const { return OxygenPercent; }
@@ -48,7 +55,13 @@ public:
     void ApplySwimInput(float Forward, float Right, float Vertical);
 
     UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Swimming")
-    void SetSwimSpeed(float NewSpeed);\n\n    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Depth Control")\n    void SetTargetWaterDepth(float TargetDepth);\n\n    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Depth Control")\n    void ClearTargetWaterDepth();
+    void SetSwimSpeed(float NewSpeed);
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Depth Control")
+    void SetTargetWaterDepth(float TargetDepth);
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Depth Control")
+    void ClearTargetWaterDepth();
 
     UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Oxygen")
     void RefillOxygen();
@@ -63,7 +76,10 @@ public:
     FHorizonOxygenDepleted OnOxygenDepleted;
 
     UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Animation")
-    FHorizonSwimAnimationUpdate OnSwimAnimationUpdate;\n\n    UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Surface")\n    FHorizonWaterSurfaceChanged OnWaterSurfaceChanged;
+    FHorizonSwimAnimationUpdate OnSwimAnimationUpdate;
+
+    UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Surface")
+    FHorizonWaterSurfaceChanged OnWaterSurfaceChanged;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Detection", meta=(ClampMin="0.05", ClampMax="2.0"))
     float DetectionInterval = 0.25f;
@@ -131,7 +147,9 @@ private:
     void SpawnBubble();
     void UpdateWaterAudio(bool bWasInWater, bool bWasUnderwater);
     void UpdateBreathAudio(float DeltaTime);
-    void UpdateSwimAnimation(float DeltaTime);\n    void UpdateDepthHold();\n    void UpdatePostProcessTransition(float DeltaTime);
+    void UpdateSwimAnimation(float DeltaTime);
+    void UpdateDepthHold();
+    void UpdatePostProcessTransition(float DeltaTime);
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
     TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
@@ -141,13 +159,17 @@ private:
     TArray<FHorizonBubbleParticle> BubbleParticles;
     float BubbleSpawnAccumulator = 0.0f;
     float BreathAudioAccumulator = 0.0f;
-    float AnimationUpdateAccumulator = 0.0f;\n    float TargetWaterDepth = 0.0f;\n    float TargetPostProcessBlend = 0.0f;
+    float AnimationUpdateAccumulator = 0.0f;
+    float TargetWaterDepth = 0.0f;
+    float TargetPostProcessBlend = 0.0f;
 
     float DetectionAccumulator = 0.0f;
     float OxygenEventAccumulator = 0.0f;
     float CurrentWaterDepth = 0.0f;
     float OxygenPercent = 100.0f;
     bool bInWater = false;
-    bool bUnderwater = false;\n    bool bNearSurface = false;\n    bool bDepthHoldActive = false;
+    bool bUnderwater = false;
+    bool bNearSurface = false;
+    bool bDepthHoldActive = false;
     bool bOxygenDepletedBroadcast = false;
 };
