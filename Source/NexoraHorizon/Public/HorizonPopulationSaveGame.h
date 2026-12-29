@@ -102,6 +102,33 @@ struct FHorizonSavedBusinessFinanceState
     float CashBalance = 2500.0f;
 };
 
+USTRUCT(BlueprintType)
+struct FHorizonEconomyTransaction
+{
+    GENERATED_BODY()
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString AccountId;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString RelatedAccountId;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FText Category;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FText Description;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Amount = 0.0f;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int64 DayNumber = 0;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int64 Sequence = 0;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -128,4 +155,7 @@ public:
 
     UPROPERTY(SaveGame)
     int64 EconomyDayNumber = 0;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonEconomyTransaction> SavedEconomyTransactions;
 };
