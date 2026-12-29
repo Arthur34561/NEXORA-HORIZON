@@ -50,6 +50,7 @@ void AHorizonWeatherController::OnConstruction(const FTransform& Transform)
 
 void AHorizonWeatherController::ApplyWeather()
 {
+    bWeatherTransitionActive = false;
     ApplySettings();
     if (Weather != EHorizonWeather::Storm)
     {
