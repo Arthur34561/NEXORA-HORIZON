@@ -75,6 +75,27 @@ struct FHorizonNPCProfile
 };
 
 USTRUCT(BlueprintType)
+struct FHorizonSocialBond
+{
+    GENERATED_BODY()
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    FString NPCIdA;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    FString NPCIdB;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    float Familiarity = 0.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    float Friendship = 0.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    int32 InteractionCount = 0;
+};
+
+USTRUCT(BlueprintType)
 struct FHorizonBusinessRecord
 {
     GENERATED_BODY()
@@ -112,6 +133,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Economy")
     TArray<FHorizonBusinessRecord> Businesses;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    TArray<FHorizonSocialBond> SocialBonds;
+
     UFUNCTION(BlueprintCallable, Category="NEXORA|Population")
     bool GetNPCProfile(const FString& NPCId, FHorizonNPCProfile& OutProfile) const;
 
@@ -133,6 +157,7 @@ private:
     void SpawnDemoResidences();
     void SpawnDemoResidents();
     void UpdateResidentSchedules();
+    void UpdateSocialInteractions();
     FVector GetHomeLocation(const FHorizonNPCProfile& Profile) const;
     bool GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const;
 
@@ -146,6 +171,10 @@ private:
     float FallbackTimeOfDay = 0.32f;
 
     float ScheduleRefreshAccumulator = 0.0f;
+    float SocialRefreshAccumulator = 0.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Social")
+    TMap<FString, float> LastSocialInteractionTimes;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
     TArray<TObjectPtr<AHorizonResidentNPC>> SpawnedResidents;
