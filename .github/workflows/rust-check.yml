@@ -1,0 +1,23 @@
+name: Rust prototype check
+
+on:
+  push:
+    branches:
+      - rust/0.1.0-prototype
+  pull_request:
+    branches:
+      - rust/0.1.0-prototype
+  workflow_dispatch:
+
+jobs:
+  cargo-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+      - name: Check project
+        run: cargo check --all-targets
