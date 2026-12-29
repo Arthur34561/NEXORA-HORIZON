@@ -108,6 +108,9 @@ struct FHorizonSocialBond
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
     FText LastDialogueLine;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    FText RelationshipStage;
 };
 
 USTRUCT(BlueprintType)
