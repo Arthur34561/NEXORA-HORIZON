@@ -124,7 +124,7 @@ fn setup_world(
         transform: Transform::from_xyz(-30.0, 45.0, 20.0)
             .looking_at(Vec3::ZERO, Vec3::Y),
         ..default()
-    }, RenderLayers::layer(0).with(1));
+    }, RenderLayers::layer(0).with(1)));
 
     let grass = materials.add(StandardMaterial {
         base_color: Color::rgb(0.16, 0.34, 0.19),
@@ -132,12 +132,12 @@ fn setup_world(
         metallic: 0.0,
         ..default()
     });
-    commands.spawn(PbrBundle {
+    commands.spawn((PbrBundle {
         mesh: meshes.add(Plane3d::default().mesh().size(180.0, 180.0)),
         material: grass,
         transform: Transform::from_xyz(0.0, -0.15, 0.0),
         ..default()
-    }, RenderLayers::layer(1));
+    }, RenderLayers::layer(1)));
 
     let road = materials.add(StandardMaterial {
         base_color: Color::rgb(0.12, 0.13, 0.15),
