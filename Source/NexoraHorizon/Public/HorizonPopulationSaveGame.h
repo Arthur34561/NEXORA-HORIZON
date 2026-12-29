@@ -31,6 +31,30 @@ struct FHorizonSavedSocialBond
     FText RelationshipStage;
 };
 
+USTRUCT(BlueprintType)
+struct FHorizonNPCMemoryEvent
+{
+    GENERATED_BODY()
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString NPCId;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString RelatedNPCId;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FText EventType;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FText Summary;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int64 TimestampUtc = 0;
+
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int64 Sequence = 0;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -38,8 +62,11 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 1;
+    int32 SaveVersion = 2;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonNPCMemoryEvent> SavedMemoryEvents;
 };
