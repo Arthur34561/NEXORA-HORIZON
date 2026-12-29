@@ -910,7 +910,7 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
                 HomeAction = EHorizonHomeInteraction::Eating;
                 Activity = FText::FromString(TEXT("Jantando"));
             }
-            else if (Hour >= 19.5f && Hour < 21.0f)
+            else if (Hour >= 19.5f && Hour < 21.0f && Energy < 100.0f)
             {
                 HomeAction = EHorizonHomeInteraction::Sitting;
                 Activity = FText::FromString(TEXT("Descansando na sala"));
