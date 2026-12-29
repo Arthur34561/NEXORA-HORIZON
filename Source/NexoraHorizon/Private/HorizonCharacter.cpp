@@ -134,3 +134,33 @@ void AHorizonCharacter::InteractWithVehicle()
         }
     }
 }
+
+void AHorizonCharacter::MobileJumpPressed()
+{
+    Jump();
+}
+
+void AHorizonCharacter::MobileJumpReleased()
+{
+    StopJumping();
+}
+
+void AHorizonCharacter::MobileSprintPressed()
+{
+    StartSprint();
+}
+
+void AHorizonCharacter::MobileSprintReleased()
+{
+    StopSprint();
+}
+
+void AHorizonCharacter::MobileToggleCamera()
+{
+    ToggleCameraPerspective();
+}
+
+void AHorizonCharacter::MobileInteract()
+{
+    InteractWithVehicle();
+}
