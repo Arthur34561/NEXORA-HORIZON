@@ -103,3 +103,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O slot é local ao dispositivo/instalação e não sincroniza automaticamente entre aparelhos. Um encerramento forçado pode perder alterações ainda não gravadas.
 - Esta camada persiste somente vínculos sociais; idade, posição, agenda, inventário, economia e estado geral dos NPCs ainda não são salvos.
 - O código precisa ser compilado e validado no Unreal Engine 5.4. O preflight do GitHub verifica padrões estáticos, não substitui a execução do jogo.
+
+
+## Oitava camada: memória de acontecimentos individuais
+- Cada NPC mantém uma linha do tempo local de acontecimentos sociais importantes, identificados por NPCId.
+- Conversas registram quem participou, o assunto resumido, o tipo de evento e a data/hora UTC do registro.
+- Mudanças de estágio da amizade geram um marco separado na memória dos dois participantes.
+- Cada NPC conserva no máximo 12 eventos recentes; eventos antigos daquele NPC são descartados para manter o tamanho do SaveGame controlado.
+- A memória pode ser consultada pelo ID com GetNPCMemoryEvents; o retorno apresenta os eventos mais recentes primeiro.
+- O formato SaveGame foi atualizado para versão 2, mantendo leitura dos salvamentos versão 1 (que continham somente vínculos sociais).
+- Esta camada ainda registra acontecimentos sociais, não memórias narrativas livres, decisões, emoções, eventos de trabalho, escola ou vida familiar.
