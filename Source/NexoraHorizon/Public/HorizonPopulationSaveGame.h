@@ -55,6 +55,30 @@ struct FHorizonNPCMemoryEvent
     int64 Sequence = 0;
 };
 
+USTRUCT()
+struct FHorizonSavedNPCMilestoneState
+{
+    GENERATED_BODY()
+
+    UPROPERTY(SaveGame)
+    FString NPCId;
+
+    UPROPERTY(SaveGame)
+    int32 Age = 0;
+
+    UPROPERTY(SaveGame)
+    FText JobTitle;
+
+    UPROPERTY(SaveGame)
+    FString EmployerBusinessId;
+
+    UPROPERTY(SaveGame)
+    FString SchoolId;
+
+    UPROPERTY(SaveGame)
+    FText SchoolName;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -62,11 +86,14 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 2;
+    int32 SaveVersion = 3;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonNPCMemoryEvent> SavedMemoryEvents;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedNPCMilestoneState> SavedNPCMilestoneStates;
 };
