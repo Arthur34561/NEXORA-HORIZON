@@ -53,6 +53,20 @@ void AHorizonGameMode::BeginPlay()
     }
 }
 
+
+void AHorizonGameMode::PostLogin(APlayerController* NewPlayer)
+{
+    Super::PostLogin(NewPlayer);
+
+    if (IsValid(NewPlayer))
+    {
+        if (UHorizonMobileHUD* MobileHUD = CreateWidget<UHorizonMobileHUD>(NewPlayer, UHorizonMobileHUD::StaticClass()))
+        {
+            MobileHUD->AddToPlayerScreen(10);
+        }
+    }
+}
+
 AActor* AHorizonGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
     if (IsValid(RuntimePlayerStart))
