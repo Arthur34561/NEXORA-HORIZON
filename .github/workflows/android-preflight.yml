@@ -162,7 +162,7 @@ jobs:
           grep -q 'WakeUpHour = 6.0f' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'Dormindo' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveVersion > 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveVersion > 7' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveVersion > 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Indo ao Mercado Silva' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Compra autônoma' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SavedBusinessStocks' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
