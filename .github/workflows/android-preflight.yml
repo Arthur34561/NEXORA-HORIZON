@@ -81,6 +81,12 @@ jobs:
           grep -q 'GConfig->SetFloat' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'GConfig->Flush' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'UserSettings->SaveSettings' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'SetViewDistanceQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'SetShadowQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'SetFrameRateLimit' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'ViewDistanceQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
+          grep -q 'ShadowQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
+          grep -q 'FpsLimit' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           echo "OK: runtime city, player, UMG touch actions and HUD setup"
 
       - name: Check source delimiters and project JSON
