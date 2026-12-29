@@ -169,6 +169,7 @@ public:
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
     void CreateDemoPopulation();
@@ -176,6 +177,8 @@ private:
     void SpawnDemoResidents();
     void UpdateResidentSchedules();
     void UpdateSocialInteractions();
+    void LoadSocialData();
+    void SaveSocialData();
     FVector GetHomeLocation(const FHorizonNPCProfile& Profile) const;
     bool GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const;
 
@@ -190,6 +193,8 @@ private:
 
     float ScheduleRefreshAccumulator = 0.0f;
     float SocialRefreshAccumulator = 0.0f;
+    float SocialSaveAccumulator = 0.0f;
+    bool bSocialDataDirty = false;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Social")
     TMap<FString, float> LastSocialInteractionTimes;
