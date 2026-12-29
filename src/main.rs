@@ -12,6 +12,26 @@ struct MoveControl(Vec2);
 #[derive(Component)]
 struct JumpControl;
 
+#[derive(Component)]
+struct NpcRoutine {
+    home: Vec3,
+    workplace: Vec3,
+    phase: f32,
+}
+
+#[derive(Component)]
+struct Vehicle;
+
+#[derive(Component)]
+struct Door {
+    open: bool,
+}
+
+#[derive(Resource, Default)]
+struct VehicleState {
+    driving: bool,
+}
+
 #[derive(Component, Default)]
 struct PlayerPhysics {
     vertical_velocity: f32,
@@ -32,6 +52,7 @@ fn main() {
     App::new()
         .insert_resource(MovementSettings { speed: 8.0 })
         .insert_resource(CameraOrbit { yaw: 0.0, pitch: 0.0 })
+        .init_resource::<VehicleState>()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: "NEXORA: HORIZON — Rust Edition | Movement Prototype".to_string(),
@@ -41,7 +62,7 @@ fn main() {
             ..default()
         }))
         .add_systems(Startup, setup_world)
-        .add_systems(Update, (player_movement, camera_touch_look, camera_follow))
+        .add_systems(Update, (player_movement, camera_touch_look, camera_follow, npc_routines, vehicle_system, door_interaction))
         .run();
 }
 
@@ -127,6 +148,7 @@ fn setup_world(
         }
     }
 
+    spawn_world_systems(&mut commands, &mut meshes, &mut materials);
     spawn_mobile_controls(&mut commands);
 
     let player_material = materials.add(Color::rgb(0.12, 0.55, 0.95).into());
@@ -202,6 +224,139 @@ fn player_movement(
     }
 }
 
+
+
+fn spawn_world_systems(
+    commands: &mut Commands,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<StandardMaterial>>,
+) {
+    // Three named prototype residents with simple home/work routines.
+    let npc_specs = [
+        ("Lia", Vec3::new(-38.0, 1.0, -34.0), Vec3::new(-18.0, 1.0, -8.0), Color::rgb(0.82, 0.38, 0.62)),
+        ("Noah", Vec3::new(39.0, 1.0, -36.0), Vec3::new(18.0, 1.0, -9.0), Color::rgb(0.32, 0.68, 0.86)),
+        ("Maya", Vec3::new(-39.0, 1.0, 36.0), Vec3::new(-18.0, 1.0, 9.0), Color::rgb(0.88, 0.68, 0.28)),
+    ];
+    for (index, (_name, home, workplace, color)) in npc_specs.into_iter().enumerate() {
+        let material = materials.add(color.into());
+        commands.spawn((
+            PbrBundle {
+                mesh: meshes.add(Capsule3d::new(0.45, 1.0)),
+                material,
+                transform: Transform::from_translation(home),
+                ..default()
+            },
+            NpcRoutine { home, workplace, phase: index as f32 * 2.1 },
+        ));
+    }
+
+    // Simple drivable greybox car near the player start.
+    let car_material = materials.add(Color::rgb(0.78, 0.16, 0.12).into());
+    commands.spawn((
+        PbrBundle {
+            mesh: meshes.add(Cuboid::new(2.2, 1.0, 4.0)),
+            material: car_material,
+            transform: Transform::from_xyz(5.0, 0.65, 8.0),
+            ..default()
+        },
+        Vehicle,
+    ));
+
+    // An interactive door used to prototype enterable building interactions.
+    let door_material = materials.add(Color::rgb(0.34, 0.19, 0.09).into());
+    commands.spawn((
+        PbrBundle {
+            mesh: meshes.add(Cuboid::new(1.8, 2.8, 0.18)),
+            material: door_material,
+            transform: Transform::from_xyz(8.0, 1.25, -2.0),
+            ..default()
+        },
+        Door { open: false },
+    ));
+}
+
+fn npc_routines(time: Res<Time>, mut npcs: Query<(&mut Transform, &NpcRoutine)>) {
+    let clock = time.elapsed_seconds();
+    for (mut transform, routine) in &mut npcs {
+        // Residents alternate between home and workplace on a repeating schedule.
+        let progress = ((clock / 18.0 + routine.phase).sin() + 1.0) * 0.5;
+        let target = routine.home.lerp(routine.workplace, progress);
+        transform.translation = transform.translation.lerp(target, 0.025);
+        let direction = routine.workplace - routine.home;
+        if direction.length_squared() > 0.01 {
+            transform.rotation = Quat::from_rotation_y(direction.x.atan2(-direction.z));
+        }
+    }
+}
+
+fn vehicle_system(
+    time: Res<Time>,
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut state: ResMut<VehicleState>,
+    mut player: Query<&mut Transform, (With<Player>, Without<Vehicle>)>,
+    mut vehicles: Query<&mut Transform, (With<Vehicle>, Without<Player>)>,
+) {
+    let (Ok(mut player_transform), Ok(mut vehicle_transform)) =
+        (player.get_single_mut(), vehicles.get_single_mut())
+    else {
+        return;
+    };
+
+    if keyboard.just_pressed(KeyCode::KeyF) {
+        if state.driving {
+            state.driving = false;
+            player_transform.translation = vehicle_transform.translation + Vec3::new(2.0, 0.0, 0.0);
+        } else if player_transform.translation.distance(vehicle_transform.translation) < 4.5 {
+            state.driving = true;
+            player_transform.translation = vehicle_transform.translation + Vec3::Y;
+        }
+    }
+
+    if state.driving {
+        let mut throttle = 0.0;
+        let mut steering = 0.0;
+        if keyboard.pressed(KeyCode::KeyW) || keyboard.pressed(KeyCode::ArrowUp) { throttle += 1.0; }
+        if keyboard.pressed(KeyCode::KeyS) || keyboard.pressed(KeyCode::ArrowDown) { throttle -= 1.0; }
+        if keyboard.pressed(KeyCode::KeyA) || keyboard.pressed(KeyCode::ArrowLeft) { steering += 1.0; }
+        if keyboard.pressed(KeyCode::KeyD) || keyboard.pressed(KeyCode::ArrowRight) { steering -= 1.0; }
+
+        vehicle_transform.rotate_y(steering * time.delta_seconds() * 1.6);
+        let forward = vehicle_transform.forward();
+        vehicle_transform.translation += forward * throttle * 14.0 * time.delta_seconds();
+        vehicle_transform.translation.x = vehicle_transform.translation.x.clamp(-82.0, 82.0);
+        vehicle_transform.translation.z = vehicle_transform.translation.z.clamp(-82.0, 82.0);
+        player_transform.translation = vehicle_transform.translation + Vec3::Y;
+        player_transform.rotation = vehicle_transform.rotation;
+    }
+}
+
+fn door_interaction(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    player: Query<&Transform, With<Player>>,
+    mut doors: Query<(&mut Transform, &mut Door)>,
+) {
+    if !keyboard.just_pressed(KeyCode::KeyE) {
+        return;
+    }
+    let Ok(player_transform) = player.get_single() else { return; };
+
+    let mut nearest: Option<(f32, Mut<Transform>, Mut<Door>)> = None;
+    for (door_transform, door) in &mut doors {
+        let distance = player_transform.translation.distance(door_transform.translation);
+        if distance < 3.8 && nearest.as_ref().map_or(true, |(best, _, _)| distance < *best) {
+            nearest = Some((distance, door_transform, door));
+        }
+    }
+
+    if let Some((_distance, mut transform, mut door)) = nearest {
+        door.open = !door.open;
+        transform.rotation = if door.open {
+            Quat::from_rotation_y(1.25)
+        } else {
+            Quat::IDENTITY
+        };
+    }
+}
 
 fn spawn_mobile_controls(commands: &mut Commands) {
     spawn_control_button(commands, "▲", Vec2::new(0.0, -1.0), 76.0, 142.0);
