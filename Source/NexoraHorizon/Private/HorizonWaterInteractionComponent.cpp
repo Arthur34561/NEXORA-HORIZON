@@ -64,7 +64,7 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
     UpdateOxygen(DeltaTime);
     UpdateBubbleParticles(DeltaTime);
     UpdateBreathAudio(DeltaTime);
-    UpdateSwimAnimation(DeltaTime);
+    UpdateSwimAnimation(DeltaTime);\n    UpdateDepthHold();\n    UpdatePostProcessTransition(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
@@ -107,7 +107,7 @@ void UHorizonWaterInteractionComponent::ApplySwimInput(float Forward, float Righ
     Character->AddMovementInput(FVector::UpVector, FMath::Clamp(Vertical, -1.0f, 1.0f));
 }
 
-void UHorizonWaterInteractionComponent::RefillOxygen()
+void UHorizonWaterInteractionComponent::SetTargetWaterDepth(float NewTargetDepth)\n{\n    const float MaximumDepth = CurrentWaterBody.IsValid() ? FMath::Max(0.0f, CurrentWaterBody->Depth) : 10000.0f;\n    TargetWaterDepth = FMath::Clamp(NewTargetDepth, 0.0f, MaximumDepth);\n    bDepthHoldActive = true;\n}\n\nvoid UHorizonWaterInteractionComponent::ClearTargetWaterDepth()\n{\n    bDepthHoldActive = false;\n}\n\nvoid UHorizonWaterInteractionComponent::UpdateDepthHold()\n{\n    if (!bDepthHoldActive || !bInWater || !GetOwner())\n    {\n        return;\n    }\n\n    const float DepthError = TargetWaterDepth - CurrentWaterDepth;\n    if (FMath::Abs(DepthError) <= FMath::Max(5.0f, DepthHoldTolerance))\n    {\n        return;\n    }\n\n    const float VerticalCorrection = FMath::Clamp((DepthError / 150.0f) * DepthHoldStrength, -1.0f, 1.0f);\n    GetOwner()->AddMovementInput(FVector::UpVector, VerticalCorrection);\n}\n\nvoid UHorizonWaterInteractionComponent::RefillOxygen()
 {
     OxygenPercent = 100.0f;
     bOxygenDepletedBroadcast = false;
