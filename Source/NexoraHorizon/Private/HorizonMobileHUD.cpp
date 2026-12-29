@@ -32,6 +32,12 @@ void UHorizonMobileHUD::NativeConstruct()
     BrakeButton = AddActionButton(Canvas, TEXT("Brake"), FText::FromString(TEXT("BRAKE")), FVector2D(-24.0f, -24.0f));
     ExitVehicleButton = AddActionButton(Canvas, TEXT("ExitVehicle"), FText::FromString(TEXT("EXIT")), FVector2D(-148.0f, -24.0f));
 
+#if PLATFORM_ANDROID
+    GraphicsQuality = 0;
+    ViewDistanceQuality = 0;
+    ShadowQuality = 0;
+    FpsLimit = 30;
+#endif
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
         GraphicsQuality = FMath::Clamp(UserSettings->GetOverallScalabilityLevel(), 0, 2);
@@ -68,7 +74,16 @@ void UHorizonMobileHUD::NativeConstruct()
 void UHorizonMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
-    const bool bInVehicle = Cast<AHorizonVehiclePawn>(GetOwningPlayerPawn()) != nullptr;
+    APawn* CurrentPawn = GetOwningPlayerPawn();
+    if (AHorizonCharacter* Character = Cast<AHorizonCharacter>(CurrentPawn))
+    {
+        Character->SetCameraSensitivity(CameraSensitivity);
+    }
+    else if (AHorizonVehiclePawn* Vehicle = Cast<AHorizonVehiclePawn>(CurrentPawn))
+    {
+        Vehicle->SetCameraSensitivity(CameraSensitivity);
+    }
+    const bool bInVehicle = Cast<AHorizonVehiclePawn>(CurrentPawn) != nullptr;
     const ESlateVisibility CharacterVisibility = bInVehicle ? ESlateVisibility::Collapsed : ESlateVisibility::Visible;
     const ESlateVisibility VehicleVisibility = bInVehicle ? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
     if (JumpButton) JumpButton->SetVisibility(CharacterVisibility);
@@ -299,7 +314,7 @@ void UHorizonMobileHUD::LoadSavedSettings()
 {
     if (!GConfig) return;
 
-    GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
+    GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameUserSettingsIni);
     GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
     GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
     GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("ViewDistanceQuality"), ViewDistanceQuality, GGameIni);
