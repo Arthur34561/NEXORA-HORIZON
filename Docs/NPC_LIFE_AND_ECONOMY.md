@@ -93,3 +93,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Sociabilidade influencia o ganho de amizade por conversa; curiosidade, paciência e humor participam da seleção contextual do assunto.
 - O estágio e a última frase ficam armazenados no registro do vínculo durante a sessão.
 - Limites: não há SaveGame, diálogo ramificado ou efeito permanente sobre moradia, emprego e estado civil. Os estágios não significam parentesco nem relação romântica.
+
+
+## Sétima camada: memória social persistente
+- Os vínculos sociais são gravados localmente com a API SaveGame do Unreal Engine.
+- O arquivo de salvamento registra os dois NPCIds, familiaridade, amizade, quantidade de interações, última frase e estágio da relação.
+- O carregamento ocorre depois de criar os perfis demonstrativos e valida se os dois NPCIds ainda existem; pontuações são limitadas ao intervalo de 0 a 100.
+- Alterações são agrupadas e gravadas após 15 segundos; o gerenciador também tenta salvar ao encerrar a sessão.
+- O slot é local ao dispositivo/instalação e não sincroniza automaticamente entre aparelhos. Um encerramento forçado pode perder alterações ainda não gravadas.
+- Esta camada persiste somente vínculos sociais; idade, posição, agenda, inventário, economia e estado geral dos NPCs ainda não são salvos.
+- O código precisa ser compilado e validado no Unreal Engine 5.4. O preflight do GitHub verifica padrões estáticos, não substitui a execução do jogo.
