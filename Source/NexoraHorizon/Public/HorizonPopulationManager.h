@@ -40,6 +40,18 @@ struct FHorizonNPCProfile
     UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin="0", ClampMax="120"))
     int32 Age = 18;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="NEXORA|Personality", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float Sociability = 0.5f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="NEXORA|Personality", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float Curiosity = 0.5f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="NEXORA|Personality", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float Patience = 0.5f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="NEXORA|Personality", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float Humor = 0.5f;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly)
     EHorizonMaritalStatus MaritalStatus = EHorizonMaritalStatus::Single;
 
@@ -93,6 +105,9 @@ struct FHorizonSocialBond
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
     int32 InteractionCount = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
+    FText LastDialogueLine;
 };
 
 USTRUCT(BlueprintType)
