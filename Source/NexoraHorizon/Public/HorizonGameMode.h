@@ -4,6 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "HorizonGameMode.generated.h"
 
+class APlayerController;
 class APlayerStart;
 
 UCLASS()
@@ -16,6 +17,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void PostLogin(APlayerController* NewPlayer) override;
     virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 
 private:
