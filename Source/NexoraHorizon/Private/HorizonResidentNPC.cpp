@@ -181,6 +181,9 @@ void AHorizonResidentNPC::UpdateWalkAnimation(float DeltaSeconds, bool bWalking)
         LeftLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
         RightLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
         BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f));
+        BodyMesh->SetRelativeRotation(FRotator::ZeroRotator);
+        HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, ResidentData.Age < 18 ? 154.0f : 174.0f));
+        HeadMesh->SetRelativeRotation(FRotator::ZeroRotator);
     }
 }
 
