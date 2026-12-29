@@ -1,4 +1,7 @@
 use bevy::prelude::*;
+use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::pbr::{VolumetricFog, VolumetricLight};
+use bevy::post_process::bloom::Bloom;
 
 #[derive(Component)]
 struct Player;
@@ -73,25 +76,35 @@ fn setup_world(
 ) {
     commands.spawn((
         Camera3dBundle {
+            camera: Camera { hdr: true, ..default() },
             transform: Transform::from_xyz(0.0, 9.0, 14.0)
                 .looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
             ..default()
         },
+        Tonemapping::AcesFitted,
+        Bloom::NATURAL,
+        VolumetricFog { step_count: 24, ambient_intensity: 0.0, ..default() },
         FollowCamera,
     ));
 
     commands.spawn(DirectionalLightBundle {
         directional_light: DirectionalLight {
             illuminance: 12_000.0,
-            shadows_enabled: false,
+            shadows_enabled: true,
             ..default()
         },
+        VolumetricLight,
         transform: Transform::from_xyz(-30.0, 45.0, 20.0)
             .looking_at(Vec3::ZERO, Vec3::Y),
         ..default()
     });
 
-    let grass = materials.add(Color::rgb(0.16, 0.34, 0.19).into());
+    let grass = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.16, 0.34, 0.19),
+        perceptual_roughness: 0.92,
+        metallic: 0.0,
+        ..default()
+    });
     commands.spawn(PbrBundle {
         mesh: meshes.add(Plane3d::default().mesh().size(180.0, 180.0)),
         material: grass,
@@ -99,7 +112,12 @@ fn setup_world(
         ..default()
     });
 
-    let road = materials.add(Color::rgb(0.12, 0.13, 0.15).into());
+    let road = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.12, 0.13, 0.15),
+        perceptual_roughness: 0.78,
+        metallic: 0.08,
+        ..default()
+    });
     commands.spawn(PbrBundle {
         mesh: meshes.add(Cuboid::new(180.0, 0.12, 10.0)),
         material: road.clone(),
@@ -113,7 +131,12 @@ fn setup_world(
         ..default()
     });
 
-    let building_material = materials.add(Color::rgb(0.48, 0.53, 0.59).into());
+    let building_material = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.48, 0.53, 0.59),
+        perceptual_roughness: 0.68,
+        metallic: 0.12,
+        ..default()
+    });
     let building_specs = [
         (Vec3::new(-24.0, 5.0, -23.0), Vec3::new(15.0, 10.0, 14.0)),
         (Vec3::new(25.0, 7.0, -24.0), Vec3::new(18.0, 14.0, 16.0)),
@@ -129,18 +152,29 @@ fn setup_world(
         });
     }
 
-    let trunk_material = materials.add(Color::rgb(0.27, 0.16, 0.09).into());
-    let canopy_material = materials.add(Color::rgb(0.08, 0.28, 0.13).into());
+    let trunk_material = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.27, 0.16, 0.09),
+        perceptual_roughness: 0.96,
+        ..default()
+    });
+    let canopy_material = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.08, 0.28, 0.13),
+        perceptual_roughness: 0.88,
+        ..default()
+    });
+    // Reuse mesh and material handles so Bevy can batch repeated tree draws.
+    let trunk_mesh = meshes.add(Cylinder::new(0.55, 4.0));
+    let canopy_mesh = meshes.add(Sphere::new(2.8).mesh().ico(2).unwrap());
     for x in [-65.0, -48.0, 48.0, 65.0] {
         for z in [-62.0, -42.0, 42.0, 62.0] {
             commands.spawn(PbrBundle {
-                mesh: meshes.add(Cylinder::new(0.55, 4.0)),
+                mesh: trunk_mesh.clone(),
                 material: trunk_material.clone(),
                 transform: Transform::from_xyz(x, 2.0, z),
                 ..default()
             });
             commands.spawn(PbrBundle {
-                mesh: meshes.add(Sphere::new(2.8).mesh().ico(2).unwrap()),
+                mesh: canopy_mesh.clone(),
                 material: canopy_material.clone(),
                 transform: Transform::from_xyz(x, 5.2, z),
                 ..default()
@@ -151,7 +185,12 @@ fn setup_world(
     spawn_world_systems(&mut commands, &mut meshes, &mut materials);
     spawn_mobile_controls(&mut commands);
 
-    let player_material = materials.add(Color::rgb(0.12, 0.55, 0.95).into());
+    let player_material = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.12, 0.55, 0.95),
+        metallic: 0.18,
+        perceptual_roughness: 0.32,
+        ..default()
+    });
     commands.spawn((
         PbrBundle {
             mesh: meshes.add(Capsule3d::new(0.55, 1.2)),
@@ -265,6 +304,36 @@ fn spawn_world_systems(
         },
         Vehicle,
     ));
+
+    // Reflective water-like plane: polished PBR surface is a reflection-ready
+    // approximation; a true dynamic planar render-to-texture pass remains pending.
+    let reflective_water = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.035, 0.16, 0.22),
+        metallic: 0.92,
+        perceptual_roughness: 0.075,
+        ..default()
+    });
+    commands.spawn(PbrBundle {
+        mesh: meshes.add(Plane3d::default().mesh().size(22.0, 16.0)),
+        material: reflective_water,
+        transform: Transform::from_xyz(0.0, -0.105, -18.0),
+        ..default()
+    });
+
+    // Emissive landmark strip for bloom/post-processing validation.
+    let glow_material = materials.add(StandardMaterial {
+        base_color: Color::rgb(0.05, 0.55, 0.95),
+        emissive: Color::rgb(2.5, 7.0, 12.0).into(),
+        metallic: 0.25,
+        perceptual_roughness: 0.22,
+        ..default()
+    });
+    commands.spawn(PbrBundle {
+        mesh: meshes.add(Cuboid::new(5.0, 0.18, 0.18)),
+        material: glow_material,
+        transform: Transform::from_xyz(0.0, 3.4, -18.0),
+        ..default()
+    });
 
     // An interactive door used to prototype enterable building interactions.
     let door_material = materials.add(Color::rgb(0.34, 0.19, 0.09).into());
