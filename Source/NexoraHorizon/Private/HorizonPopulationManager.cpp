@@ -1,6 +1,7 @@
 #include "HorizonPopulationManager.h"
 
 #include "HorizonResidentialHouse.h"
+#include "HorizonResidentNPC.h"
 #include "Engine/World.h"
 
 AHorizonPopulationManager::AHorizonPopulationManager()
@@ -13,6 +14,7 @@ void AHorizonPopulationManager::BeginPlay()
     Super::BeginPlay();
     CreateDemoPopulation();
     SpawnDemoResidences();
+    SpawnDemoResidents();
     ValidateRelationships();
 }
 
@@ -208,6 +210,57 @@ void AHorizonPopulationManager::SpawnDemoResidences()
             House->OwnerNPCName = FText::FromString(Seed.OwnerName);
         }
     }
+}
+
+void AHorizonPopulationManager::SpawnDemoResidents()
+{
+    UWorld* World = GetWorld();
+    if (!World || NPCs.Num() == 0) return;
+
+    struct FResidentSpawn
+    {
+        const TCHAR* NPCId;
+        FVector Location;
+    };
+
+    const FResidentSpawn Seeds[] = {
+        { TEXT("npc_alex_silva"), FVector(1250.0f, -520.0f, 0.0f) },
+        { TEXT("npc_marina_silva"), FVector(1330.0f, -520.0f, 0.0f) },
+        { TEXT("npc_lia_silva"), FVector(1250.0f, -650.0f, 0.0f) },
+        { TEXT("npc_noah_silva"), FVector(1330.0f, -650.0f, 0.0f) },
+        { TEXT("npc_beatriz_rocha"), FVector(1250.0f, 850.0f, 0.0f) },
+        { TEXT("npc_davi_costa"), FVector(2300.0f, -520.0f, 0.0f) },
+        { TEXT("npc_helena_costa"), FVector(2380.0f, -520.0f, 0.0f) }
+    };
+
+    for (const FResidentSpawn& Seed : Seeds)
+    {
+        const FHorizonNPCProfile* Profile = NPCs.FindByPredicate(
+            [&Seed](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == Seed.NPCId; });
+        if (!Profile) continue;
+
+        FHorizonResidentVisualData VisualData;
+        VisualData.NPCId = Profile->NPCId;
+        VisualData.FullName = Profile->FullName;
+        VisualData.Age = Profile->Age;
+        VisualData.Occupation = Profile->Age < 18
+            ? FText::FromString(TEXT("Estudante"))
+            : Profile->JobTitle;
+
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+        AHorizonResidentNPC* Resident = World->SpawnActor<AHorizonResidentNPC>(
+            AHorizonResidentNPC::StaticClass(), Seed.Location, FRotator::ZeroRotator, Params);
+        if (Resident)
+        {
+            Resident->InitializeResident(VisualData);
+            SpawnedResidents.Add(Resident);
+        }
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("HORIZON visible residents spawned: %d"), SpawnedResidents.Num());
 }
 
 void AHorizonPopulationManager::ValidateRelationships() const
