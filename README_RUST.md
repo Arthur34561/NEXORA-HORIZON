@@ -2,12 +2,20 @@
 
 This is a separate experimental implementation using Rust and Bevy. The original Unreal Engine project remains preserved on its existing branches.
 
-## Current status
+## Current prototype code
 
-- Project scaffold created.
-- Bevy application entry point added.
-- First 3D greybox scene added: ground, crossing roads, placeholder buildings, trees, sunlight, camera, and a temporary player marker.\n- NPC simulation, vehicles, Android package, and compiled binary do not exist yet.
-- This source has not been compiled or run in Bevy, Android, or on the user's phone.
+- Bevy application scaffold and first 3D greybox scene: ground, crossing roads, four placeholder buildings, trees, lighting, camera, and temporary player capsule.
+- Keyboard movement (WASD and arrow keys).
+- Smoothed third-person follow camera.
+- Basic jump and gravity.
+- Approximate horizontal collision checks against the four prototype buildings.
+- On-screen touch D-pad and jump button for an initial Android-oriented control layout.
+
+## Not implemented or verified
+
+- No compile or runtime test has been performed.
+- Touch camera-look, proper physics/collider engine, animation, NPC simulation, vehicles, save system, and Android APK are not implemented.
+- The touch controls are source-code work only; they have not been tested on a phone.
 
 ## Development target
 
