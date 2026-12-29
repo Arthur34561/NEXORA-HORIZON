@@ -59,6 +59,11 @@ jobs:
           grep -q 'AddToPlayerScreen' Source/NexoraHorizon/Private/HorizonGameMode.cpp
           grep -q 'OnPressed.AddDynamic' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'OnClicked.AddDynamic' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'NativeTick' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'MobileBrakePressed' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'MobileExitVehicle' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'MobileBrakePressed' Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp
+          grep -q 'MobileExitVehicle' Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp
           echo "OK: runtime city, player, UMG touch actions and HUD setup"
 
       - name: Check source delimiters and project JSON
