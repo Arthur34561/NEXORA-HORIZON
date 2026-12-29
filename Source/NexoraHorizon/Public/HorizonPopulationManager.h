@@ -223,6 +223,7 @@ private:
     void SaveSocialData();
     void RecordNPCMemoryEvent(const FString& NPCId, const FString& RelatedNPCId, const FText& EventType, const FText& Summary);
     FVector GetHomeLocation(const FHorizonNPCProfile& Profile) const;
+    FVector GetBedLocation(const FHorizonNPCProfile& Profile) const;
     bool GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
