@@ -48,7 +48,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain")
     TObjectPtr<UMaterialInterface> RainMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain"))
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain")
     int32 RandomSeed = 20261228;
 
 private:
