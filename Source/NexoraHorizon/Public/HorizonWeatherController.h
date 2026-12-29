@@ -87,8 +87,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="2.0", ClampMax="120.0"))
     float MaxSecondsBetweenLightning = 24.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="1000.0"))
-    float LightningFlashIntensity = 8.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="10000.0"))
+    float LightningFlashIntensity = 150000.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="0.05", ClampMax="2.0"))
     float LightningFlashDuration = 0.18f;
