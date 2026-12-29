@@ -56,6 +56,7 @@ jobs:
           test -f Source/NexoraHorizon/Public/HorizonMobileHUD.h
           test -f Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q '"UMG"' Source/NexoraHorizon/NexoraHorizon.Build.cs
+          grep -q '"NavigationSystem"' Source/NexoraHorizon/NexoraHorizon.Build.cs
           grep -q 'DefaultPawnClass = AHorizonCharacter::StaticClass()' Source/NexoraHorizon/Private/HorizonGameMode.cpp
           grep -q 'SpawnActorDeferred<AHorizonCityGenerator>' Source/NexoraHorizon/Private/HorizonGameMode.cpp
           grep -q 'PostLogin(APlayerController\* NewPlayer)' Source/NexoraHorizon/Private/HorizonGameMode.cpp
@@ -107,6 +108,10 @@ jobs:
           grep -q 'GetNPCId' Source/NexoraHorizon/Public/HorizonResidentNPC.h
           grep -q 'SetRoutineDestination' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
           grep -q 'VInterpConstantTo' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'FindPathToLocationSynchronously' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'NavigationPoints' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'UpdateWalkAnimation' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'UWorld\* World = GetWorld()' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'UpdateResidentSchedules' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSchoolHours' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bWorkHours' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
@@ -150,6 +155,7 @@ jobs:
               Path("Source/NexoraHorizon/Private/HorizonDayNightCycle.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonDayNightCycle.h"),
               Path("Source/NexoraHorizon/Private/HorizonResidentNPC.cpp"),
+              Path("Source/NexoraHorizon/NexoraHorizon.Build.cs"),
               Path("Source/NexoraHorizon/Public/HorizonResidentNPC.h"),
           ]
           pairs = {"{": "}", "(": ")", "[": "]"}
