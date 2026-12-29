@@ -188,6 +188,9 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
     int32 GetNPCItemQuantity(const FString& NPCId, const FString& ProductId) const;
 
+    UFUNCTION(BlueprintPure, Category="NEXORA|Needs")
+    bool GetNPCNeeds(const FString& NPCId, float& OutHunger, float& OutEnergy) const;
+
     UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
     int32 GetBusinessStock(const FString& BusinessId, const FString& ProductId) const;
 
@@ -204,6 +207,7 @@ private:
     void SpawnDemoResidences();
     void SpawnDemoResidents();
     void UpdateResidentSchedules();
+    void UpdateNPCNeeds();
     void UpdateSocialInteractions();
     void UpdateFamilyInteractions();
     void UpdateNPCMilestones(bool bInitializeMissing = false);
@@ -266,6 +270,10 @@ private:
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
     TArray<FHorizonSavedNPCShoppingState> NPCShoppingStates;
 
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Needs")
+    TArray<FHorizonNPCNeedsState> NPCNeedsStates;
+
+    float NeedsRefreshAccumulator = 0.0f;
     int64 EconomyDayNumber = 0;
     int64 NextEconomyTransactionSequence = 1;
     float PreviousEconomyTimeOfDay = 0.0f;
