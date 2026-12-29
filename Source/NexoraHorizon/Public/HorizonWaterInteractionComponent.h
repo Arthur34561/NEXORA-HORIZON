@@ -8,6 +8,8 @@ class AHorizonWaterBody;
 class UPostProcessComponent;
 class UInstancedStaticMeshComponent;
 class UStaticMesh;
+class UAudioComponent;
+class USoundBase;
 
 struct FHorizonBubbleParticle
 {
@@ -89,6 +91,27 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Bubbles", meta=(ClampMin="1", ClampMax="40"))
     int32 MaxBubbleParticles = 16;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio")
+    TObjectPtr<USoundBase> WaterEntrySound;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio")
+    TObjectPtr<USoundBase> WaterExitSound;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio")
+    TObjectPtr<USoundBase> UnderwaterAmbientSound;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio")
+    TObjectPtr<USoundBase> BreathWarningSound;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio", meta=(ClampMin="0.0", ClampMax="10.0"))
+    float AudioFadeSeconds = 1.25f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio", meta=(ClampMin="1.0", ClampMax="60.0"))
+    float BreathWarningInterval = 8.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Audio", meta=(ClampMin="1.0", ClampMax="50.0"))
+    float BreathWarningThreshold = 25.0f;
+
 protected:
     virtual void BeginPlay() override;
 
@@ -99,13 +122,17 @@ private:
     void UpdateUnderwaterPostProcess();
     void UpdateBubbleParticles(float DeltaTime);
     void SpawnBubble();
+    void UpdateWaterAudio(bool bWasInWater, bool bWasUnderwater);
+    void UpdateBreathAudio(float DeltaTime);
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
     TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
     TObjectPtr<UInstancedStaticMeshComponent> BubbleInstances;
     TObjectPtr<UStaticMesh> BubbleMesh;
+    TObjectPtr<UAudioComponent> UnderwaterAmbientAudio;
     TArray<FHorizonBubbleParticle> BubbleParticles;
     float BubbleSpawnAccumulator = 0.0f;
+    float BreathAudioAccumulator = 0.0f;
 
     float DetectionAccumulator = 0.0f;
     float OxygenEventAccumulator = 0.0f;
