@@ -129,3 +129,11 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - A verificação ocorre a cada 20 segundos e grava os estados junto do histórico no SaveGame versão 3.
 - Migração compatível: saves versão 1 e 2 continuam carregando vínculos e memórias; a linha de base pessoal começa a ser criada sem inventar acontecimentos retroativos.
 - Os eventos só são disparados quando outro sistema altera o perfil do NPC. Ainda não existe calendário de nascimento, progressão automática de idade, sistema de contratação ou calendário escolar autônomo.
+
+
+## Décima primeira camada: memória da rotina diária
+- Cada NPC mantém no SaveGame a última atividade de rotina observada: casa, escola ou trabalho.
+- Quando a atividade muda, registra uma única transição no histórico pessoal, como início da rotina escolar, início do trabalho ou retorno para casa.
+- O estado é atualizado junto da linha de base pessoal no SaveGame versão 3; não cria eventos repetidos a cada recalculo de destino.
+- A primeira rotina observada apenas estabelece a linha de base e não cria uma memória retroativa.
+- As rotinas atuais continuam usando os horários e destinos simplificados já existentes; ainda não representam frequência escolar, produtividade, faltas ou turnos de trabalho detalhados.
