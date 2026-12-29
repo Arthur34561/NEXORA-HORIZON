@@ -49,8 +49,8 @@ void AHorizonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
     PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AHorizonCharacter::MoveForward);
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AHorizonCharacter::MoveRight);
     PlayerInputComponent->BindAxis(TEXT("SwimVertical"), this, &AHorizonCharacter::MoveSwimVertical);
-    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
-    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AHorizonCharacter::TurnCamera);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AHorizonCharacter::LookCamera);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AHorizonCharacter::StartSprint);
@@ -85,6 +85,16 @@ void AHorizonCharacter::MoveRight(float Value)
         const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
         AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
     }
+}
+
+void AHorizonCharacter::TurnCamera(float Value)
+{
+    AddControllerYawInput(Value * CameraYawSensitivity);
+}
+
+void AHorizonCharacter::LookCamera(float Value)
+{
+    AddControllerPitchInput(Value * CameraPitchSensitivity);
 }
 
 void AHorizonCharacter::MoveSwimVertical(float Value)
