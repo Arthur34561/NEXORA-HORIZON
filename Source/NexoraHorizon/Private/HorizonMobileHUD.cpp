@@ -31,6 +31,10 @@ void UHorizonMobileHUD::NativeConstruct()
     BrakeButton = AddActionButton(Canvas, TEXT("Brake"), FText::FromString(TEXT("BRAKE")), FVector2D(-24.0f, -24.0f));
     ExitVehicleButton = AddActionButton(Canvas, TEXT("ExitVehicle"), FText::FromString(TEXT("EXIT")), FVector2D(-148.0f, -24.0f));
 
+    if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
+    {
+        GraphicsQuality = FMath::Clamp(UserSettings->GetOverallScalabilityLevel(), 0, 2);
+    }
     SettingsButton = AddActionButton(Canvas, TEXT("Settings"), FText::FromString(TEXT("SETTINGS")), FVector2D(-24.0f, 24.0f));
     SensitivityDownButton = AddActionButton(Canvas, TEXT("SensitivityDown"), FText::FromString(TEXT("SENS -")), FVector2D(-24.0f, 94.0f));
     SensitivityUpButton = AddActionButton(Canvas, TEXT("SensitivityUp"), FText::FromString(TEXT("SENS +")), FVector2D(-148.0f, 94.0f));
@@ -106,8 +110,9 @@ UButton* UHorizonMobileHUD::AddActionButton(UCanvasPanel* Canvas, FName Name, co
     else if (Name == TEXT("Graphics")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnGraphicsClicked);
     if (UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(Button))
     {
-        Slot->SetAnchors(FAnchors(1.0f, 1.0f));
-        Slot->SetAlignment(FVector2D(1.0f, 1.0f));
+        const bool bSettingsControl = Name == TEXT("Settings") || Name == TEXT("SensitivityDown") || Name == TEXT("SensitivityUp") || Name == TEXT("HudScaleDown") || Name == TEXT("HudScaleUp") || Name == TEXT("Graphics");
+        Slot->SetAnchors(bSettingsControl ? FAnchors(1.0f, 0.0f) : FAnchors(1.0f, 1.0f));
+        Slot->SetAlignment(bSettingsControl ? FVector2D(1.0f, 0.0f) : FVector2D(1.0f, 1.0f));
         Slot->SetPosition(Position);
         Slot->SetSize(FVector2D(112.0f, 58.0f));
     }
