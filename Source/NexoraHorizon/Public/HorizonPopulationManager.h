@@ -192,6 +192,9 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Needs")
     bool GetNPCNeeds(const FString& NPCId, float& OutHunger, float& OutEnergy) const;
 
+    UFUNCTION(BlueprintPure, Category="NEXORA|Needs")
+    bool GetNPCWellbeing(const FString& NPCId, float& OutHygiene, float& OutFun, float& OutComfort, float& OutHealth, float& OutMood) const;
+
     UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
     int32 GetBusinessStock(const FString& BusinessId, const FString& ProductId) const;
 
