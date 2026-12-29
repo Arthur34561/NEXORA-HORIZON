@@ -135,7 +135,10 @@ void UHorizonWaterInteractionComponent::UpdateDepthHold()
     }
 
     const float VerticalCorrection = FMath::Clamp((DepthError / 150.0f) * DepthHoldStrength, -1.0f, 1.0f);
-    GetOwner()->AddMovementInput(FVector::UpVector, VerticalCorrection);
+    if (ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    {
+        Character->AddMovementInput(FVector::UpVector, VerticalCorrection);
+    }
 }
 
 void UHorizonWaterInteractionComponent::RefillOxygen()
