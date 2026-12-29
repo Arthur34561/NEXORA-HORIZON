@@ -179,6 +179,9 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Economy")
     bool GetBusinessBalance(const FString& BusinessId, float& OutBalance) const;
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Economy")
+    TArray<FHorizonEconomyTransaction> GetEconomyTransactions(const FString& AccountId, int32 MaxTransactions = 20) const;
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -196,6 +199,7 @@ private:
     void UpdateEconomyClock();
     void ProcessDailyEconomy();
     float GetDailySalary(const FHorizonNPCProfile& Profile) const;
+    void RecordEconomyTransaction(const FString& AccountId, const FString& RelatedAccountId, const FText& Category, const FText& Description, float Amount);
     bool AreFamilyMembers(const FHorizonNPCProfile& A, const FHorizonNPCProfile& B) const;
     void LoadSocialData();
     void SaveSocialData();
@@ -233,7 +237,11 @@ private:
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Economy")
     TArray<FHorizonSavedBusinessFinanceState> BusinessFinanceStates;
 
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Economy")
+    TArray<FHorizonEconomyTransaction> EconomyTransactions;
+
     int64 EconomyDayNumber = 0;
+    int64 NextEconomyTransactionSequence = 1;
     float PreviousEconomyTimeOfDay = 0.0f;
     bool bHasPreviousEconomyTime = false;
 
