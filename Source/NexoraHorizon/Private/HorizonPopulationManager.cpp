@@ -3,6 +3,8 @@
 #include "HorizonResidentialHouse.h"
 #include "HorizonResidentNPC.h"
 #include "HorizonDayNightCycle.h"
+#include "HorizonPopulationSaveGame.h"
+#include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 
@@ -20,6 +22,7 @@ void AHorizonPopulationManager::BeginPlay()
     if (!World) return;
 
     CreateDemoPopulation();
+    LoadSocialData();
     SpawnDemoResidences();
     SpawnDemoResidents();
 
@@ -48,6 +51,15 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
     {
         ScheduleRefreshAccumulator = 0.0f;
         UpdateResidentSchedules();
+    }
+
+    if (bSocialDataDirty)
+    {
+        SocialSaveAccumulator += DeltaSeconds;
+        if (SocialSaveAccumulator >= 15.0f)
+        {
+            SaveSocialData();
+        }
     }
 
     SocialRefreshAccumulator += DeltaSeconds;
@@ -95,6 +107,99 @@ bool AHorizonPopulationManager::GetWorkLocation(const FHorizonNPCProfile& Profil
         return true;
     }
     return false;
+}
+
+void AHorizonPopulationManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (bSocialDataDirty)
+    {
+        SaveSocialData();
+    }
+    Super::EndPlay(EndPlayReason);
+}
+
+void AHorizonPopulationManager::LoadSocialData()
+{
+    static const FString SlotName = TEXT("NexoraHorizon_NPCSocial_v1");
+    if (!UGameplayStatics::DoesSaveGameExist(SlotName, 0))
+    {
+        return;
+    }
+
+    USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
+    UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
+    if (!SaveData || SaveData->SaveVersion != 1)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
+        return;
+    }
+
+    SocialBonds.Reset();
+    for (const FHorizonSavedSocialBond& SavedBond : SaveData->SavedSocialBonds)
+    {
+        const bool bHasA = NPCs.ContainsByPredicate([&SavedBond](const FHorizonNPCProfile& Profile)
+        {
+            return Profile.NPCId == SavedBond.NPCIdA;
+        });
+        const bool bHasB = NPCs.ContainsByPredicate([&SavedBond](const FHorizonNPCProfile& Profile)
+        {
+            return Profile.NPCId == SavedBond.NPCIdB;
+        });
+        if (!bHasA || !bHasB || SavedBond.NPCIdA == SavedBond.NPCIdB)
+        {
+            continue;
+        }
+
+        FHorizonSocialBond Bond;
+        Bond.NPCIdA = SavedBond.NPCIdA;
+        Bond.NPCIdB = SavedBond.NPCIdB;
+        Bond.Familiarity = FMath::Clamp(SavedBond.Familiarity, 0.0f, 100.0f);
+        Bond.Friendship = FMath::Clamp(SavedBond.Friendship, 0.0f, 100.0f);
+        Bond.InteractionCount = FMath::Max(0, SavedBond.InteractionCount);
+        Bond.LastDialogueLine = SavedBond.LastDialogueLine;
+        Bond.RelationshipStage = SavedBond.RelationshipStage;
+        SocialBonds.Add(MoveTemp(Bond));
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d persistent NPC social bonds."), SocialBonds.Num());
+}
+
+void AHorizonPopulationManager::SaveSocialData()
+{
+    static const FString SlotName = TEXT("NexoraHorizon_NPCSocial_v1");
+    UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(
+        UGameplayStatics::CreateSaveGameObject(UHorizonPopulationSaveGame::StaticClass()));
+    if (!SaveData)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("HORIZON could not create NPC social save."));
+        return;
+    }
+
+    SaveData->SaveVersion = 1;
+    SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
+    for (const FHorizonSocialBond& Bond : SocialBonds)
+    {
+        FHorizonSavedSocialBond& SavedBond = SaveData->SavedSocialBonds.AddDefaulted_GetRef();
+        SavedBond.NPCIdA = Bond.NPCIdA;
+        SavedBond.NPCIdB = Bond.NPCIdB;
+        SavedBond.Familiarity = FMath::Clamp(Bond.Familiarity, 0.0f, 100.0f);
+        SavedBond.Friendship = FMath::Clamp(Bond.Friendship, 0.0f, 100.0f);
+        SavedBond.InteractionCount = FMath::Max(0, Bond.InteractionCount);
+        SavedBond.LastDialogueLine = Bond.LastDialogueLine;
+        SavedBond.RelationshipStage = Bond.RelationshipStage;
+    }
+
+    if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
+    {
+        bSocialDataDirty = false;
+        SocialSaveAccumulator = 0.0f;
+        UE_LOG(LogTemp, Log, TEXT("HORIZON saved %d persistent NPC social bonds."), SocialBonds.Num());
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("HORIZON failed to save NPC social bonds; will retry."));
+        SocialSaveAccumulator = 0.0f;
+    }
 }
 
 void AHorizonPopulationManager::UpdateSocialInteractions()
@@ -171,6 +276,7 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             Bond->Familiarity = FMath::Min(100.0f, Bond->Familiarity + 5.0f);
             Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 1.0f + Sociability);
             ++Bond->InteractionCount;
+            bSocialDataDirty = true;
             Bond->LastDialogueLine = DialogueLine;
             if (Bond->Friendship >= 80.0f)
             {
