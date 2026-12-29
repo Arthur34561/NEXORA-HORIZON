@@ -41,6 +41,7 @@ void AHorizonWeatherController::ApplySettings()
     FLinearColor FogColor = ClearFogColor;
     float SunMultiplier = 1.0f;
     float SkyMultiplier = 1.0f;
+    RainStrength = 0.0f;
 
     switch (Weather)
     {
@@ -56,6 +57,22 @@ void AHorizonWeatherController::ApplySettings()
             FogColor = FogWeatherColor;
             SunMultiplier = 0.78f;
             SkyMultiplier = 0.65f;
+            break;
+
+        case EHorizonWeather::Rain:
+            Density = RainFogDensity;
+            FogColor = RainFogColor;
+            SunMultiplier = 0.58f;
+            SkyMultiplier = 0.62f;
+            RainStrength = 0.65f;
+            break;
+
+        case EHorizonWeather::Storm:
+            Density = FMath::Max(RainFogDensity, OvercastFogDensity);
+            FogColor = RainFogColor * 0.82f;
+            SunMultiplier = 0.32f;
+            SkyMultiplier = 0.42f;
+            RainStrength = 1.0f;
             break;
 
         case EHorizonWeather::Clear:
