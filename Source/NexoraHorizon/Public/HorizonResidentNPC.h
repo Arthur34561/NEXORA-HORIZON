@@ -31,6 +31,8 @@ enum class EHorizonHomeInteraction : uint8
 {
     None,
     Sitting,
+    Reading,
+    Hobby,
     Eating,
     Cooking,
     Sleeping,
