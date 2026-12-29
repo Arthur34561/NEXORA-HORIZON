@@ -6,7 +6,7 @@
 - Um PlayerStart é criado em runtime.
 - O mapa de entrada é o mapa básico da Unreal; a cena de teste é montada pelo GameMode.
 
-## Controles Android
+## Perfil de desempenho Android\n- O perfil Android começa em qualidade geral baixa, distância de visão baixa, sombras baixas e limite de 30 FPS; o jogador pode elevar as opções no menu.\n- `Config/DefaultDeviceProfiles.ini` desativa Mobile HDR e MSAA por padrão e reduz distância de visão e anisotropia para priorizar compatibilidade e estabilidade em aparelhos móveis.\n- As preferências do HUD são gravadas em `GameUserSettings.ini`, separado das configurações padrão do projeto.\n\n## Controles Android
 - Joystick virtual padrão da Unreal: movimento e direção.
 - HUD UMG criado em C++ depois do login do jogador.
 - JUMP: pressionar/saltar.
@@ -23,8 +23,8 @@
 - SETTINGS abre/fecha ajustes rápidos durante a partida.
 - SENS - / SENS + ajusta a sensibilidade da câmera (0,2x a 2,0x) no personagem ou veículo atualmente controlado.
 - HUD - / HUD + ajusta o tamanho dos botões de ação (0,7x a 1,4x).
-- GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.\n- DIST alterna distância de visão entre Low, Medium e High.\n- SHADOW alterna qualidade de sombras entre Low, Medium e High.\n- FPS alterna limite de quadros entre 30, 45 e 60 FPS; o limite efetivo depende do aparelho, do VSync e da configuração gráfica.\n- Os três ajustes adicionais são gravados em `Game.ini` junto das demais configurações e aplicados pelo `UGameUserSettings`.
-- Sensibilidade, escala do HUD e nível gráfico são gravados em `Game.ini` na seção `NEXORA.Mobile` e recarregados ao criar o HUD.
+- GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.\n- DIST alterna distância de visão entre Low, Medium e High.\n- SHADOW alterna qualidade de sombras entre Low, Medium e High.\n- FPS alterna limite de quadros entre 30, 45 e 60 FPS; o limite efetivo depende do aparelho, do VSync e da configuração gráfica.\n- Os três ajustes adicionais são gravados em `GameUserSettings.ini` junto das demais configurações e aplicados pelo `UGameUserSettings`.
+- Sensibilidade, escala do HUD e nível gráfico são gravados em `Game.ini` na seção `NEXORA.Mobile` de `GameUserSettings.ini` e recarregados ao criar o HUD.
 - O nível gráfico também é aplicado e salvo por `UGameUserSettings`. O impacto real dos níveis gráficos precisa ser medido no aparelho.
 
 ## Limites e validação pendente
