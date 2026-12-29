@@ -33,6 +33,7 @@ void AHorizonPopulationManager::BeginPlay()
     }
 
     UpdateResidentSchedules();
+    UpdateNPCMilestones(true);
     ValidateRelationships();
 }
 
@@ -60,6 +61,13 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
         {
             SaveSocialData();
         }
+    }
+
+    MilestoneRefreshAccumulator += DeltaSeconds;
+    if (MilestoneRefreshAccumulator >= 20.0f)
+    {
+        MilestoneRefreshAccumulator = 0.0f;
+        UpdateNPCMilestones();
     }
 
     FamilyMemoryRefreshAccumulator += DeltaSeconds;
@@ -135,7 +143,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || (SaveData->SaveVersion != 1 && SaveData->SaveVersion != 2))
+    if (!SaveData || (SaveData->SaveVersion != 1 && SaveData->SaveVersion != 2 && SaveData->SaveVersion != 3))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -190,6 +198,19 @@ void AHorizonPopulationManager::LoadSocialData()
         }
     }
 
+    NPCMilestoneStates.Reset();
+    if (SaveData->SaveVersion >= 3)
+    {
+        for (const FHorizonSavedNPCMilestoneState& SavedState : SaveData->SavedNPCMilestoneStates)
+        {
+            if (NPCs.ContainsByPredicate([&SavedState](const FHorizonNPCProfile& Profile)
+                { return Profile.NPCId == SavedState.NPCId; }))
+            {
+                NPCMilestoneStates.Add(SavedState);
+            }
+        }
+    }
+
     UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
         SocialBonds.Num(), NPCMemoryEvents.Num());
 }
@@ -205,7 +226,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 2;
+    SaveData->SaveVersion = 3;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -220,6 +241,7 @@ void AHorizonPopulationManager::SaveSocialData()
     }
 
     SaveData->SavedMemoryEvents = NPCMemoryEvents;
+    SaveData->SavedNPCMilestoneStates = NPCMilestoneStates;
 
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
@@ -308,6 +330,73 @@ TArray<FHorizonNPCMemoryEvent> AHorizonPopulationManager::GetNPCMemoryEvents(
         }
     }
     return Result;
+}
+
+void AHorizonPopulationManager::UpdateNPCMilestones(bool bInitializeMissing)
+{
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        FHorizonSavedNPCMilestoneState* Previous = NPCMilestoneStates.FindByPredicate(
+            [&Profile](const FHorizonSavedNPCMilestoneState& State)
+            {
+                return State.NPCId == Profile.NPCId;
+            });
+
+        if (!Previous)
+        {
+            FHorizonSavedNPCMilestoneState& NewState = NPCMilestoneStates.AddDefaulted_GetRef();
+            NewState.NPCId = Profile.NPCId;
+            NewState.Age = Profile.Age;
+            NewState.JobTitle = Profile.JobTitle;
+            NewState.EmployerBusinessId = Profile.EmployerBusinessId;
+            NewState.SchoolId = Profile.SchoolId;
+            NewState.SchoolName = Profile.SchoolName;
+            if (!bInitializeMissing)
+            {
+                UE_LOG(LogTemp, Verbose, TEXT("HORIZON initialized milestone baseline for %s."), *Profile.NPCId);
+            }
+            continue;
+        }
+
+        if (Profile.Age == Previous->Age + 1)
+        {
+            const FText BirthdaySummary = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "BirthdayMilestone", "Completou {0} anos."),
+                FText::AsNumber(Profile.Age));
+            RecordNPCMemoryEvent(Profile.NPCId, FString(), FText::FromString(TEXT("Aniversário")), BirthdaySummary);
+        }
+        else if (Profile.Age < Previous->Age || Profile.Age > Previous->Age + 1)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("HORIZON ignored non-sequential age change for %s (%d -> %d)."),
+                *Profile.NPCId, Previous->Age, Profile.Age);
+        }
+
+        const bool bJobChanged = Previous->JobTitle.ToString() != Profile.JobTitle.ToString()
+            || Previous->EmployerBusinessId != Profile.EmployerBusinessId;
+        if (bJobChanged && (!Profile.JobTitle.IsEmpty() || !Profile.EmployerBusinessId.IsEmpty()))
+        {
+            const FText JobSummary = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "JobMilestone", "Mudou de trabalho ou função: {0}."),
+                Profile.JobTitle.IsEmpty() ? FText::FromString(TEXT("sem cargo informado")) : Profile.JobTitle);
+            RecordNPCMemoryEvent(Profile.NPCId, FString(), FText::FromString(TEXT("Trabalho")), JobSummary);
+        }
+
+        const bool bSchoolChanged = Previous->SchoolId != Profile.SchoolId
+            || Previous->SchoolName.ToString() != Profile.SchoolName.ToString();
+        if (bSchoolChanged && (!Profile.SchoolId.IsEmpty() || !Profile.SchoolName.IsEmpty()))
+        {
+            const FText SchoolSummary = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "SchoolMilestone", "Matrícula ou escola atualizada: {0}."),
+                Profile.SchoolName.IsEmpty() ? FText::FromString(TEXT("instituição não informada")) : Profile.SchoolName);
+            RecordNPCMemoryEvent(Profile.NPCId, FString(), FText::FromString(TEXT("Educação")), SchoolSummary);
+        }
+
+        Previous->Age = Profile.Age;
+        Previous->JobTitle = Profile.JobTitle;
+        Previous->EmployerBusinessId = Profile.EmployerBusinessId;
+        Previous->SchoolId = Profile.SchoolId;
+        Previous->SchoolName = Profile.SchoolName;
+    }
 }
 
 bool AHorizonPopulationManager::AreFamilyMembers(
