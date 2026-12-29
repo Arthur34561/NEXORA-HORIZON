@@ -226,3 +226,12 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Blueprint: GetNPCWellbeing retorna higiene, diversão, conforto, saúde e humor; GetNPCNeeds continua retornando fome e energia.
 - SaveGame versão 9; saves anteriores são migrados com valores iniciais seguros para os novos indicadores.
 - Limites: ainda não há doenças específicas, lesões, sistema médico funcional, atividades de lazer variadas, higiene detalhada, estados emocionais narrativos ou decisões complexas baseadas em personalidade. Os valores são uma simulação abstrata, não uma avaliação médica.
+
+
+## Vigésima camada: comportamento adaptativo orientado por personalidade
+- A agenda de lazer entre 19h30 e 21h agora considera os traços individuais de curiosidade, humor e paciência, além da necessidade de energia.
+- NPCs com curiosidade elevada escolhem uma atividade representada como leitura/aprendizado; humor elevado favorece um passatempo; energia baixa ou paciência elevada favorece descanso.
+- Leitura, passatempo e descanso compartilham o ponto do sofá e uma pose sentada leve, mantendo baixo custo de processamento para Android.
+- Leitura e passatempo também recuperam diversão em ritmos diferentes; o descanso mantém recuperação de diversão e conforto.
+- A seleção acontece na atualização da agenda, não em um loop de IA por NPC. Não adiciona estado persistente novo, portanto mantém o SaveGame versão 9.
+- Limites: não há livro ou objeto de hobby, animações específicas, sistema de habilidades, progresso de aprendizagem, nem interação social coletiva nessa camada. As atividades são estados simulados e identificados no texto de atividade.
