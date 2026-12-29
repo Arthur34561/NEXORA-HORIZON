@@ -7,6 +7,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/TextBlock.h"
 #include "GameFramework/GameUserSettings.h"
+#include "Misc/ConfigCacheIni.h"
 
 void UHorizonMobileHUD::NativeConstruct()
 {
@@ -31,9 +32,11 @@ void UHorizonMobileHUD::NativeConstruct()
     BrakeButton = AddActionButton(Canvas, TEXT("Brake"), FText::FromString(TEXT("BRAKE")), FVector2D(-24.0f, -24.0f));
     ExitVehicleButton = AddActionButton(Canvas, TEXT("ExitVehicle"), FText::FromString(TEXT("EXIT")), FVector2D(-148.0f, -24.0f));
 
+    LoadSavedSettings();
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
-        GraphicsQuality = FMath::Clamp(UserSettings->GetOverallScalabilityLevel(), 0, 2);
+        UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
+        UserSettings->ApplySettings(false);
     }
     SettingsButton = AddActionButton(Canvas, TEXT("Settings"), FText::FromString(TEXT("SETTINGS")), FVector2D(-24.0f, 24.0f));
     SensitivityDownButton = AddActionButton(Canvas, TEXT("SensitivityDown"), FText::FromString(TEXT("SENS -")), FVector2D(-24.0f, 94.0f));
@@ -139,18 +142,21 @@ void UHorizonMobileHUD::OnSettingsClicked()
 void UHorizonMobileHUD::OnSensitivityDown()
 {
     CameraSensitivity = FMath::Clamp(CameraSensitivity - 0.1f, 0.2f, 2.0f);
+    SaveSettings();
     RefreshSettingsUI();
 }
 
 void UHorizonMobileHUD::OnSensitivityUp()
 {
     CameraSensitivity = FMath::Clamp(CameraSensitivity + 0.1f, 0.2f, 2.0f);
+    SaveSettings();
     RefreshSettingsUI();
 }
 
 void UHorizonMobileHUD::OnHudScaleDown()
 {
     HudButtonScale = FMath::Clamp(HudButtonScale - 0.1f, 0.7f, 1.4f);
+    SaveSettings();
     ApplyHudButtonScale();
     RefreshSettingsUI();
 }
@@ -158,6 +164,7 @@ void UHorizonMobileHUD::OnHudScaleDown()
 void UHorizonMobileHUD::OnHudScaleUp()
 {
     HudButtonScale = FMath::Clamp(HudButtonScale + 0.1f, 0.7f, 1.4f);
+    SaveSettings();
     ApplyHudButtonScale();
     RefreshSettingsUI();
 }
@@ -169,7 +176,9 @@ void UHorizonMobileHUD::OnGraphicsClicked()
     {
         UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
         UserSettings->ApplySettings(false);
+        UserSettings->SaveSettings();
     }
+    SaveSettings();
     RefreshSettingsUI();
 }
 
@@ -214,4 +223,28 @@ void UHorizonMobileHUD::RefreshSettingsUI()
     {
         Vehicle->SetCameraSensitivity(CameraSensitivity);
     }
+}
+
+
+void UHorizonMobileHUD::LoadSavedSettings()
+{
+    if (!GConfig) return;
+
+    GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
+    GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
+    GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
+
+    CameraSensitivity = FMath::Clamp(CameraSensitivity, 0.2f, 2.0f);
+    HudButtonScale = FMath::Clamp(HudButtonScale, 0.7f, 1.4f);
+    GraphicsQuality = FMath::Clamp(GraphicsQuality, 0, 2);
+}
+
+void UHorizonMobileHUD::SaveSettings()
+{
+    if (!GConfig) return;
+
+    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
+    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
+    GConfig->Flush(false, GGameIni);
 }
