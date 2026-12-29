@@ -32,6 +32,10 @@ void UHorizonMobileHUD::NativeConstruct()
     BrakeButton = AddActionButton(Canvas, TEXT("Brake"), FText::FromString(TEXT("BRAKE")), FVector2D(-24.0f, -24.0f));
     ExitVehicleButton = AddActionButton(Canvas, TEXT("ExitVehicle"), FText::FromString(TEXT("EXIT")), FVector2D(-148.0f, -24.0f));
 
+    if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
+    {
+        GraphicsQuality = FMath::Clamp(UserSettings->GetOverallScalabilityLevel(), 0, 2);
+    }
     LoadSavedSettings();
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
@@ -53,6 +57,7 @@ void UHorizonMobileHUD::NativeConstruct()
         StatusSlot->SetPosition(FVector2D(-24.0f, 310.0f));
         StatusSlot->SetSize(FVector2D(270.0f, 36.0f));
     }
+    ApplyHudButtonScale();
     RefreshSettingsUI();
 }
 
