@@ -45,6 +45,8 @@ void AHorizonVehiclePawn::SetupPlayerInputComponent(UInputComponent* PlayerInput
     Super::SetupPlayerInputComponent(PlayerInputComponent);
     PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AHorizonVehiclePawn::MoveThrottle);
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AHorizonVehiclePawn::MoveSteering);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AHorizonVehiclePawn::TurnVehicleCamera);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AHorizonVehiclePawn::LookVehicleCamera);
     PlayerInputComponent->BindAction(TEXT("ExitVehicle"), IE_Pressed, this, &AHorizonVehiclePawn::ExitVehicle);
     PlayerInputComponent->BindAction(TEXT("Brake"), IE_Pressed, this, &AHorizonVehiclePawn::StartBrake);
     PlayerInputComponent->BindAction(TEXT("Brake"), IE_Released, this, &AHorizonVehiclePawn::StopBrake);
@@ -100,6 +102,16 @@ void AHorizonVehiclePawn::ExitVehicle()
 void AHorizonVehiclePawn::MoveThrottle(float Value)
 {
     ThrottleInput = FMath::Clamp(Value, -1.0f, 1.0f);
+}
+
+void AHorizonVehiclePawn::TurnVehicleCamera(float Value)
+{
+    AddControllerYawInput(Value * CameraYawSensitivity);
+}
+
+void AHorizonVehiclePawn::LookVehicleCamera(float Value)
+{
+    AddControllerPitchInput(Value * CameraPitchSensitivity);
 }
 
 void AHorizonVehiclePawn::MoveSteering(float Value)
