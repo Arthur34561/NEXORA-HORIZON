@@ -71,6 +71,11 @@ jobs:
           grep -q 'CameraYawSensitivity' Source/NexoraHorizon/Public/HorizonCharacter.h
           grep -q 'CameraPitchSensitivity' Source/NexoraHorizon/Public/HorizonVehiclePawn.h
           grep -q 'SetInputMode(FInputModeGameAndUI())' Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          grep -q 'OnSettingsClicked' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'SetOverallScalabilityLevel' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'SetCameraSensitivity' Source/NexoraHorizon/Public/HorizonCharacter.h
+          grep -q 'SetCameraSensitivity' Source/NexoraHorizon/Public/HorizonVehiclePawn.h
+          grep -q 'ApplyHudButtonScale' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           echo "OK: runtime city, player, UMG touch actions and HUD setup"
 
       - name: Check source delimiters and project JSON
