@@ -95,7 +95,7 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
         ? TEXT("Morador")
         : ResidentData.Occupation.ToString();
     const FString Label = FString::Printf(
-        TEXT("%s\\n%d anos | %s\\n%s"),
+        TEXT("%s\n%d anos | %s\n%s"),
         *ResidentData.FullName.ToString(),
         ResidentData.Age,
         *Role,
