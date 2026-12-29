@@ -4,10 +4,12 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
+#include "HorizonWaterInteractionComponent.h"
 
 AHorizonCharacter::AHorizonCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
+    WaterInteraction = CreateDefaultSubobject<UHorizonWaterInteractionComponent>(TEXT("HorizonWaterInteraction"));
 
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
@@ -43,6 +45,7 @@ void AHorizonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
     PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AHorizonCharacter::MoveForward);
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AHorizonCharacter::MoveRight);
+    PlayerInputComponent->BindAxis(TEXT("SwimVertical"), this, &AHorizonCharacter::MoveSwimVertical);
     PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
@@ -54,6 +57,11 @@ void AHorizonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 void AHorizonCharacter::MoveForward(float Value)
 {
+    if (WaterInteraction && WaterInteraction->IsInWater())
+    {
+        WaterInteraction->ApplySwimInput(Value, 0.0f, 0.0f);
+        return;
+    }
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
@@ -63,10 +71,23 @@ void AHorizonCharacter::MoveForward(float Value)
 
 void AHorizonCharacter::MoveRight(float Value)
 {
+    if (WaterInteraction && WaterInteraction->IsInWater())
+    {
+        WaterInteraction->ApplySwimInput(0.0f, Value, 0.0f);
+        return;
+    }
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
         AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
+    }
+}
+
+void AHorizonCharacter::MoveSwimVertical(float Value)
+{
+    if (WaterInteraction && WaterInteraction->IsInWater() && !FMath::IsNearlyZero(Value))
+    {
+        WaterInteraction->ApplySwimInput(0.0f, 0.0f, Value);
     }
 }
 
