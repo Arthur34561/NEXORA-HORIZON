@@ -89,6 +89,11 @@ jobs:
           grep -q 'SetViewDistanceQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'SetShadowQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'SetFrameRateLimit' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'UpdateAdaptivePerformance' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'LowPerformanceDuration >= 8.0f' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'HighPerformanceDuration >= 25.0f' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'AutoPerformanceEnabled' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'AutoPerformanceButton' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'ViewDistanceQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'ShadowQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'FpsLimit' Source/NexoraHorizon/Public/HorizonMobileHUD.h
