@@ -176,3 +176,12 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - SaveGame versão 6; versões 1–5 continuam aceitas. Saves antigos inicializam o estado de compras sem criar compras retroativas.
 - Limites: o comportamento é uma rotina determinística simples, não uma IA de necessidades completa. Ainda não há consumo automático de alimentos, variedade de lojas, carrinhos, animação de compra, fila, reposição de estoque ou interface visual de comércio.
 - A movimentação depende de NavMesh configurada; sem rota navegável, o protótipo mantém o deslocamento direto já existente.
+
+## Décima quinta camada: necessidades básicas dos moradores
+- Cada NPC possui fome e energia de 0 a 100, inicializadas em 100 e persistidas no SaveGame versão 7.
+- A cada 30 segundos reais de simulação, a fome reduz 2,5 pontos e a energia reduz 1,5 ponto.
+- Com fome em 35 ou menos, o morador consome um pão do inventário (recupera 35 pontos) ou uma maçã (recupera 25).
+- Em casa, recupera 5 pontos de energia por ciclo.
+- GetNPCNeeds expõe fome e energia para interfaces Blueprint.
+- Versões 1–6 continuam aceitas; o carregador agora aceita as versões 6 e 7.
+- Ainda não há animações de comer/dormir, efeitos de status ou rotina completa de sono.
