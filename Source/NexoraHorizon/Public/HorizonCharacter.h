@@ -16,6 +16,19 @@ class NEXORAHORIZON_API AHorizonCharacter : public ACharacter
 public:
     AHorizonCharacter();
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileJumpPressed();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileJumpReleased();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileSprintPressed();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileSprintReleased();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileToggleCamera();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
+    void MobileInteract();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
