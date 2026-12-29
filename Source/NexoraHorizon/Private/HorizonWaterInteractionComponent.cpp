@@ -1,7 +1,7 @@
 #include "HorizonWaterInteractionComponent.h"
 
 #include "HorizonWaterBody.h"
-#include "Components/PostProcessComponent.h"
+#include "Components/PostProcessComponent.h"\n#include "Components/InstancedStaticMeshComponent.h"\n#include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -54,7 +54,7 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
         UpdateWaterState();
     }
 
-    UpdateOxygen(DeltaTime);
+    UpdateOxygen(DeltaTime);\n    UpdateBubbleParticles(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
@@ -132,6 +132,79 @@ void UHorizonWaterInteractionComponent::UpdateOxygen(float DeltaTime)
     {
         bOxygenDepletedBroadcast = true;
         OnOxygenDepleted.Broadcast();
+    }
+}
+
+void UHorizonWaterInteractionComponent::SpawnBubble()
+{
+    if (!BubbleInstances || !BubbleMesh || BubbleParticles.Num() >= FMath::Clamp(MaxBubbleParticles, 1, 40))
+    {
+        return;
+    }
+
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    if (!Character)
+    {
+        return;
+    }
+
+    FHorizonBubbleParticle Bubble;
+    const FVector Origin = Character->GetActorLocation();
+    Bubble.Position = Origin + FVector(FMath::FRandRange(-45.0f, 45.0f), FMath::FRandRange(-45.0f, 45.0f), FMath::FRandRange(-20.0f, 30.0f));
+    Bubble.Velocity = FVector(FMath::FRandRange(-8.0f, 8.0f), FMath::FRandRange(-8.0f, 8.0f), FMath::FRandRange(45.0f, 85.0f));
+    Bubble.Lifetime = FMath::FRandRange(1.2f, 2.8f);
+    BubbleParticles.Add(Bubble);
+
+    const FVector LocalPosition = BubbleInstances->GetComponentTransform().InverseTransformPosition(Bubble.Position);
+    const float Scale = FMath::FRandRange(0.035f, 0.075f);
+    BubbleInstances->AddInstance(FTransform(FRotator::ZeroRotator, LocalPosition, FVector(Scale)));
+}
+
+void UHorizonWaterInteractionComponent::UpdateBubbleParticles(float DeltaTime)
+{
+    if (!BubbleInstances)
+    {
+        return;
+    }
+
+    if (bUnderwater)
+    {
+        BubbleSpawnAccumulator += DeltaTime;
+        if (BubbleSpawnAccumulator >= FMath::Max(0.1f, BubbleSpawnInterval))
+        {
+            BubbleSpawnAccumulator = 0.0f;
+            SpawnBubble();
+        }
+    }
+    else
+    {
+        BubbleSpawnAccumulator = 0.0f;
+        if (BubbleParticles.Num() > 0)
+        {
+            BubbleParticles.Reset();
+            BubbleInstances->ClearInstances();
+        }
+        return;
+    }
+
+    for (int32 Index = BubbleParticles.Num() - 1; Index >= 0; --Index)
+    {
+        FHorizonBubbleParticle& Bubble = BubbleParticles[Index];
+        Bubble.Age += DeltaTime;
+        Bubble.Position += Bubble.Velocity * DeltaTime;
+        Bubble.Velocity.Z = FMath::Min(110.0f, Bubble.Velocity.Z + 12.0f * DeltaTime);
+
+        if (Bubble.Age >= Bubble.Lifetime)
+        {
+            BubbleParticles.RemoveAt(Index);
+            BubbleInstances->RemoveInstance(Index);
+            continue;
+        }
+
+        const FVector LocalPosition = BubbleInstances->GetComponentTransform().InverseTransformPosition(Bubble.Position);
+        const float Fade = 1.0f - (Bubble.Age / Bubble.Lifetime);
+        const float Scale = FMath::Max(0.005f, 0.06f * Fade);
+        BubbleInstances->UpdateInstanceTransform(Index, FTransform(FRotator::ZeroRotator, LocalPosition, FVector(Scale)), false, true, true);
     }
 }
 
