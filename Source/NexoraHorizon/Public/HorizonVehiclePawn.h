@@ -23,6 +23,13 @@ public:
     UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle")
     void ExitVehicle();
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle|Mobile")
+    void MobileBrakePressed();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle|Mobile")
+    void MobileBrakeReleased();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle|Mobile")
+    void MobileExitVehicle();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
