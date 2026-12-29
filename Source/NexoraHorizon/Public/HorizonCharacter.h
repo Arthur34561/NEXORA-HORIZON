@@ -5,6 +5,7 @@
 #include "HorizonCharacter.generated.h"
 
 class UCameraComponent;
+class UHorizonWaterInteractionComponent;
 class USpringArmComponent;
 
 UCLASS()
@@ -29,6 +30,9 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Water", meta=(AllowPrivateAccess="true"))
+    TObjectPtr<UHorizonWaterInteractionComponent> WaterInteraction;
+
     UPROPERTY(EditAnywhere, Category="Movement")
     float WalkSpeed = 420.0f;
 
@@ -39,6 +43,7 @@ private:
 
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void MoveSwimVertical(float Value);
     void StartSprint();
     void StopSprint();
     void ToggleCameraPerspective();
