@@ -58,7 +58,7 @@ jobs:
 
       - name: Build debug beta APK
         # Debug APK uses the Android debug signing configuration; no private release keystore is needed.
-        run: cargo apk build --target aarch64-linux-android
+        run: cargo apk build --lib --target aarch64-linux-android
 
       - name: Find and validate APK
         id: apk
