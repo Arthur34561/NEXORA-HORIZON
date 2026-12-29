@@ -8,6 +8,7 @@ class USceneComponent;
 class UExponentialHeightFogComponent;
 class UDirectionalLightComponent;
 class USkyLightComponent;
+class USoundBase;
 
 UENUM(BlueprintType)
 enum class EHorizonWeather : uint8
@@ -19,10 +20,7 @@ enum class EHorizonWeather : uint8
     Storm UMETA(DisplayName="Storm")
 };
 
-/**
- * Weather state and atmospheric lighting controller.
- * Rain visuals are provided by AHorizonRainEffect.
- */
+/** Weather, atmospheric lighting, and optional storm lightning/audio controller. */
 UCLASS()
 class NEXORAHORIZON_API AHorizonWeatherController : public AActor
 {
@@ -31,6 +29,8 @@ class NEXORAHORIZON_API AHorizonWeatherController : public AActor
 public:
     AHorizonWeatherController();
 
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void OnConstruction(const FTransform& Transform) override;
 
     UFUNCTION(BlueprintCallable, CallInEditor, Category="NEXORA|Weather")
@@ -81,6 +81,21 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather")
     TObjectPtr<USkyLightComponent> SkyToControl;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="2.0", ClampMax="90.0"))
+    float MinSecondsBetweenLightning = 8.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="2.0", ClampMax="120.0"))
+    float MaxSecondsBetweenLightning = 24.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="1000.0"))
+    float LightningFlashIntensity = 8.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm", meta=(ClampMin="0.05", ClampMax="2.0"))
+    float LightningFlashDuration = 0.18f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Storm")
+    TObjectPtr<USoundBase> ThunderSound;
+
 private:
     UPROPERTY(Transient)
     TObjectPtr<UDirectionalLightComponent> CapturedSun;
@@ -88,8 +103,18 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<USkyLightComponent> CapturedSky;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UDirectionalLightComponent> LightningFlashLight;
+
     float BaseSunIntensity = 0.0f;
     float BaseSkyIntensity = 0.0f;
+    float LightningTimer = 0.0f;
+    float LightningFlashTimer = 0.0f;
+    float NextLightningTime = 12.0f;
+    FRandomStream StormRandom;
 
     void ApplySettings();
+    void ScheduleNextLightning();
+    void TriggerLightning();
+    void UpdateLightning(float DeltaSeconds);
 };
