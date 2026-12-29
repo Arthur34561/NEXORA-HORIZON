@@ -1,4 +1,5 @@
 #include "HorizonVegetationSpawner.h"
+#include "HorizonBiomeManager.h"
 
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -144,7 +145,9 @@ void AHorizonVegetationSpawner::GenerateVegetation()
                 Origin.Y + FMath::Sin(Angle) * Distance,
                 Origin.Z);
 
-            if (Random.FRand() > GetRegionalDensity(Candidate))
+            const float BiomeDensity = BiomeManager ? BiomeManager->GetVegetationDensityAtLocation(Candidate) : 1.0f;
+            const float PlacementDensity = FMath::Clamp(GetRegionalDensity(Candidate) * BiomeDensity, 0.0f, 1.0f);
+            if (Random.FRand() > PlacementDensity)
             {
                 continue;
             }
