@@ -818,6 +818,190 @@ bool AHorizonPopulationManager::IsEnrolledInSchool(const FString& NPCId) const
     return Found && Found->Age >= 5 && Found->Age <= 17 && !Found->SchoolId.IsEmpty();
 }
 
+void AHorizonPopulationManager::InitializeEconomy()
+{
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        if (!NPCFinanceStates.ContainsByPredicate([&Profile](const FHorizonSavedNPCFinanceState& State)
+            { return State.NPCId == Profile.NPCId; }))
+        {
+            FHorizonSavedNPCFinanceState& State = NPCFinanceStates.AddDefaulted_GetRef();
+            State.NPCId = Profile.NPCId;
+            State.Balance = 500.0f;
+            bSocialDataDirty = true;
+        }
+    }
+
+    for (const FHorizonBusinessRecord& Business : Businesses)
+    {
+        if (!BusinessFinanceStates.ContainsByPredicate([&Business](const FHorizonSavedBusinessFinanceState& State)
+            { return State.BusinessId == Business.BusinessId; }))
+        {
+            FHorizonSavedBusinessFinanceState& State = BusinessFinanceStates.AddDefaulted_GetRef();
+            State.BusinessId = Business.BusinessId;
+            State.CashBalance = 2500.0f;
+            bSocialDataDirty = true;
+        }
+    }
+}
+
+float AHorizonPopulationManager::GetDailySalary(const FHorizonNPCProfile& Profile) const
+{
+    if (Profile.Age < 18 || Profile.JobTitle.IsEmpty())
+    {
+        return 0.0f;
+    }
+
+    const FString Job = Profile.JobTitle.ToString().ToLower();
+    if (Job.Contains(TEXT("médic")) || Job.Contains(TEXT("medic"))) return 180.0f;
+    if (Job.Contains(TEXT("professor")) || Job.Contains(TEXT("professora"))) return 120.0f;
+    if (Job.Contains(TEXT("mecânic")) || Job.Contains(TEXT("mecanic"))) return 115.0f;
+    if (Job.Contains(TEXT("gerente")) || Job.Contains(TEXT("proprietário"))) return 140.0f;
+    if (Job.Contains(TEXT("contador")) || Job.Contains(TEXT("contadora"))) return 130.0f;
+    return 90.0f;
+}
+
+void AHorizonPopulationManager::UpdateEconomyClock()
+{
+    const float CurrentTime = FMath::Frac(
+        DayNightCycle ? DayNightCycle->CurrentTimeOfDay : FallbackTimeOfDay);
+    if (!bHasPreviousEconomyTime)
+    {
+        PreviousEconomyTimeOfDay = CurrentTime;
+        bHasPreviousEconomyTime = true;
+        return;
+    }
+
+    const bool bCrossedMidnight = PreviousEconomyTimeOfDay > 0.80f && CurrentTime < 0.20f;
+    PreviousEconomyTimeOfDay = CurrentTime;
+    if (bCrossedMidnight)
+    {
+        ++EconomyDayNumber;
+        ProcessDailyEconomy();
+        bSocialDataDirty = true;
+        UE_LOG(LogTemp, Log, TEXT("HORIZON economy processed day %lld."), EconomyDayNumber);
+    }
+}
+
+void AHorizonPopulationManager::ProcessDailyEconomy()
+{
+    TMap<FString, float> BusinessPayroll;
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        if (!Profile.EmployerBusinessId.IsEmpty())
+        {
+            BusinessPayroll.FindOrAdd(Profile.EmployerBusinessId) += GetDailySalary(Profile);
+        }
+    }
+
+    for (const FHorizonBusinessRecord& Business : Businesses)
+    {
+        FHorizonSavedBusinessFinanceState* BusinessState = BusinessFinanceStates.FindByPredicate(
+            [&Business](const FHorizonSavedBusinessFinanceState& State)
+            {
+                return State.BusinessId == Business.BusinessId;
+            });
+        if (!BusinessState) continue;
+
+        const FString Type = Business.BusinessType.ToString().ToLower();
+        float DailyRevenue = 250.0f + Business.EmployeeNPCIds.Num() * 100.0f;
+        float OperatingCost = 80.0f + Business.EmployeeNPCIds.Num() * 20.0f;
+        if (Type.Contains(TEXT("mercado")))
+        {
+            DailyRevenue = 520.0f;
+            OperatingCost = 120.0f;
+        }
+        else if (Type.Contains(TEXT("educação")) || Type.Contains(TEXT("educacao")))
+        {
+            DailyRevenue = 300.0f;
+            OperatingCost = 100.0f;
+        }
+        else if (Type.Contains(TEXT("saúde")) || Type.Contains(TEXT("saude")))
+        {
+            DailyRevenue = 700.0f;
+            OperatingCost = 200.0f;
+        }
+        else if (Type.Contains(TEXT("oficina")))
+        {
+            DailyRevenue = 430.0f;
+            OperatingCost = 110.0f;
+        }
+
+        const float Payroll = BusinessPayroll.FindRef(Business.BusinessId);
+        const float NetProfit = DailyRevenue - OperatingCost - Payroll;
+        BusinessState->CashBalance += NetProfit;
+
+        const float OwnerDividend = FMath::Max(0.0f, NetProfit) * 0.20f;
+        if (OwnerDividend > 0.0f)
+        {
+            FHorizonSavedNPCFinanceState* OwnerState = NPCFinanceStates.FindByPredicate(
+                [&Business](const FHorizonSavedNPCFinanceState& State)
+                {
+                    return State.NPCId == Business.OwnerNPCId;
+                });
+            if (OwnerState)
+            {
+                OwnerState->Balance += OwnerDividend;
+                BusinessState->CashBalance -= OwnerDividend;
+            }
+        }
+    }
+
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        if (Profile.Age < 18) continue;
+
+        FHorizonSavedNPCFinanceState* Finance = NPCFinanceStates.FindByPredicate(
+            [&Profile](const FHorizonSavedNPCFinanceState& State)
+            {
+                return State.NPCId == Profile.NPCId;
+            });
+        if (!Finance) continue;
+
+        float Income = 0.0f;
+        const bool bHasEmployer = !Profile.EmployerBusinessId.IsEmpty()
+            && Businesses.ContainsByPredicate([&Profile](const FHorizonBusinessRecord& Business)
+                { return Business.BusinessId == Profile.EmployerBusinessId; });
+        if (bHasEmployer || (Profile.EmployerBusinessId.IsEmpty() && !Profile.JobTitle.IsEmpty()))
+        {
+            Income = GetDailySalary(Profile);
+        }
+
+        constexpr float DailyLivingCost = 25.0f;
+        Finance->Balance += Income - DailyLivingCost;
+
+        FText DailyReport = FText::Format(
+            NSLOCTEXT("HorizonEconomy", "DailyFinanceReport", "Movimentação diária: renda de {0} créditos e despesas de {1} créditos."),
+            FText::AsNumber(FMath::RoundToInt(Income)),
+            FText::AsNumber(FMath::RoundToInt(DailyLivingCost)));
+        RecordNPCMemoryEvent(Profile.NPCId, FString(), FText::FromString(TEXT("Economia")), DailyReport);
+    }
+}
+
+bool AHorizonPopulationManager::GetNPCBalance(const FString& NPCId, float& OutBalance) const
+{
+    const FHorizonSavedNPCFinanceState* State = NPCFinanceStates.FindByPredicate(
+        [&NPCId](const FHorizonSavedNPCFinanceState& Candidate)
+        {
+            return Candidate.NPCId == NPCId;
+        });
+    if (!State) return false;
+    OutBalance = State->Balance;
+    return true;
+}
+
+bool AHorizonPopulationManager::GetBusinessBalance(const FString& BusinessId, float& OutBalance) const
+{
+    const FHorizonSavedBusinessFinanceState* State = BusinessFinanceStates.FindByPredicate(
+        [&BusinessId](const FHorizonSavedBusinessFinanceState& Candidate)
+        {
+            return Candidate.BusinessId == BusinessId;
+        });
+    if (!State) return false;
+    OutBalance = State->CashBalance;
+    return true;
+}
+
 void AHorizonPopulationManager::CreateDemoPopulation()
 {
     if (NPCs.Num() > 0) return;
