@@ -414,11 +414,11 @@ void UHorizonMobileHUD::SaveSettings()
 {
     if (!GConfig) return;
 
-    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
-    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
-    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
-    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ViewDistanceQuality"), ViewDistanceQuality, GGameIni);
-    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ShadowQuality"), ShadowQuality, GGameIni);
+    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameUserSettingsIni);
+    GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameUserSettingsIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameUserSettingsIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ViewDistanceQuality"), ViewDistanceQuality, GGameUserSettingsIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ShadowQuality"), ShadowQuality, GGameUserSettingsIni);
     GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("FpsLimit"), FpsLimit, GGameUserSettingsIni);
     GConfig->SetBool(TEXT("NEXORA.Mobile"), TEXT("AutoPerformanceEnabled"), bAutoPerformanceEnabled, GGameUserSettingsIni);
     GConfig->Flush(false, GGameUserSettingsIni);
