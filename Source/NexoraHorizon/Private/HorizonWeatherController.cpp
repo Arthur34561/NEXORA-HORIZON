@@ -4,10 +4,13 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 AHorizonWeatherController::AHorizonWeatherController()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = 0.05f;
 
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
     SetRootComponent(SceneRoot);
@@ -17,6 +20,23 @@ AHorizonWeatherController::AHorizonWeatherController()
     AtmosphereFog->SetMobility(EComponentMobility::Movable);
     AtmosphereFog->SetFogDensity(ClearFogDensity);
     AtmosphereFog->SetFogHeightFalloff(FogHeightFalloff);
+
+    LightningFlashLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("LightningFlashLight"));
+    LightningFlashLight->SetupAttachment(SceneRoot);
+    LightningFlashLight->SetMobility(EComponentMobility::Movable);
+    LightningFlashLight->SetLightColor(FLinearColor(0.72f, 0.82f, 1.0f));
+    LightningFlashLight->SetIntensity(0.0f);
+    LightningFlashLight->SetVisibility(false);
+    LightningFlashLight->bUseTemperature = false;
+
+    StormRandom.Initialize(20261228);
+}
+
+void AHorizonWeatherController::BeginPlay()
+{
+    Super::BeginPlay();
+    ScheduleNextLightning();
+    ApplySettings();
 }
 
 void AHorizonWeatherController::OnConstruction(const FTransform& Transform)
@@ -28,6 +48,83 @@ void AHorizonWeatherController::OnConstruction(const FTransform& Transform)
 void AHorizonWeatherController::ApplyWeather()
 {
     ApplySettings();
+    if (Weather != EHorizonWeather::Storm)
+    {
+        LightningFlashTimer = 0.0f;
+        if (LightningFlashLight)
+        {
+            LightningFlashLight->SetIntensity(0.0f);
+            LightningFlashLight->SetVisibility(false);
+        }
+    }
+    ScheduleNextLightning();
+}
+
+void AHorizonWeatherController::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    UpdateLightning(DeltaSeconds);
+}
+
+void AHorizonWeatherController::ScheduleNextLightning()
+{
+    const float Minimum = FMath::Max(2.0f, MinSecondsBetweenLightning);
+    const float Maximum = FMath::Max(Minimum, MaxSecondsBetweenLightning);
+    NextLightningTime = StormRandom.FRandRange(Minimum, Maximum);
+    LightningTimer = 0.0f;
+}
+
+void AHorizonWeatherController::TriggerLightning()
+{
+    if (!LightningFlashLight)
+    {
+        return;
+    }
+
+    LightningFlashLight->SetIntensity(FMath::Max(1000.0f, LightningFlashIntensity));
+    LightningFlashLight->SetVisibility(true);
+    LightningFlashTimer = FMath::Max(0.05f, LightningFlashDuration);
+
+    if (ThunderSound && GetWorld())
+    {
+        // Small randomized delay approximates the distance between flash and thunder.
+        const float ThunderDelay = StormRandom.FRandRange(0.35f, 2.0f);
+        FTimerHandle ThunderTimer;
+        FTimerDelegate ThunderDelegate;
+        ThunderDelegate.BindLambda([this]()
+        {
+            if (IsValid(this) && Weather == EHorizonWeather::Storm && ThunderSound)
+            {
+                UGameplayStatics::PlaySoundAtLocation(this, ThunderSound, GetActorLocation());
+            }
+        });
+        GetWorld()->GetTimerManager().SetTimer(ThunderTimer, ThunderDelegate, ThunderDelay, false);
+    }
+}
+
+void AHorizonWeatherController::UpdateLightning(float DeltaSeconds)
+{
+    if (Weather != EHorizonWeather::Storm)
+    {
+        return;
+    }
+
+    if (LightningFlashTimer > 0.0f)
+    {
+        LightningFlashTimer -= DeltaSeconds;
+        if (LightningFlashTimer <= 0.0f && LightningFlashLight)
+        {
+            LightningFlashLight->SetIntensity(0.0f);
+            LightningFlashLight->SetVisibility(false);
+        }
+    }
+
+    LightningTimer += DeltaSeconds;
+    if (LightningTimer >= NextLightningTime)
+    {
+        TriggerLightning();
+        ScheduleNextLightning();
+    }
 }
 
 void AHorizonWeatherController::ApplySettings()
