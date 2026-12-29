@@ -32,7 +32,7 @@ void UHorizonWaterInteractionComponent::BeginPlay()
             UnderwaterPostProcess->RegisterComponent();
             UnderwaterPostProcess->bUnbound = false;
             UnderwaterPostProcess->Priority = 10.0f;
-            UnderwaterPostProcess->BlendWeight = 0.0f;
+            UnderwaterPostProcess->BlendWeight = bUnderwater ? FMath::Clamp(UnderwaterEffectBlend, 0.0f, 1.0f) : 0.0f;
 
             FPostProcessSettings& Settings = UnderwaterPostProcess->Settings;
             Settings.bOverride_ColorSaturation = true;
