@@ -205,3 +205,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O ponto doméstico dos moradores foi movido para dentro da residência. Durante a noite, cada NPC recebe um destino correspondente à cama da sua casa; o estado de sono só ativa quando chega ao ponto de descanso.
 - O interior continua carregado por proximidade do jogador e descarregado com histerese, evitando manter todas as casas detalhadas ao mesmo tempo.
 - Limites: móveis ainda são blocos de protótipo sem materiais ou modelos finais; não há interação de abrir portas, usar pia, cozinhar, sentar ou deitar. A navegação dos NPCs dentro das casas depende de NavMesh; o fallback de movimento direto não faz pathfinding real.
+
+
+## Décima oitava camada: interações domésticas autônomas
+- A agenda doméstica direciona os moradores para pontos associados à cozinha, mesa de refeições, sofá e banheiro, usando os móveis instanciados no interior de cada residência.
+- Faixas horárias demonstrativas: banheiro ao amanhecer, café da manhã antes da escola/trabalho, preparação do jantar, refeição, descanso na sala e preparação para dormir.
+- A rotina noturna usa a interação de sono no ponto de cama individual da residência.
+- Os moradores têm estados de interação: sentado, comendo, cozinhando, dormindo e usando o banheiro. O ator aplica poses procedurais leves com transformações de malha, sem Animation Blueprint ou esqueleto.
+- O consumo de alimentos do inventário agora só ocorre quando o NPC está no ponto da mesa de refeições e a fome está baixa. A compra autônoma continua sendo a origem dos alimentos para os moradores demonstrativos.
+- A agenda de escola, trabalho e compras tem prioridade sobre as atividades domésticas; o horário noturno tem prioridade sobre as demais.
+- Limites: cozinhar e usar o banheiro são representações visuais simplificadas; não há utensílios animados, água, fogão funcional, sistema de higiene, pratos ou animação esquelética. A refeição é consumida pelo sistema de necessidades quando o NPC está no local correto.
