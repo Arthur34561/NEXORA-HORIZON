@@ -64,6 +64,13 @@ jobs:
           grep -q 'MobileExitVehicle' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'MobileBrakePressed' Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp
           grep -q 'MobileExitVehicle' Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp
+          grep -q 'Gamepad_LeftY' Config/DefaultInput.ini
+          grep -q 'Gamepad_LeftX' Config/DefaultInput.ini
+          grep -q 'Gamepad_RightX' Config/DefaultInput.ini
+          grep -q 'Gamepad_RightY' Config/DefaultInput.ini
+          grep -q 'CameraYawSensitivity' Source/NexoraHorizon/Public/HorizonCharacter.h
+          grep -q 'CameraPitchSensitivity' Source/NexoraHorizon/Public/HorizonVehiclePawn.h
+          grep -q 'SetInputMode(FInputModeGameAndUI())' Source/NexoraHorizon/Private/HorizonGameMode.cpp
           echo "OK: runtime city, player, UMG touch actions and HUD setup"
 
       - name: Check source delimiters and project JSON
@@ -78,6 +85,8 @@ jobs:
               Path("Source/NexoraHorizon/Public/HorizonCharacter.h"),
               Path("Source/NexoraHorizon/Private/HorizonMobileHUD.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonMobileHUD.h"),
+              Path("Source/NexoraHorizon/Private/HorizonVehiclePawn.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonVehiclePawn.h"),
           ]
           pairs = {"{": "}", "(": ")", "[": "]"}
           for path in files:
