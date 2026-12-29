@@ -669,6 +669,6 @@ fn camera_follow(
 
 // Android NativeActivity entrypoint used by Bevy 0.14.2 and cargo-apk.
 #[bevy_main]
-pub fn android_main() {
+pub fn main() {
     run();
 }
