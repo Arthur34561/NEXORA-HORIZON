@@ -69,14 +69,14 @@ jobs:
           test -n "$APK"
           mkdir -p dist
           cp "$APK" dist/NEXORA-HORIZON-beta-debug-arm64.apk
-          test -s dist/NEXORA-HORIZON-beta-arm64.apk
-          echo "path=dist/NEXORA-HORIZON-beta-arm64.apk" >> "$GITHUB_OUTPUT"
+          test -s dist/NEXORA-HORIZON-beta-debug-arm64.apk
+          echo "path=dist/NEXORA-HORIZON-beta-debug-arm64.apk" >> "$GITHUB_OUTPUT"
           ls -lh dist/
 
       - name: Upload Android beta
         uses: actions/upload-artifact@v4
         with:
           name: NEXORA-HORIZON-Android-beta
-          path: dist/NEXORA-HORIZON-beta-arm64.apk
+          path: dist/NEXORA-HORIZON-beta-debug-arm64.apk
           if-no-files-found: error
           retention-days: 14
