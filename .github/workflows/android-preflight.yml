@@ -133,6 +133,12 @@ jobs:
           grep -q 'bRecentPersistedFamilyEvent' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Event.TimestampUtc' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Convívio familiar' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'UpdateNPCMilestones' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'BirthdayMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'JobMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SchoolMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveData->SaveVersion = 2' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
