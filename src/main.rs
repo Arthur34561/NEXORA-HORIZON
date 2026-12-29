@@ -459,7 +459,7 @@ fn spawn_world_systems(
     });
 
     // An interactive door used to prototype enterable building interactions.
-    let door_material = materials.add(Color::rgb(0.34, 0.19, 0.09).into());
+    let door_material = materials.add(Color::rgb(0.34, 0.19, 0.09));
     commands.spawn((
         PbrBundle {
             mesh: meshes.add(Cuboid::new(1.8, 2.8, 0.18)),
