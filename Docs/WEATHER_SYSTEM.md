@@ -14,6 +14,6 @@
 
 ## Observações técnicas
 - Este controlador não cria chuva, partículas, áudio ou nuvens volumétricas. Esses recursos dependem de assets e sistemas adicionais.
-- As referências de luz são opcionais. Para evitar acumular multiplicadores quando `ApplyWeather` é chamado repetidamente, o próximo passo deve guardar as intensidades-base antes de alterar as luzes.
+- As referências de luz são opcionais. As intensidades-base são capturadas quando cada componente é atribuída, evitando multiplicar repetidamente a intensidade a cada aplicação.
 - A aparência final depende de exposição, Sky Atmosphere, materiais e configuração de renderização do mapa.
 - Código ainda não compilado nem testado no Unreal Engine 5.4 ou Android.
