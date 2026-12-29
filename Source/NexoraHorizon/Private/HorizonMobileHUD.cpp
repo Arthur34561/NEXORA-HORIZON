@@ -190,7 +190,6 @@ void UHorizonMobileHUD::OnGraphicsClicked()
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
         UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
-        UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
         UserSettings->ApplySettings(false);
         UserSettings->SaveSettings();
     }
