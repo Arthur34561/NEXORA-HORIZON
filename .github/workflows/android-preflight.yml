@@ -106,6 +106,12 @@ jobs:
           grep -q 'SpawnDemoResidents' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'InitializeResident' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
           grep -q 'GetNPCId' Source/NexoraHorizon/Public/HorizonResidentNPC.h
+          grep -q 'StartSocialInteraction' Source/NexoraHorizon/Public/HorizonResidentNPC.h
+          grep -q 'IsAvailableForSocial' Source/NexoraHorizon/Public/HorizonResidentNPC.h
+          grep -q 'UpdateSocialInteractions' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Familiarity' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'InteractionCount' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'SocialRefreshAccumulator' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SetRoutineDestination' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
           grep -q 'VInterpConstantTo' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
           grep -q 'FindPathToLocationSynchronously' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
@@ -155,6 +161,7 @@ jobs:
               Path("Source/NexoraHorizon/Private/HorizonDayNightCycle.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonDayNightCycle.h"),
               Path("Source/NexoraHorizon/Private/HorizonResidentNPC.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonResidentNPC.h"),
               Path("Source/NexoraHorizon/NexoraHorizon.Build.cs"),
               Path("Source/NexoraHorizon/Public/HorizonResidentNPC.h"),
           ]
