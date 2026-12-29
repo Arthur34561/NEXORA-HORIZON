@@ -121,3 +121,11 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O registro exige proximidade de até 260 cm e respeita um intervalo de 300 segundos por dupla para evitar repetição contínua.
 - A verificação roda em intervalo próprio de 12 segundos e reutiliza a linha do tempo SaveGame versão 2.
 - Os registros indicam convivência próxima observada pelo sistema; não representam ainda diálogos familiares específicos, animações, conflitos, aniversários ou decisões narrativas.
+
+
+## Décima camada: marcos pessoais persistentes
+- O gerenciador mantém uma linha de base por NPC com idade, cargo, empregador, escola e nome da instituição.
+- Ao detectar aumento sequencial de um ano, registra um aniversário; mudanças de cargo/empregador e matrícula/escola geram eventos próprios.
+- A verificação ocorre a cada 20 segundos e grava os estados junto do histórico no SaveGame versão 3.
+- Migração compatível: saves versão 1 e 2 continuam carregando vínculos e memórias; a linha de base pessoal começa a ser criada sem inventar acontecimentos retroativos.
+- Os eventos só são disparados quando outro sistema altera o perfil do NPC. Ainda não existe calendário de nascimento, progressão automática de idade, sistema de contratação ou calendário escolar autônomo.
