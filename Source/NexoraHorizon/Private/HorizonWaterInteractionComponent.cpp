@@ -1,6 +1,7 @@
 #include "HorizonWaterInteractionComponent.h"
 
 #include "HorizonWaterBody.h"
+#include "Components/PostProcessComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -23,6 +24,22 @@ void UHorizonWaterInteractionComponent::BeginPlay()
         {
             Movement->MaxSwimSpeed = SwimSpeed;
         }
+
+        UnderwaterPostProcess = NewObject<UPostProcessComponent>(Character, TEXT("HorizonUnderwaterPostProcess"));
+        if (UnderwaterPostProcess)
+        {
+            UnderwaterPostProcess->SetupAttachment(Character->GetRootComponent());
+            UnderwaterPostProcess->RegisterComponent();
+            UnderwaterPostProcess->bUnbound = false;
+            UnderwaterPostProcess->Priority = 10.0f;
+            UnderwaterPostProcess->BlendWeight = 0.0f;
+
+            FPostProcessSettings& Settings = UnderwaterPostProcess->Settings;
+            Settings.bOverride_ColorSaturation = true;
+            Settings.ColorSaturation = FVector4(0.55f, 0.78f, 1.0f, 1.0f);
+            Settings.bOverride_VignetteIntensity = true;
+            Settings.VignetteIntensity = 0.35f;
+        }
     }
 }
 
@@ -36,6 +53,8 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
         DetectionAccumulator = 0.0f;
         UpdateWaterState();
     }
+
+    UpdateOxygen(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
@@ -76,6 +95,52 @@ void UHorizonWaterInteractionComponent::ApplySwimInput(float Forward, float Righ
     Character->AddMovementInput(ForwardDirection, FMath::Clamp(Forward, -1.0f, 1.0f));
     Character->AddMovementInput(RightDirection, FMath::Clamp(Right, -1.0f, 1.0f));
     Character->AddMovementInput(FVector::UpVector, FMath::Clamp(Vertical, -1.0f, 1.0f));
+}
+
+void UHorizonWaterInteractionComponent::RefillOxygen()
+{
+    OxygenPercent = 100.0f;
+    bOxygenDepletedBroadcast = false;
+    OnOxygenChanged.Broadcast(OxygenPercent);
+}
+
+void UHorizonWaterInteractionComponent::UpdateOxygen(float DeltaTime)
+{
+    const float PreviousOxygen = OxygenPercent;
+    if (bUnderwater)
+    {
+        const float SafeDuration = FMath::Max(10.0f, MaxOxygenSeconds);
+        OxygenPercent = FMath::Max(0.0f, OxygenPercent - (100.0f / SafeDuration) * DeltaTime);
+    }
+    else
+    {
+        OxygenPercent = FMath::Min(100.0f, OxygenPercent + (100.0f / FMath::Max(10.0f, MaxOxygenSeconds)) * OxygenRecoveryMultiplier * DeltaTime);
+        if (OxygenPercent > 0.0f)
+        {
+            bOxygenDepletedBroadcast = false;
+        }
+    }
+
+    OxygenEventAccumulator += DeltaTime;
+    if (OxygenEventAccumulator >= 0.2f && !FMath::IsNearlyEqual(PreviousOxygen, OxygenPercent, 0.01f))
+    {
+        OxygenEventAccumulator = 0.0f;
+        OnOxygenChanged.Broadcast(OxygenPercent);
+    }
+
+    if (OxygenPercent <= 0.0f && !bOxygenDepletedBroadcast)
+    {
+        bOxygenDepletedBroadcast = true;
+        OnOxygenDepleted.Broadcast();
+    }
+}
+
+void UHorizonWaterInteractionComponent::UpdateUnderwaterPostProcess()
+{
+    if (UnderwaterPostProcess)
+    {
+        UnderwaterPostProcess->BlendWeight = bUnderwater ? FMath::Clamp(UnderwaterEffectBlend, 0.0f, 1.0f) : 0.0f;
+    }
 }
 
 void UHorizonWaterInteractionComponent::UpdateWaterState()
@@ -150,6 +215,7 @@ void UHorizonWaterInteractionComponent::UpdateWaterState()
 
     if (bStateChanged)
     {
+        UpdateUnderwaterPostProcess();
         OnWaterStateChanged.Broadcast(bInWater, bUnderwater);
     }
 }
