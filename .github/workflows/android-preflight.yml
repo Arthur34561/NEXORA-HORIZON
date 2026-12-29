@@ -137,6 +137,10 @@ jobs:
           grep -q 'BirthdayMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'JobMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SchoolMilestone' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'LastRoutineActivity' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'StartedSchoolRoutine' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'StartedWorkRoutine' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Rotina diária' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
