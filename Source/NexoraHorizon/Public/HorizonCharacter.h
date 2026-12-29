@@ -28,6 +28,8 @@ public:
     void MobileToggleCamera();
     UFUNCTION(BlueprintCallable, Category="NEXORA|Mobile")
     void MobileInteract();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Camera")
+    void SetCameraSensitivity(float Sensitivity);
 
 protected:
     virtual void BeginPlay() override;
