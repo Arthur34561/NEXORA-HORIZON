@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "HorizonPopulationSaveGame.h"
+#include "HorizonResidentNPC.h"
 #include "HorizonPopulationManager.generated.h"
 
 class AHorizonResidentialHouse;
