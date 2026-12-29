@@ -50,6 +50,8 @@ private:
     UFUNCTION() void OnHudScaleUp();
     UFUNCTION() void OnGraphicsClicked();
     void RefreshSettingsUI();
+    void LoadSavedSettings();
+    void SaveSettings();
     void ApplyHudButtonScale();
     UButton* AddActionButton(UCanvasPanel* Canvas, FName Name, const FText& Label, const FVector2D& Position);
 };
