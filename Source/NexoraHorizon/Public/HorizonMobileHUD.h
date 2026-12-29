@@ -29,5 +29,5 @@ private:
     UFUNCTION()
     void OnInteractClicked();
 
-    void AddActionButton(UCanvasPanel* Canvas, const FName& Name, const FText& Label, const FVector2D& Position, const FVector2D& Size, FSimpleDelegate Pressed = FSimpleDelegate(), FSimpleDelegate Released = FSimpleDelegate(), FSimpleDelegate Clicked = FSimpleDelegate());
+    void AddActionButton(UCanvasPanel* Canvas, FName Name, const FText& Label, const FVector2D& Position);
 };
