@@ -59,6 +59,7 @@ struct MovementSettings {
     speed: f32,
 }
 
+#[bevy_main]
 fn main() {
     App::new()
         .insert_resource(MovementSettings { speed: 8.0 })
