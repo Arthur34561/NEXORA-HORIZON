@@ -89,8 +89,14 @@ void AHorizonResidentialHouse::BuildExterior()
         return;
     }
 
-    // The permanent far representation is deliberately a single simple shell.
-    AddBox(ExteriorGeometry, FVector(0.0f, 0.0f, 250.0f), FVector(900.0f, 700.0f, 500.0f));
+    // A low-cost shell with a real central entrance instead of a solid cube.
+    AddBox(ExteriorGeometry, FVector(0.0f, 0.0f, 8.0f), FVector(900.0f, 700.0f, 16.0f));
+    AddBox(ExteriorGeometry, FVector(-440.0f, 0.0f, 250.0f), FVector(20.0f, 700.0f, 500.0f));
+    AddBox(ExteriorGeometry, FVector(440.0f, 0.0f, 250.0f), FVector(20.0f, 700.0f, 500.0f));
+    AddBox(ExteriorGeometry, FVector(0.0f, 340.0f, 250.0f), FVector(900.0f, 20.0f, 500.0f));
+    AddBox(ExteriorGeometry, FVector(-350.0f, -340.0f, 250.0f), FVector(200.0f, 20.0f, 500.0f));
+    AddBox(ExteriorGeometry, FVector(350.0f, -340.0f, 250.0f), FVector(200.0f, 20.0f, 500.0f));
+    AddBox(ExteriorGeometry, FVector(0.0f, -340.0f, 475.0f), FVector(500.0f, 20.0f, 50.0f));
     AddBox(ExteriorGeometry, FVector(0.0f, 0.0f, 515.0f), FVector(940.0f, 740.0f, 30.0f));
 
     // Medium-distance facade features.
