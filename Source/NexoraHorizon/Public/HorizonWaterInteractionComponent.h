@@ -5,7 +5,7 @@
 #include "HorizonWaterInteractionComponent.generated.h"
 
 class AHorizonWaterBody;
-class UPostProcessComponent;
+class UPostProcessComponent;\nclass UInstancedStaticMeshComponent;\nclass UStaticMesh;\n\nstruct FHorizonBubbleParticle\n{\n    FVector Position = FVector::ZeroVector;\n    FVector Velocity = FVector::ZeroVector;\n    float Age = 0.0f;\n    float Lifetime = 2.0f;\n};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHorizonOxygenChanged, float, OxygenPercent);
@@ -77,10 +77,10 @@ private:
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
     void UpdateWaterState();
     void UpdateOxygen(float DeltaTime);
-    void UpdateUnderwaterPostProcess();
+    void UpdateUnderwaterPostProcess();\n    void UpdateBubbleParticles(float DeltaTime);\n    void SpawnBubble();
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
-    TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
+    TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;\n    TObjectPtr<UInstancedStaticMeshComponent> BubbleInstances;\n    TObjectPtr<UStaticMesh> BubbleMesh;\n    TArray<FHorizonBubbleParticle> BubbleParticles;\n    float BubbleSpawnAccumulator = 0.0f;
 
     float DetectionAccumulator = 0.0f;
     float OxygenEventAccumulator = 0.0f;
