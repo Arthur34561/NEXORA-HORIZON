@@ -167,6 +167,18 @@ struct FHorizonSavedNPCInventoryItem
     int32 Quantity = 0;
 };
 
+USTRUCT()
+struct FHorizonSavedNPCShoppingState
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame)
+    FString NPCId;
+    UPROPERTY(SaveGame)
+    int64 LastShoppingDay = -1;
+    UPROPERTY(SaveGame)
+    FString PendingProductId;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -174,7 +186,7 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 5;
+    int32 SaveVersion = 6;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
@@ -202,4 +214,7 @@ public:
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedNPCInventoryItem> SavedNPCInventories;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedNPCShoppingState> SavedNPCShoppingStates;
 };
