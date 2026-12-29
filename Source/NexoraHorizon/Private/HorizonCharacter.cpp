@@ -170,6 +170,12 @@ void AHorizonCharacter::MobileToggleCamera()
     ToggleCameraPerspective();
 }
 
+void AHorizonCharacter::SetCameraSensitivity(float Sensitivity)
+{
+    CameraYawSensitivity = FMath::Clamp(Sensitivity, 0.1f, 3.0f);
+    CameraPitchSensitivity = CameraYawSensitivity;
+}
+
 void AHorizonCharacter::MobileInteract()
 {
     InteractWithVehicle();
