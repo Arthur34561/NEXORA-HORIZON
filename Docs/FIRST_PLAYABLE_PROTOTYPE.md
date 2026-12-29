@@ -19,6 +19,13 @@
 - O GameMode usa o modo de entrada GameAndUI para permitir interação dos botões UMG sem abandonar o input do jogo.
 - A marca NEXORA aparece no canto superior esquerdo.
 
+## Menu de configurações móveis
+- SETTINGS abre/fecha ajustes rápidos durante a partida.
+- SENS - / SENS + ajusta a sensibilidade da câmera (0,2x a 2,0x) no personagem ou veículo atualmente controlado.
+- HUD - / HUD + ajusta o tamanho dos botões de ação (0,7x a 1,4x).
+- GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.
+- Estes ajustes são de sessão; ainda não são gravados em um perfil persistente. O impacto real dos níveis gráficos precisa ser medido no aparelho.
+
 ## Limites e validação pendente
 - A posição e a aparência dos controles precisam ser conferidas em tela real, especialmente em paisagem e em diferentes proporções.
 - O joystick padrão, os botões UMG e o movimento da câmera ainda não foram testados em Android.
