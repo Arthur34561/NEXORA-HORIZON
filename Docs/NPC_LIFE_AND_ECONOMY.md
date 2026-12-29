@@ -215,3 +215,14 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O consumo de alimentos do inventário agora só ocorre quando o NPC está no ponto da mesa de refeições e a fome está baixa. A compra autônoma continua sendo a origem dos alimentos para os moradores demonstrativos.
 - A agenda de escola, trabalho e compras tem prioridade sobre as atividades domésticas; o horário noturno tem prioridade sobre as demais.
 - Limites: cozinhar e usar o banheiro são representações visuais simplificadas; não há utensílios animados, água, fogão funcional, sistema de higiene, pratos ou animação esquelética. A refeição é consumida pelo sistema de necessidades quando o NPC está no local correto.
+
+
+## Décima nona camada: necessidades e bem-estar
+- O estado persistente de cada morador agora inclui fome, energia, higiene, diversão, conforto, saúde e humor, todos normalizados entre 0 e 100.
+- A fome, higiene e diversão diminuem gradualmente a cada ciclo de 30 segundos simulados; sono recupera energia e conforto.
+- A interação doméstica com o banheiro recupera higiene; sentar no sofá recupera diversão e conforto; permanecer em casa recupera conforto lentamente.
+- Saúde diminui quando fome ou higiene permanecem em níveis críticos e recupera lentamente em casa quando alimentação e higiene estão adequadas.
+- Humor é calculado como a média dos seis indicadores de bem-estar e fica disponível para consultas.
+- Blueprint: GetNPCWellbeing retorna higiene, diversão, conforto, saúde e humor; GetNPCNeeds continua retornando fome e energia.
+- SaveGame versão 9; saves anteriores são migrados com valores iniciais seguros para os novos indicadores.
+- Limites: ainda não há doenças específicas, lesões, sistema médico funcional, atividades de lazer variadas, higiene detalhada, estados emocionais narrativos ou decisões complexas baseadas em personalidade. Os valores são uma simulação abstrata, não uma avaliação médica.
