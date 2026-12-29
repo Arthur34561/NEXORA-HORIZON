@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "HorizonPopulationSaveGame.h"
 #include "HorizonPopulationManager.generated.h"
 
 class AHorizonResidentialHouse;
@@ -154,6 +155,12 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Social")
     TArray<FHorizonSocialBond> SocialBonds;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Memory")
+    TArray<FHorizonNPCMemoryEvent> NPCMemoryEvents;
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Memory")
+    TArray<FHorizonNPCMemoryEvent> GetNPCMemoryEvents(const FString& NPCId, int32 MaxEvents = 12) const;
+
     UFUNCTION(BlueprintCallable, Category="NEXORA|Population")
     bool GetNPCProfile(const FString& NPCId, FHorizonNPCProfile& OutProfile) const;
 
@@ -179,6 +186,7 @@ private:
     void UpdateSocialInteractions();
     void LoadSocialData();
     void SaveSocialData();
+    void RecordNPCMemoryEvent(const FString& NPCId, const FString& RelatedNPCId, const FText& EventType, const FText& Summary);
     FVector GetHomeLocation(const FHorizonNPCProfile& Profile) const;
     bool GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const;
 
@@ -195,6 +203,7 @@ private:
     float SocialRefreshAccumulator = 0.0f;
     float SocialSaveAccumulator = 0.0f;
     bool bSocialDataDirty = false;
+    int64 NextMemorySequence = 1;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Social")
     TMap<FString, float> LastSocialInteractionTimes;
