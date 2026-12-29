@@ -137,3 +137,14 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O estado é atualizado junto da linha de base pessoal no SaveGame versão 3; não cria eventos repetidos a cada recalculo de destino.
 - A primeira rotina observada apenas estabelece a linha de base e não cria uma memória retroativa.
 - As rotinas atuais continuam usando os horários e destinos simplificados já existentes; ainda não representam frequência escolar, produtividade, faltas ou turnos de trabalho detalhados.
+
+
+## Décima segunda camada: economia simulada persistente
+- Cada NPC adulto possui saldo individual inicial de 500 créditos; cada empresa começa com 2.500 créditos.
+- O relógio do mundo detecta a virada do dia e processa a economia uma vez por dia de jogo.
+- Trabalhadores recebem salário diário simulado conforme a função; adultos com profissão e sem empregador recebem renda autônoma simplificada.
+- Empresas recebem receita diária por categoria, pagam custos operacionais e folha salarial; proprietários cadastrados recebem 20% do lucro positivo como distribuição.
+- Adultos pagam 25 créditos por dia em despesas pessoais. Menores não recebem salário nem pagam despesas individuais neste modelo.
+- Saldos e contador de dias são salvos no SaveGame versão 4; versões 1, 2 e 3 continuam aceitas e recebem saldos iniciais ao migrar.
+- Consultas Blueprint: GetNPCBalance e GetBusinessBalance.
+- Valores são parâmetros fictícios de simulação, não representam preços ou economia real. Ainda não há compras, consumo de inventário, impostos, contas domésticas, contratos, demissões ou falência.
