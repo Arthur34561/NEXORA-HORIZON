@@ -11,6 +11,7 @@
 ## Marco 0.2 — Protótipo de ambiente
 - [x] Gerador procedural de cidade em greybox (HISM)
 - [x] Ruas, calçadas e quarteirões
+- [x] Geometria instanciada de postes de iluminação (luzes reais ainda pendentes)
 - [ ] Iluminação e materiais provisórios
 - [ ] Ponto de início e área explorável
 
