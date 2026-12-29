@@ -6,6 +6,11 @@ struct Player;
 #[derive(Component)]
 struct FollowCamera;
 
+#[derive(Component, Default)]
+struct PlayerPhysics {
+    vertical_velocity: f32,
+}
+
 #[derive(Resource)]
 struct MovementSettings {
     speed: f32,
@@ -118,6 +123,7 @@ fn setup_world(
             ..default()
         },
         Player,
+        PlayerPhysics::default(),
     ));
 }
 
@@ -127,7 +133,7 @@ fn player_movement(
     settings: Res<MovementSettings>,
     mut player_query: Query<&mut Transform, With<Player>>,
 ) {
-    let Ok(mut transform) = player_query.get_single_mut() else {
+    let Ok((mut transform, mut physics)) = player_query.get_single_mut() else {
         return;
     };
 
@@ -147,11 +153,41 @@ fn player_movement(
 
     if direction.length_squared() > 0.0 {
         let direction = direction.normalize();
-        transform.translation += direction * settings.speed * time.delta_seconds();
-        transform.translation.x = transform.translation.x.clamp(-82.0, 82.0);
-        transform.translation.z = transform.translation.z.clamp(-82.0, 82.0);
+        let movement = direction * settings.speed * time.delta_seconds();
+        let next_x = (transform.translation.x + movement.x).clamp(-82.0, 82.0);
+        if !hits_building(next_x, transform.translation.z) {
+            transform.translation.x = next_x;
+        }
+        let next_z = (transform.translation.z + movement.z).clamp(-82.0, 82.0);
+        if !hits_building(transform.translation.x, next_z) {
+            transform.translation.z = next_z;
+        }
         transform.rotation = Quat::from_rotation_y(direction.x.atan2(-direction.z));
     }
+
+    // Gravity and jump: the player's capsule rests with its center at y = 1.0.
+    if keyboard.just_pressed(KeyCode::Space) && transform.translation.y <= 1.001 {
+        physics.vertical_velocity = 9.5;
+    }
+    physics.vertical_velocity -= 24.0 * time.delta_seconds();
+    transform.translation.y += physics.vertical_velocity * time.delta_seconds();
+    if transform.translation.y < 1.0 {
+        transform.translation.y = 1.0;
+        physics.vertical_velocity = 0.0;
+    }
+}
+
+fn hits_building(x: f32, z: f32) -> bool {
+    // Approximate horizontal collision bounds for the four greybox buildings.
+    let buildings = [
+        (-24.0_f32, -23.0_f32, 7.5_f32, 7.0_f32),
+        (25.0, -24.0, 9.0, 8.0),
+        (-25.0, 24.0, 6.5, 9.0),
+        (26.0, 24.0, 8.5, 7.0),
+    ];
+    buildings.iter().any(|(bx, bz, half_x, half_z)| {
+        (x - bx).abs() < half_x + 0.7 && (z - bz).abs() < half_z + 0.7
+    })
 }
 
 fn camera_follow(
