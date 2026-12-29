@@ -182,6 +182,18 @@ public:
     UFUNCTION(BlueprintCallable, Category="NEXORA|Economy")
     TArray<FHorizonEconomyTransaction> GetEconomyTransactions(const FString& AccountId, int32 MaxTransactions = 20) const;
 
+    UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
+    TArray<FHorizonShopProduct> GetShopCatalog(const FString& BusinessId) const;
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
+    int32 GetNPCItemQuantity(const FString& NPCId, const FString& ProductId) const;
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|Commerce")
+    int32 GetBusinessStock(const FString& BusinessId, const FString& ProductId) const;
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Commerce")
+    bool PurchaseProduct(const FString& NPCId, const FString& BusinessId, const FString& ProductId, int32 Quantity, FText& OutMessage);
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -196,6 +208,8 @@ private:
     void UpdateFamilyInteractions();
     void UpdateNPCMilestones(bool bInitializeMissing = false);
     void InitializeEconomy();
+    void InitializeCommerce();
+    bool IsProductSoldByBusiness(const FHorizonBusinessRecord& Business, const FString& ProductId) const;
     void UpdateEconomyClock();
     void ProcessDailyEconomy();
     float GetDailySalary(const FHorizonNPCProfile& Profile) const;
@@ -239,6 +253,15 @@ private:
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Economy")
     TArray<FHorizonEconomyTransaction> EconomyTransactions;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
+    TArray<FHorizonShopProduct> ShopCatalog;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
+    TArray<FHorizonSavedBusinessStock> BusinessStocks;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
+    TArray<FHorizonSavedNPCInventoryItem> NPCInventories;
 
     int64 EconomyDayNumber = 0;
     int64 NextEconomyTransactionSequence = 1;
