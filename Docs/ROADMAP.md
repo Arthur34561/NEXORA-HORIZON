@@ -9,8 +9,8 @@
 - [x] Caminhada, corrida e salto
 
 ## Marco 0.2 — Protótipo de ambiente
-- [ ] Gerador de cidade em greybox
-- [ ] Ruas, calçadas e quarteirões
+- [x] Gerador procedural de cidade em greybox (HISM)
+- [x] Ruas, calçadas e quarteirões
 - [ ] Iluminação e materiais provisórios
 - [ ] Ponto de início e área explorável
 
