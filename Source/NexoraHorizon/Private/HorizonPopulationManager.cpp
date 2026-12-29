@@ -32,8 +32,8 @@ void AHorizonPopulationManager::BeginPlay()
         break;
     }
 
-    UpdateResidentSchedules();
     UpdateNPCMilestones(true);
+    UpdateResidentSchedules();
     ValidateRelationships();
 }
 
@@ -695,6 +695,54 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
                 Destination = WorkLocation;
                 Activity = FText::FromString(TEXT("Indo para o trabalho / trabalhando"));
             }
+        }
+
+        FString ActivityKey = TEXT("home");
+        if (Activity.ToString().Contains(TEXT("escola")))
+        {
+            ActivityKey = TEXT("school");
+        }
+        else if (Activity.ToString().Contains(TEXT("trabalho")))
+        {
+            ActivityKey = TEXT("work");
+        }
+
+        FHorizonSavedNPCMilestoneState* RoutineState = NPCMilestoneStates.FindByPredicate(
+            [Profile](const FHorizonSavedNPCMilestoneState& State)
+            {
+                return State.NPCId == Profile->NPCId;
+            });
+        if (RoutineState)
+        {
+            if (!RoutineState->LastRoutineActivity.IsEmpty()
+                && RoutineState->LastRoutineActivity != ActivityKey)
+            {
+                FText RoutineSummary;
+                if (ActivityKey == TEXT("school"))
+                {
+                    RoutineSummary = FText::Format(
+                        NSLOCTEXT("HorizonNPCMemory", "StartedSchoolRoutine", "Começou a rotina escolar: {0}."),
+                        Profile->SchoolName.IsEmpty() ? FText::FromString(TEXT("escola")) : Profile->SchoolName);
+                }
+                else if (ActivityKey == TEXT("work"))
+                {
+                    RoutineSummary = FText::Format(
+                        NSLOCTEXT("HorizonNPCMemory", "StartedWorkRoutine", "Começou a rotina de trabalho: {0}."),
+                        Profile->JobTitle.IsEmpty() ? FText::FromString(TEXT("trabalho")) : Profile->JobTitle);
+                }
+                else
+                {
+                    RoutineSummary = FText::FromString(TEXT("Retornou para casa após sua atividade diária."));
+                }
+
+                RecordNPCMemoryEvent(
+                    Profile->NPCId,
+                    FString(),
+                    FText::FromString(TEXT("Rotina diária")),
+                    RoutineSummary);
+            }
+
+            RoutineState->LastRoutineActivity = ActivityKey;
         }
 
         Resident->SetRoutineDestination(Destination, Activity);
