@@ -60,6 +60,13 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
         UpdateResidentSchedules();
     }
 
+    NeedsRefreshAccumulator += DeltaSeconds;
+    if (NeedsRefreshAccumulator >= 30.0f)
+    {
+        NeedsRefreshAccumulator = 0.0f;
+        UpdateNPCNeeds();
+    }
+
     if (bSocialDataDirty)
     {
         SocialSaveAccumulator += DeltaSeconds;
@@ -149,7 +156,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 5))
+    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 7))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -257,6 +264,10 @@ void AHorizonPopulationManager::LoadSocialData()
         {
             NPCShoppingStates = SaveData->SavedNPCShoppingStates;
         }
+        if (SaveData->SaveVersion >= 7)
+        {
+            NPCNeedsStates = SaveData->SavedNPCNeedsStates;
+        }
     }
 
     UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
@@ -274,7 +285,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 6;
+    SaveData->SaveVersion = 7;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -297,6 +308,7 @@ void AHorizonPopulationManager::SaveSocialData()
     SaveData->SavedBusinessStocks = BusinessStocks;
     SaveData->SavedNPCInventories = NPCInventories;
     SaveData->SavedNPCShoppingStates = NPCShoppingStates;
+    SaveData->SavedNPCNeedsStates = NPCNeedsStates;
 
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
@@ -903,8 +915,85 @@ bool AHorizonPopulationManager::IsEnrolledInSchool(const FString& NPCId) const
     return Found && Found->Age >= 5 && Found->Age <= 17 && !Found->SchoolId.IsEmpty();
 }
 
+bool AHorizonPopulationManager::GetNPCNeeds(const FString& NPCId, float& OutHunger, float& OutEnergy) const
+{
+    const FHorizonNPCNeedsState* State = NPCNeedsStates.FindByPredicate(
+        [&NPCId](const FHorizonNPCNeedsState& Candidate) { return Candidate.NPCId == NPCId; });
+    if (!State) return false;
+    OutHunger = FMath::Clamp(State->Hunger, 0.0f, 100.0f);
+    OutEnergy = FMath::Clamp(State->Energy, 0.0f, 100.0f);
+    return true;
+}
+
+void AHorizonPopulationManager::UpdateNPCNeeds()
+{
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        FHorizonNPCNeedsState* Needs = NPCNeedsStates.FindByPredicate(
+            [&Profile](const FHorizonNPCNeedsState& State) { return State.NPCId == Profile.NPCId; });
+        if (!Needs) continue;
+        Needs->Hunger = FMath::Clamp(Needs->Hunger - 2.5f, 0.0f, 100.0f);
+        Needs->Energy = FMath::Clamp(Needs->Energy - 1.5f, 0.0f, 100.0f);
+
+        const bool bAtHome = SpawnedResidents.ContainsByPredicate(
+            [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
+            {
+                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
+                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetHomeLocation(Profile)) <= FMath::Square(250.0f);
+            });
+
+        if (Needs->Hunger <= 35.0f)
+        {
+            FString ProductToConsume;
+            float RestoredHunger = 0.0f;
+            if (GetNPCItemQuantity(Profile.NPCId, TEXT("food_bread")) > 0)
+            {
+                ProductToConsume = TEXT("food_bread");
+                RestoredHunger = 35.0f;
+            }
+            else if (GetNPCItemQuantity(Profile.NPCId, TEXT("food_apple")) > 0)
+            {
+                ProductToConsume = TEXT("food_apple");
+                RestoredHunger = 25.0f;
+            }
+
+            if (!ProductToConsume.IsEmpty())
+            {
+                FHorizonSavedNPCInventoryItem* Item = NPCInventories.FindByPredicate(
+                    [&Profile, &ProductToConsume](const FHorizonSavedNPCInventoryItem& Candidate)
+                    { return Candidate.NPCId == Profile.NPCId && Candidate.ProductId == ProductToConsume; });
+                if (Item && Item->Quantity > 0)
+                {
+                    --Item->Quantity;
+                    Needs->Hunger = FMath::Clamp(Needs->Hunger + RestoredHunger, 0.0f, 100.0f);
+                    RecordNPCMemoryEvent(Profile.NPCId, FString(),
+                        FText::FromString(TEXT("Alimentação")),
+                        FText::FromString(TEXT("Comeu um alimento do próprio inventário.")));
+                }
+            }
+        }
+
+        if (bAtHome && Needs->Energy < 100.0f)
+            Needs->Energy = FMath::Clamp(Needs->Energy + 5.0f, 0.0f, 100.0f);
+        bSocialDataDirty = true;
+    }
+}
+
 void AHorizonPopulationManager::InitializeEconomy()
 {
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        if (!NPCNeedsStates.ContainsByPredicate([&Profile](const FHorizonNPCNeedsState& State)
+            { return State.NPCId == Profile.NPCId; }))
+        {
+            FHorizonNPCNeedsState& Needs = NPCNeedsStates.AddDefaulted_GetRef();
+            Needs.NPCId = Profile.NPCId;
+            Needs.Hunger = 100.0f;
+            Needs.Energy = 100.0f;
+            bSocialDataDirty = true;
+        }
+    }
+
     for (const FHorizonNPCProfile& Profile : NPCs)
     {
         if (!NPCFinanceStates.ContainsByPredicate([&Profile](const FHorizonSavedNPCFinanceState& State)
