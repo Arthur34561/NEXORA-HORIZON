@@ -127,6 +127,10 @@ jobs:
           grep -q 'SavedMemoryEvents' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'RecordNPCMemoryEvent' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'GetNPCMemoryEvents' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'UpdateFamilyInteractions' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'AreFamilyMembers' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'FamilyMemoryCooldown = 300.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Convívio familiar' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveData->SaveVersion = 2' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
