@@ -156,7 +156,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 7))
+    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 8))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -285,7 +285,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 7;
+    SaveData->SaveVersion = 8;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -830,8 +830,23 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
             }
         }
 
+        const bool bNightTime = Hour >= SleepStartHour || Hour < WakeUpHour;
+        if (bNightTime)
+        {
+            Destination = GetHomeLocation(*Profile);
+            const bool bAlreadyHome = FVector::DistSquared2D(
+                Resident->GetActorLocation(), Destination) <= FMath::Square(250.0f);
+            Activity = bAlreadyHome
+                ? FText::FromString(TEXT("Dormindo"))
+                : FText::FromString(TEXT("Indo dormir em casa"));
+        }
+
         FString ActivityKey = TEXT("home");
-        if (Activity.ToString().Contains(TEXT("escola")))
+        if (Activity.ToString().Contains(TEXT("dormindo")))
+        {
+            ActivityKey = TEXT("sleep");
+        }
+        else if (Activity.ToString().Contains(TEXT("escola")))
         {
             ActivityKey = TEXT("school");
         }
@@ -851,7 +866,11 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
                 && RoutineState->LastRoutineActivity != ActivityKey)
             {
                 FText RoutineSummary;
-                if (ActivityKey == TEXT("school"))
+                if (ActivityKey == TEXT("sleep"))
+                {
+                    RoutineSummary = FText::FromString(TEXT("Foi para casa e iniciou o período de descanso noturno."));
+                }
+                else if (ActivityKey == TEXT("school"))
                 {
                     RoutineSummary = FText::Format(
                         NSLOCTEXT("HorizonNPCMemory", "StartedSchoolRoutine", "Começou a rotina escolar: {0}."),
@@ -933,7 +952,12 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             [&Profile](const FHorizonNPCNeedsState& State) { return State.NPCId == Profile.NPCId; });
         if (!Needs) continue;
         Needs->Hunger = FMath::Clamp(Needs->Hunger - 2.5f, 0.0f, 100.0f);
-        Needs->Energy = FMath::Clamp(Needs->Energy - 1.5f, 0.0f, 100.0f);
+
+        const float TimeOfDay = DayNightCycle
+            ? DayNightCycle->CurrentTimeOfDay
+            : FallbackTimeOfDay;
+        const float Hour = FMath::Frac(TimeOfDay) * 24.0f;
+        const bool bNightTime = Hour >= SleepStartHour || Hour < WakeUpHour;
 
         const bool bAtHome = SpawnedResidents.ContainsByPredicate(
             [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
@@ -973,8 +997,19 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             }
         }
 
-        if (bAtHome && Needs->Energy < 100.0f)
-            Needs->Energy = FMath::Clamp(Needs->Energy + 5.0f, 0.0f, 100.0f);
+        Needs->bSleeping = bAtHome && bNightTime;
+        if (Needs->bSleeping)
+        {
+            Needs->Energy = FMath::Clamp(Needs->Energy + 12.0f, 0.0f, 100.0f);
+        }
+        else
+        {
+            Needs->Energy = FMath::Clamp(Needs->Energy - 1.5f, 0.0f, 100.0f);
+            if (bAtHome)
+            {
+                Needs->Energy = FMath::Clamp(Needs->Energy + 2.0f, 0.0f, 100.0f);
+            }
+        }
         bSocialDataDirty = true;
     }
 }
