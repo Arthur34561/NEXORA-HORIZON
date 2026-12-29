@@ -6,6 +6,7 @@
 
 class AHorizonResidentialHouse;
 class AHorizonResidentNPC;
+class AHorizonDayNightCycle;
 
 UENUM(BlueprintType)
 enum class EHorizonMaritalStatus : uint8
@@ -125,11 +126,26 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
 
 private:
     void CreateDemoPopulation();
     void SpawnDemoResidences();
     void SpawnDemoResidents();
+    void UpdateResidentSchedules();
+    FVector GetHomeLocation(const FHorizonNPCProfile& Profile) const;
+    bool GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
+    TObjectPtr<AHorizonDayNightCycle> DayNightCycle;
+
+    UPROPERTY(EditDefaultsOnly, Category="NEXORA|Population|Schedule", meta=(ClampMin="30.0"))
+    float FallbackDayLengthSeconds = 1200.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population|Schedule")
+    float FallbackTimeOfDay = 0.32f;
+
+    float ScheduleRefreshAccumulator = 0.0f;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
     TArray<TObjectPtr<AHorizonResidentNPC>> SpawnedResidents;
