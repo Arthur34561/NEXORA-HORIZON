@@ -123,6 +123,12 @@ jobs:
           grep -q 'LoadSocialData' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveSocialData' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveGameToSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'FHorizonNPCMemoryEvent' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SavedMemoryEvents' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'RecordNPCMemoryEvent' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'GetNPCMemoryEvents' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 2' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
