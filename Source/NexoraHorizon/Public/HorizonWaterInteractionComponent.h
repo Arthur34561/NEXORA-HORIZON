@@ -96,6 +96,18 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Animation", meta=(ClampMin="0.02", ClampMax="0.5"))
     float AnimationUpdateInterval = 0.1f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Surface", meta=(ClampMin="10.0", ClampMax="500.0"))
+    float SurfaceTransitionDepth = 100.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Depth Control", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float DepthHoldStrength = 0.65f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Depth Control", meta=(ClampMin="5.0", ClampMax="100.0"))
+    float DepthHoldTolerance = 25.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Visual", meta=(ClampMin="0.1", ClampMax="10.0"))
+    float PostProcessTransitionSpeed = 3.0f;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Oxygen", meta=(ClampMin="10.0", ClampMax="600.0"))
     float MaxOxygenSeconds = 60.0f;
 
