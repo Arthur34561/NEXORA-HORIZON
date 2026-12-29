@@ -111,6 +111,13 @@ jobs:
           grep -q 'UpdateSocialInteractions' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Familiarity' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'InteractionCount' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'Sociability' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'Curiosity' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'Patience' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'Humor' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'LastDialogueLine' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'DialogueLine' Source/NexoraHorizon/Public/HorizonResidentNPC.h
+          grep -q 'Topics\[TopicIndex\]' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SocialRefreshAccumulator' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SetRoutineDestination' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
           grep -q 'VInterpConstantTo' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
