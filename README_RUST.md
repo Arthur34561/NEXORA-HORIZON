@@ -1,21 +1,21 @@
 # NEXORA: HORIZON — Rust Edition
 
-This is a separate experimental implementation using Rust and Bevy. The original Unreal Engine project remains preserved on its existing branches.
+Separate experimental implementation using Rust and Bevy. The original Unreal Engine project remains preserved on its existing branches.
 
-## Current prototype code
+## Prototype code currently present
 
-- Bevy application scaffold and first 3D greybox scene: ground, crossing roads, four placeholder buildings, trees, lighting, camera, and temporary player capsule.
+- Bevy app scaffold and 3D greybox scene: ground, crossing roads, four placeholder buildings, trees, lighting, camera, and temporary player capsule.
 - Keyboard movement (WASD and arrow keys).
-- Smoothed third-person follow camera.
+- On-screen touch D-pad and jump button.
+- Third-person follow camera with touch-drag orbit: drag on the right half of the screen to look around.
 - Basic jump and gravity.
 - Approximate horizontal collision checks against the four prototype buildings.
-- On-screen touch D-pad and jump button for an initial Android-oriented control layout.
 
 ## Not implemented or verified
 
 - No compile or runtime test has been performed.
-- Touch camera-look, proper physics/collider engine, animation, NPC simulation, vehicles, save system, and Android APK are not implemented.
-- The touch controls are source-code work only; they have not been tested on a phone.
+- Touch camera-look and touch controls are source-code implementations only; they have not been tested on a phone.
+- No production physics/collision engine, player animation, NPC simulation, vehicles, save system, or Android APK yet.
 
 ## Development target
 
