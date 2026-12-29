@@ -4,6 +4,8 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -61,6 +63,7 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
 
     UpdateOxygen(DeltaTime);
     UpdateBubbleParticles(DeltaTime);
+    UpdateBreathAudio(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
@@ -214,6 +217,63 @@ void UHorizonWaterInteractionComponent::UpdateBubbleParticles(float DeltaTime)
     }
 }
 
+void UHorizonWaterInteractionComponent::UpdateWaterAudio(bool bWasInWater, bool bWasUnderwater)
+{
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    if (!Character)
+    {
+        return;
+    }
+
+    if (!bWasInWater && bInWater && WaterEntrySound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, WaterEntrySound, Character->GetActorLocation());
+    }
+    else if (bWasInWater && !bInWater && WaterExitSound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, WaterExitSound, Character->GetActorLocation());
+    }
+
+    if (!UnderwaterAmbientAudio)
+    {
+        return;
+    }
+
+    if (bUnderwater && !UnderwaterAmbientAudio->IsPlaying() && UnderwaterAmbientSound)
+    {
+        UnderwaterAmbientAudio->SetSound(UnderwaterAmbientSound);
+        UnderwaterAmbientAudio->FadeIn(FMath::Max(0.0f, AudioFadeSeconds), 1.0f);
+    }
+    else if (!bUnderwater && UnderwaterAmbientAudio->IsPlaying())
+    {
+        UnderwaterAmbientAudio->FadeOut(FMath::Max(0.0f, AudioFadeSeconds), 0.0f);
+    }
+
+    if (bWasUnderwater != bUnderwater)
+    {
+        BreathAudioAccumulator = 0.0f;
+    }
+}
+
+void UHorizonWaterInteractionComponent::UpdateBreathAudio(float DeltaTime)
+{
+    if (!bUnderwater || OxygenPercent > BreathWarningThreshold || !BreathWarningSound)
+    {
+        BreathAudioAccumulator = 0.0f;
+        return;
+    }
+
+    BreathAudioAccumulator += DeltaTime;
+    if (BreathAudioAccumulator >= FMath::Max(1.0f, BreathWarningInterval))
+    {
+        BreathAudioAccumulator = 0.0f;
+        if (ACharacter* Character = Cast<ACharacter>(GetOwner()))
+        {
+            UGameplayStatics::PlaySoundAtLocation(this, BreathWarningSound, Character->GetActorLocation());
+        }
+    }
+}
+
 void UHorizonWaterInteractionComponent::UpdateUnderwaterPostProcess()
 {
     if (UnderwaterPostProcess)
@@ -267,6 +327,8 @@ void UHorizonWaterInteractionComponent::UpdateWaterState()
         }
     }
 
+    const bool bWasInWater = bInWater;
+    const bool bWasUnderwater = bUnderwater;
     const bool bNewInWater = FoundBody != nullptr;
     const bool bNewUnderwater = bNewInWater && FoundDepth > UnderwaterThreshold;
     const bool bStateChanged = (bNewInWater != bInWater) || (bNewUnderwater != bUnderwater);
@@ -295,6 +357,7 @@ void UHorizonWaterInteractionComponent::UpdateWaterState()
     if (bStateChanged)
     {
         UpdateUnderwaterPostProcess();
+        UpdateWaterAudio(bWasInWater, bWasUnderwater);
         OnWaterStateChanged.Broadcast(bInWater, bUnderwater);
     }
 }
