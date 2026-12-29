@@ -124,6 +124,22 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             const float* LastInteraction = LastSocialInteractionTimes.Find(PairKey);
             if (LastInteraction && Now - *LastInteraction < 30.0f) continue;
 
+            FHorizonSocialBond* Bond = SocialBonds.FindByPredicate(
+                [&IdA, &IdB](const FHorizonSocialBond& Candidate)
+                {
+                    return (Candidate.NPCIdA == IdA && Candidate.NPCIdB == IdB)
+                        || (Candidate.NPCIdA == IdB && Candidate.NPCIdB == IdA);
+                });
+
+            if (!Bond)
+            {
+                FHorizonSocialBond NewBond;
+                NewBond.NPCIdA = IdA < IdB ? IdA : IdB;
+                NewBond.NPCIdB = IdA < IdB ? IdB : IdA;
+                SocialBonds.Add(NewBond);
+                Bond = &SocialBonds.Last();
+            }
+
             const FHorizonNPCProfile* ProfileA = NPCs.FindByPredicate(
                 [&IdA](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == IdA; });
             const FHorizonNPCProfile* ProfileB = NPCs.FindByPredicate(
@@ -146,22 +162,6 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             ResidentA->StartSocialInteraction(ResidentB->GetResidentName(), DialogueLine, ResidentB->GetActorLocation());
             ResidentB->StartSocialInteraction(ResidentA->GetResidentName(), DialogueLine, ResidentA->GetActorLocation());
             LastSocialInteractionTimes.Add(PairKey, Now);
-
-            FHorizonSocialBond* Bond = SocialBonds.FindByPredicate(
-                [&IdA, &IdB](const FHorizonSocialBond& Candidate)
-                {
-                    return (Candidate.NPCIdA == IdA && Candidate.NPCIdB == IdB)
-                        || (Candidate.NPCIdA == IdB && Candidate.NPCIdB == IdA);
-                });
-
-            if (!Bond)
-            {
-                FHorizonSocialBond NewBond;
-                NewBond.NPCIdA = IdA < IdB ? IdA : IdB;
-                NewBond.NPCIdB = IdA < IdB ? IdB : IdA;
-                SocialBonds.Add(NewBond);
-                Bond = &SocialBonds.Last();
-            }
 
             Bond->Familiarity = FMath::Min(100.0f, Bond->Familiarity + 5.0f);
             Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 2.0f);
