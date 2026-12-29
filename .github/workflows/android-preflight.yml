@@ -100,6 +100,11 @@ jobs:
           test -f Source/NexoraHorizon/Public/HorizonHouseInterior.h
           test -f Source/NexoraHorizon/Public/HorizonPopulationManager.h
           test -f Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          test -f Source/NexoraHorizon/Public/HorizonResidentNPC.h
+          test -f Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'SpawnDemoResidents' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'InitializeResident' Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
+          grep -q 'GetNPCId' Source/NexoraHorizon/Public/HorizonResidentNPC.h
           grep -q 'SpawnActor<AHorizonPopulationManager>' Source/NexoraHorizon/Private/HorizonGameMode.cpp
           grep -q 'EHorizonMaritalStatus' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'SpouseNPCId' Source/NexoraHorizon/Public/HorizonPopulationManager.h
@@ -137,6 +142,8 @@ jobs:
               Path("Source/NexoraHorizon/Public/HorizonHouseInterior.h"),
               Path("Source/NexoraHorizon/Private/HorizonPopulationManager.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonPopulationManager.h"),
+              Path("Source/NexoraHorizon/Private/HorizonResidentNPC.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonResidentNPC.h"),
           ]
           pairs = {"{": "}", "(": ")", "[": "]"}
           for path in files:
