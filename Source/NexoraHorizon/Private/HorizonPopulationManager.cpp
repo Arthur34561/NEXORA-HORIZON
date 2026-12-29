@@ -1101,6 +1101,166 @@ TArray<FHorizonEconomyTransaction> AHorizonPopulationManager::GetEconomyTransact
     return Result;
 }
 
+void AHorizonPopulationManager::InitializeCommerce()
+{
+    if (ShopCatalog.IsEmpty())
+    {
+        auto AddProduct = [this](const TCHAR* Id, const TCHAR* Name, const TCHAR* Category, float Price)
+        {
+            FHorizonShopProduct& Product = ShopCatalog.AddDefaulted_GetRef();
+            Product.ProductId = Id;
+            Product.DisplayName = FText::FromString(Name);
+            Product.Category = FText::FromString(Category);
+            Product.UnitPrice = Price;
+        };
+        AddProduct(TEXT("food_bread"), TEXT("Pão"), TEXT("Alimentos"), 8.0f);
+        AddProduct(TEXT("food_milk"), TEXT("Leite"), TEXT("Alimentos"), 9.5f);
+        AddProduct(TEXT("food_apple"), TEXT("Maçã"), TEXT("Alimentos"), 3.0f);
+        AddProduct(TEXT("drink_water"), TEXT("Água"), TEXT("Bebidas"), 4.0f);
+        AddProduct(TEXT("home_soap"), TEXT("Sabão"), TEXT("Casa"), 6.0f);
+        AddProduct(TEXT("auto_tire"), TEXT("Pneu"), TEXT("Peças automotivas"), 180.0f);
+        AddProduct(TEXT("auto_battery"), TEXT("Bateria"), TEXT("Peças automotivas"), 320.0f);
+        AddProduct(TEXT("auto_engine_part"), TEXT("Peça de motor"), TEXT("Peças automotivas"), 95.0f);
+    }
+
+    for (const FHorizonBusinessRecord& Business : Businesses)
+    {
+        for (const FHorizonShopProduct& Product : ShopCatalog)
+        {
+            if (!IsProductSoldByBusiness(Business, Product.ProductId)) continue;
+            const bool bHasStock = BusinessStocks.ContainsByPredicate(
+                [&Business, &Product](const FHorizonSavedBusinessStock& Stock)
+                {
+                    return Stock.BusinessId == Business.BusinessId && Stock.ProductId == Product.ProductId;
+                });
+            if (!bHasStock)
+            {
+                FHorizonSavedBusinessStock& Stock = BusinessStocks.AddDefaulted_GetRef();
+                Stock.BusinessId = Business.BusinessId;
+                Stock.ProductId = Product.ProductId;
+                Stock.Quantity = 20;
+                bSocialDataDirty = true;
+            }
+        }
+    }
+}
+
+bool AHorizonPopulationManager::IsProductSoldByBusiness(const FHorizonBusinessRecord& Business, const FString& ProductId) const
+{
+    const FString Type = Business.BusinessType.ToString().ToLower();
+    if (Type.Contains(TEXT("mercado")))
+        return ProductId.StartsWith(TEXT("food_")) || ProductId.StartsWith(TEXT("drink_")) || ProductId.StartsWith(TEXT("home_"));
+    if (Type.Contains(TEXT("oficina")))
+        return ProductId.StartsWith(TEXT("auto_"));
+    return false;
+}
+
+TArray<FHorizonShopProduct> AHorizonPopulationManager::GetShopCatalog(const FString& BusinessId) const
+{
+    TArray<FHorizonShopProduct> Result;
+    const FHorizonBusinessRecord* Business = Businesses.FindByPredicate(
+        [&BusinessId](const FHorizonBusinessRecord& Candidate) { return Candidate.BusinessId == BusinessId; });
+    if (!Business) return Result;
+    for (const FHorizonShopProduct& Product : ShopCatalog)
+        if (IsProductSoldByBusiness(*Business, Product.ProductId)) Result.Add(Product);
+    return Result;
+}
+
+int32 AHorizonPopulationManager::GetNPCItemQuantity(const FString& NPCId, const FString& ProductId) const
+{
+    const FHorizonSavedNPCInventoryItem* Item = NPCInventories.FindByPredicate(
+        [&NPCId, &ProductId](const FHorizonSavedNPCInventoryItem& Candidate)
+        {
+            return Candidate.NPCId == NPCId && Candidate.ProductId == ProductId;
+        });
+    return Item ? Item->Quantity : 0;
+}
+
+int32 AHorizonPopulationManager::GetBusinessStock(const FString& BusinessId, const FString& ProductId) const
+{
+    const FHorizonSavedBusinessStock* Stock = BusinessStocks.FindByPredicate(
+        [&BusinessId, &ProductId](const FHorizonSavedBusinessStock& Candidate)
+        {
+            return Candidate.BusinessId == BusinessId && Candidate.ProductId == ProductId;
+        });
+    return Stock ? Stock->Quantity : 0;
+}
+
+bool AHorizonPopulationManager::PurchaseProduct(
+    const FString& NPCId, const FString& BusinessId, const FString& ProductId, int32 Quantity, FText& OutMessage)
+{
+    if (Quantity < 1 || Quantity > 20)
+    {
+        OutMessage = FText::FromString(TEXT("Quantidade inválida. Escolha entre 1 e 20 unidades."));
+        return false;
+    }
+
+    const FHorizonNPCProfile* Buyer = NPCs.FindByPredicate(
+        [&NPCId](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == NPCId; });
+    const FHorizonBusinessRecord* Business = Businesses.FindByPredicate(
+        [&BusinessId](const FHorizonBusinessRecord& Candidate) { return Candidate.BusinessId == BusinessId; });
+    const FHorizonShopProduct* Product = ShopCatalog.FindByPredicate(
+        [&ProductId](const FHorizonShopProduct& Candidate) { return Candidate.ProductId == ProductId; });
+    if (!Buyer || !Business || !Product || !IsProductSoldByBusiness(*Business, ProductId))
+    {
+        OutMessage = FText::FromString(TEXT("Morador, loja ou produto inválido."));
+        return false;
+    }
+
+    FHorizonSavedBusinessStock* Stock = BusinessStocks.FindByPredicate(
+        [&BusinessId, &ProductId](const FHorizonSavedBusinessStock& Candidate)
+        { return Candidate.BusinessId == BusinessId && Candidate.ProductId == ProductId; });
+    FHorizonSavedNPCFinanceState* Wallet = NPCFinanceStates.FindByPredicate(
+        [&NPCId](const FHorizonSavedNPCFinanceState& Candidate) { return Candidate.NPCId == NPCId; });
+    FHorizonSavedBusinessFinanceState* BusinessWallet = BusinessFinanceStates.FindByPredicate(
+        [&BusinessId](const FHorizonSavedBusinessFinanceState& Candidate) { return Candidate.BusinessId == BusinessId; });
+    if (!Stock || !Wallet || !BusinessWallet)
+    {
+        OutMessage = FText::FromString(TEXT("Dados de estoque ou conta indisponíveis."));
+        return false;
+    }
+    if (Stock->Quantity < Quantity)
+    {
+        OutMessage = FText::FromString(TEXT("Estoque insuficiente."));
+        return false;
+    }
+
+    const float TotalPrice = Product->UnitPrice * Quantity;
+    if (Wallet->Balance + KINDA_SMALL_NUMBER < TotalPrice)
+    {
+        OutMessage = FText::FromString(TEXT("Saldo insuficiente."));
+        return false;
+    }
+
+    FHorizonSavedNPCInventoryItem* InventoryItem = NPCInventories.FindByPredicate(
+        [&NPCId, &ProductId](const FHorizonSavedNPCInventoryItem& Candidate)
+        { return Candidate.NPCId == NPCId && Candidate.ProductId == ProductId; });
+
+    Wallet->Balance -= TotalPrice;
+    BusinessWallet->CashBalance += TotalPrice;
+    Stock->Quantity -= Quantity;
+    if (InventoryItem)
+    {
+        InventoryItem->Quantity += Quantity;
+    }
+    else
+    {
+        FHorizonSavedNPCInventoryItem& NewItem = NPCInventories.AddDefaulted_GetRef();
+        NewItem.NPCId = NPCId;
+        NewItem.ProductId = ProductId;
+        NewItem.Quantity = Quantity;
+    }
+
+    const FText PurchaseDescription = FText::Format(
+        NSLOCTEXT("HorizonCommerce", "PurchaseDescription", "Compra de {0} unidade(s) de {1} por {2} créditos."),
+        FText::AsNumber(Quantity), Product->DisplayName, FText::AsNumber(FMath::RoundToInt(TotalPrice)));
+    RecordEconomyTransaction(NPCId, BusinessId, FText::FromString(TEXT("Compra")), PurchaseDescription, -TotalPrice);
+    RecordEconomyTransaction(BusinessId, NPCId, FText::FromString(TEXT("Venda")), PurchaseDescription, TotalPrice);
+    OutMessage = PurchaseDescription;
+    bSocialDataDirty = true;
+    return true;
+}
+
 void AHorizonPopulationManager::CreateDemoPopulation()
 {
     if (NPCs.Num() > 0) return;
