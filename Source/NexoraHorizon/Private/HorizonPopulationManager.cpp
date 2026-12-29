@@ -128,7 +128,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || SaveData->SaveVersion != 1)
+    if (!SaveData || (SaveData->SaveVersion != 1 && SaveData->SaveVersion != 2))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -161,7 +161,30 @@ void AHorizonPopulationManager::LoadSocialData()
         SocialBonds.Add(MoveTemp(Bond));
     }
 
-    UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d persistent NPC social bonds."), SocialBonds.Num());
+    NPCMemoryEvents.Reset();
+    if (SaveData->SaveVersion >= 2)
+    {
+        for (const FHorizonNPCMemoryEvent& SavedEvent : SaveData->SavedMemoryEvents)
+        {
+            const bool bKnownNPC = NPCs.ContainsByPredicate([&SavedEvent](const FHorizonNPCProfile& Profile)
+            {
+                return Profile.NPCId == SavedEvent.NPCId;
+            });
+            const bool bKnownRelatedNPC = SavedEvent.RelatedNPCId.IsEmpty() || NPCs.ContainsByPredicate([&SavedEvent](const FHorizonNPCProfile& Profile)
+            {
+                return Profile.NPCId == SavedEvent.RelatedNPCId;
+            });
+            if (!bKnownNPC || !bKnownRelatedNPC || SavedEvent.Summary.IsEmpty())
+            {
+                continue;
+            }
+            NPCMemoryEvents.Add(SavedEvent);
+            NextMemorySequence = FMath::Max(NextMemorySequence, SavedEvent.Sequence + 1);
+        }
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
+        SocialBonds.Num(), NPCMemoryEvents.Num());
 }
 
 void AHorizonPopulationManager::SaveSocialData()
@@ -175,7 +198,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 1;
+    SaveData->SaveVersion = 2;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -189,6 +212,8 @@ void AHorizonPopulationManager::SaveSocialData()
         SavedBond.RelationshipStage = Bond.RelationshipStage;
     }
 
+    SaveData->SavedMemoryEvents = NPCMemoryEvents;
+
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
         bSocialDataDirty = false;
@@ -200,6 +225,82 @@ void AHorizonPopulationManager::SaveSocialData()
         UE_LOG(LogTemp, Warning, TEXT("HORIZON failed to save NPC social bonds; will retry."));
         SocialSaveAccumulator = 0.0f;
     }
+}
+
+void AHorizonPopulationManager::RecordNPCMemoryEvent(
+    const FString& NPCId,
+    const FString& RelatedNPCId,
+    const FText& EventType,
+    const FText& Summary)
+{
+    if (NPCId.IsEmpty() || Summary.IsEmpty())
+    {
+        return;
+    }
+
+    const bool bKnownNPC = NPCs.ContainsByPredicate([&NPCId](const FHorizonNPCProfile& Profile)
+    {
+        return Profile.NPCId == NPCId;
+    });
+    if (!bKnownNPC)
+    {
+        return;
+    }
+
+    FHorizonNPCMemoryEvent& Event = NPCMemoryEvents.AddDefaulted_GetRef();
+    Event.NPCId = NPCId;
+    Event.RelatedNPCId = RelatedNPCId;
+    Event.EventType = EventType;
+    Event.Summary = Summary;
+    Event.TimestampUtc = FDateTime::UtcNow().ToUnixTimestamp();
+    Event.Sequence = NextMemorySequence++;
+
+    constexpr int32 MaxEventsPerNPC = 12;
+    int32 NPCEventCount = 0;
+    for (const FHorizonNPCMemoryEvent& Candidate : NPCMemoryEvents)
+    {
+        if (Candidate.NPCId == NPCId)
+        {
+            ++NPCEventCount;
+        }
+    }
+
+    while (NPCEventCount > MaxEventsPerNPC)
+    {
+        const int32 OldestIndex = NPCMemoryEvents.IndexOfByPredicate([&NPCId](const FHorizonNPCMemoryEvent& Candidate)
+        {
+            return Candidate.NPCId == NPCId;
+        });
+        if (OldestIndex == INDEX_NONE)
+        {
+            break;
+        }
+        NPCMemoryEvents.RemoveAt(OldestIndex, 1, EAllowShrinking::No);
+        --NPCEventCount;
+    }
+
+    bSocialDataDirty = true;
+}
+
+TArray<FHorizonNPCMemoryEvent> AHorizonPopulationManager::GetNPCMemoryEvents(
+    const FString& NPCId,
+    int32 MaxEvents) const
+{
+    TArray<FHorizonNPCMemoryEvent> Result;
+    const int32 SafeMaxEvents = FMath::Clamp(MaxEvents, 0, 12);
+    if (SafeMaxEvents == 0)
+    {
+        return Result;
+    }
+
+    for (int32 Index = NPCMemoryEvents.Num() - 1; Index >= 0 && Result.Num() < SafeMaxEvents; --Index)
+    {
+        if (NPCMemoryEvents[Index].NPCId == NPCId)
+        {
+            Result.Add(NPCMemoryEvents[Index]);
+        }
+    }
+    return Result;
 }
 
 void AHorizonPopulationManager::UpdateSocialInteractions()
@@ -278,6 +379,7 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             ++Bond->InteractionCount;
             bSocialDataDirty = true;
             Bond->LastDialogueLine = DialogueLine;
+            const FText PreviousStage = Bond->RelationshipStage;
             if (Bond->Friendship >= 80.0f)
             {
                 Bond->RelationshipStage = FText::FromString(TEXT("Amizade próxima"));
@@ -293,6 +395,37 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             else
             {
                 Bond->RelationshipStage = FText::FromString(TEXT("Primeiro contato"));
+            }
+
+            const FHorizonNPCProfile* MemoryProfileA = NPCs.FindByPredicate([&IdA](const FHorizonNPCProfile& Profile)
+            {
+                return Profile.NPCId == IdA;
+            });
+            const FHorizonNPCProfile* MemoryProfileB = NPCs.FindByPredicate([&IdB](const FHorizonNPCProfile& Profile)
+            {
+                return Profile.NPCId == IdB;
+            });
+            const FText NameA = MemoryProfileA ? MemoryProfileA->FullName : FText::FromString(IdA);
+            const FText NameB = MemoryProfileB ? MemoryProfileB->FullName : FText::FromString(IdB);
+            const FText MemorySummaryA = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "ConversationA", "Conversou com {0}: {1}"),
+                NameB, DialogueLine);
+            const FText MemorySummaryB = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "ConversationB", "Conversou com {0}: {1}"),
+                NameA, DialogueLine);
+            RecordNPCMemoryEvent(IdA, IdB, FText::FromString(TEXT("Conversa")), MemorySummaryA);
+            RecordNPCMemoryEvent(IdB, IdA, FText::FromString(TEXT("Conversa")), MemorySummaryB);
+
+            if (!PreviousStage.IsEmpty() && PreviousStage.ToString() != Bond->RelationshipStage.ToString())
+            {
+                const FText MilestoneA = FText::Format(
+                    NSLOCTEXT("HorizonNPCMemory", "FriendshipMilestoneA", "A amizade com {0} evoluiu para: {1}"),
+                    NameB, Bond->RelationshipStage);
+                const FText MilestoneB = FText::Format(
+                    NSLOCTEXT("HorizonNPCMemory", "FriendshipMilestoneB", "A amizade com {0} evoluiu para: {1}"),
+                    NameA, Bond->RelationshipStage);
+                RecordNPCMemoryEvent(IdA, IdB, FText::FromString(TEXT("Marco social")), MilestoneA);
+                RecordNPCMemoryEvent(IdB, IdA, FText::FromString(TEXT("Marco social")), MilestoneB);
             }
 
             UE_LOG(LogTemp, Log, TEXT("HORIZON social interaction: %s <-> %s (friendship %.0f)"),
