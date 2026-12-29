@@ -38,6 +38,9 @@ jobs:
         run: |
           grep -q 'bBuildForArm64=True' Config/DefaultEngine.ini
           grep -q 'bBuildForArmV7=False' Config/DefaultEngine.ini
+          test -f Config/DefaultDeviceProfiles.ini
+          grep -q 'r.MobileHDR=False' Config/DefaultDeviceProfiles.ini
+          grep -q 'r.ViewDistanceScale=0.75' Config/DefaultDeviceProfiles.ini
           grep -q 'DefaultTouchInterface=/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks' Config/DefaultEngine.ini
           grep -q 'GameDefaultMap=/Engine/Maps/Entry' Config/DefaultEngine.ini
           grep -q 'GlobalDefaultGameMode=/Script/NexoraHorizon.HorizonGameMode' Config/DefaultEngine.ini
@@ -80,6 +83,8 @@ jobs:
           grep -q 'SaveSettings' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'GConfig->SetFloat' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'GConfig->Flush' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q 'GGameUserSettingsIni' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
+          grep -q '#if PLATFORM_ANDROID' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'UserSettings->SaveSettings' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'SetViewDistanceQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
           grep -q 'SetShadowQuality' Source/NexoraHorizon/Private/HorizonMobileHUD.cpp
