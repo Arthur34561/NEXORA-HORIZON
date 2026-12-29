@@ -38,6 +38,8 @@ void AHorizonWeatherController::BeginPlay()
     Super::BeginPlay();
     ScheduleNextLightning();
     ApplySettings();
+    CurrentSunIntensity = SunToControl ? SunToControl->Intensity : 0.0f;
+    CurrentSkyIntensity = SkyToControl ? SkyToControl->Intensity : 0.0f;
 }
 
 void AHorizonWeatherController::OnConstruction(const FTransform& Transform)
@@ -61,9 +63,89 @@ void AHorizonWeatherController::ApplyWeather()
     ScheduleNextLightning();
 }
 
+void AHorizonWeatherController::TransitionToWeather(EHorizonWeather NewWeather, float DurationSeconds)
+{
+    if (SunToControl && CapturedSun != SunToControl)
+    {
+        CapturedSun = SunToControl;
+        BaseSunIntensity = SunToControl->Intensity;
+        CurrentSunIntensity = SunToControl->Intensity;
+    }
+    if (SkyToControl && CapturedSky != SkyToControl)
+    {
+        CapturedSky = SkyToControl;
+        BaseSkyIntensity = SkyToControl->Intensity;
+        CurrentSkyIntensity = SkyToControl->Intensity;
+    }
+
+    Weather = NewWeather;
+    float SunMultiplier = 1.0f;
+    float SkyMultiplier = 1.0f;
+    CalculateWeatherTargets(TransitionTargetFogDensity, TransitionTargetFogColor,
+        SunMultiplier, SkyMultiplier, TransitionTargetRainStrength);
+    TransitionTargetSunIntensity = SunToControl ? BaseSunIntensity * SunMultiplier : 0.0f;
+    TransitionTargetSkyIntensity = SkyToControl ? BaseSkyIntensity * SkyMultiplier : 0.0f;
+
+    TransitionStartFogDensity = CurrentFogDensity;
+    TransitionStartFogColor = CurrentFogColor;
+    TransitionStartRainStrength = RainStrength;
+    TransitionStartSunIntensity = SunToControl ? SunToControl->Intensity : 0.0f;
+    TransitionStartSkyIntensity = SkyToControl ? SkyToControl->Intensity : 0.0f;
+    TransitionElapsed = 0.0f;
+    TransitionDuration = FMath::Max(0.0f, DurationSeconds);
+    bWeatherTransitionActive = TransitionDuration > KINDA_SMALL_NUMBER;
+
+    if (!bWeatherTransitionActive)
+    {
+        ApplySettings();
+    }
+
+    if (Weather != EHorizonWeather::Storm)
+    {
+        LightningFlashTimer = 0.0f;
+        if (LightningFlashLight)
+        {
+            LightningFlashLight->SetIntensity(0.0f);
+            LightningFlashLight->SetVisibility(false);
+        }
+    }
+    ScheduleNextLightning();
+}
+
 void AHorizonWeatherController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (bWeatherTransitionActive)
+    {
+        TransitionElapsed = FMath::Min(TransitionElapsed + DeltaSeconds, TransitionDuration);
+        const float Alpha = FMath::Clamp(TransitionElapsed / TransitionDuration, 0.0f, 1.0f);
+        const float SmoothAlpha = FMath::InterpEaseInOut(0.0f, 1.0f, Alpha, 2.0f);
+
+        CurrentFogDensity = FMath::Lerp(TransitionStartFogDensity, TransitionTargetFogDensity, SmoothAlpha);
+        CurrentFogColor = FMath::Lerp(TransitionStartFogColor, TransitionTargetFogColor, SmoothAlpha);
+        RainStrength = FMath::Lerp(TransitionStartRainStrength, TransitionTargetRainStrength, SmoothAlpha);
+        AtmosphereFog->SetFogDensity(FMath::Clamp(CurrentFogDensity, 0.0f, 0.1f));
+        AtmosphereFog->SetFogHeightFalloff(FMath::Max(0.0f, FogHeightFalloff));
+        AtmosphereFog->SetFogInscatteringColor(CurrentFogColor);
+
+        if (SunToControl)
+        {
+            CurrentSunIntensity = FMath::Lerp(TransitionStartSunIntensity, TransitionTargetSunIntensity, SmoothAlpha);
+            SunToControl->SetIntensity(CurrentSunIntensity);
+        }
+        if (SkyToControl)
+        {
+            CurrentSkyIntensity = FMath::Lerp(TransitionStartSkyIntensity, TransitionTargetSkyIntensity, SmoothAlpha);
+            SkyToControl->SetIntensity(CurrentSkyIntensity);
+        }
+
+        if (Alpha >= 1.0f)
+        {
+            bWeatherTransitionActive = false;
+        }
+    }
+
     UpdateLightning(DeltaSeconds);
 }
 
@@ -105,7 +187,7 @@ void AHorizonWeatherController::TriggerLightning()
 
 void AHorizonWeatherController::UpdateLightning(float DeltaSeconds)
 {
-    if (Weather != EHorizonWeather::Storm)
+    if (Weather != EHorizonWeather::Storm || (bWeatherTransitionActive && RainStrength < 0.95f))
     {
         return;
     }
@@ -128,6 +210,53 @@ void AHorizonWeatherController::UpdateLightning(float DeltaSeconds)
     }
 }
 
+void AHorizonWeatherController::CalculateWeatherTargets(float& OutDensity, FLinearColor& OutFogColor,
+    float& OutSunMultiplier, float& OutSkyMultiplier, float& OutRainStrength)
+{
+    OutDensity = ClearFogDensity;
+    OutFogColor = ClearFogColor;
+    OutSunMultiplier = 1.0f;
+    OutSkyMultiplier = 1.0f;
+    OutRainStrength = 0.0f;
+
+    switch (Weather)
+    {
+        case EHorizonWeather::Overcast:
+            OutDensity = OvercastFogDensity;
+            OutFogColor = OvercastFogColor;
+            OutSunMultiplier = 0.62f;
+            OutSkyMultiplier = 0.72f;
+            break;
+
+        case EHorizonWeather::Fog:
+            OutDensity = HeavyFogDensity;
+            OutFogColor = FogWeatherColor;
+            OutSunMultiplier = 0.78f;
+            OutSkyMultiplier = 0.65f;
+            break;
+
+        case EHorizonWeather::Rain:
+            OutDensity = RainFogDensity;
+            OutFogColor = RainFogColor;
+            OutSunMultiplier = 0.58f;
+            OutSkyMultiplier = 0.62f;
+            OutRainStrength = 0.65f;
+            break;
+
+        case EHorizonWeather::Storm:
+            OutDensity = FMath::Max(RainFogDensity, OvercastFogDensity);
+            OutFogColor = RainFogColor * 0.82f;
+            OutSunMultiplier = 0.32f;
+            OutSkyMultiplier = 0.42f;
+            OutRainStrength = 1.0f;
+            break;
+
+        case EHorizonWeather::Clear:
+        default:
+            break;
+    }
+}
+
 void AHorizonWeatherController::ApplySettings()
 {
     if (!AtmosphereFog)
@@ -139,48 +268,15 @@ void AHorizonWeatherController::ApplySettings()
     FLinearColor FogColor = ClearFogColor;
     float SunMultiplier = 1.0f;
     float SkyMultiplier = 1.0f;
-    RainStrength = 0.0f;
+    float TargetRainStrength = 0.0f;
+    CalculateWeatherTargets(Density, FogColor, SunMultiplier, SkyMultiplier, TargetRainStrength);
 
-    switch (Weather)
-    {
-        case EHorizonWeather::Overcast:
-            Density = OvercastFogDensity;
-            FogColor = OvercastFogColor;
-            SunMultiplier = 0.62f;
-            SkyMultiplier = 0.72f;
-            break;
-
-        case EHorizonWeather::Fog:
-            Density = HeavyFogDensity;
-            FogColor = FogWeatherColor;
-            SunMultiplier = 0.78f;
-            SkyMultiplier = 0.65f;
-            break;
-
-        case EHorizonWeather::Rain:
-            Density = RainFogDensity;
-            FogColor = RainFogColor;
-            SunMultiplier = 0.58f;
-            SkyMultiplier = 0.62f;
-            RainStrength = 0.65f;
-            break;
-
-        case EHorizonWeather::Storm:
-            Density = FMath::Max(RainFogDensity, OvercastFogDensity);
-            FogColor = RainFogColor * 0.82f;
-            SunMultiplier = 0.32f;
-            SkyMultiplier = 0.42f;
-            RainStrength = 1.0f;
-            break;
-
-        case EHorizonWeather::Clear:
-        default:
-            break;
-    }
-
-    AtmosphereFog->SetFogDensity(FMath::Clamp(Density, 0.0f, 0.1f));
+    CurrentFogDensity = FMath::Clamp(Density, 0.0f, 0.1f);
+    CurrentFogColor = FogColor;
+    RainStrength = TargetRainStrength;
+    AtmosphereFog->SetFogDensity(CurrentFogDensity);
     AtmosphereFog->SetFogHeightFalloff(FMath::Max(0.0f, FogHeightFalloff));
-    AtmosphereFog->SetFogInscatteringColor(FogColor);
+    AtmosphereFog->SetFogInscatteringColor(CurrentFogColor);
 
     if (SunToControl)
     {
@@ -189,7 +285,8 @@ void AHorizonWeatherController::ApplySettings()
             CapturedSun = SunToControl;
             BaseSunIntensity = SunToControl->Intensity;
         }
-        SunToControl->SetIntensity(BaseSunIntensity * SunMultiplier);
+        CurrentSunIntensity = BaseSunIntensity * SunMultiplier;
+        SunToControl->SetIntensity(CurrentSunIntensity);
     }
 
     if (SkyToControl)
@@ -199,6 +296,7 @@ void AHorizonWeatherController::ApplySettings()
             CapturedSky = SkyToControl;
             BaseSkyIntensity = SkyToControl->Intensity;
         }
-        SkyToControl->SetIntensity(BaseSkyIntensity * SkyMultiplier);
+        CurrentSkyIntensity = BaseSkyIntensity * SkyMultiplier;
+        SkyToControl->SetIntensity(CurrentSkyIntensity);
     }
 }
