@@ -129,6 +129,44 @@ struct FHorizonEconomyTransaction
     int64 Sequence = 0;
 };
 
+USTRUCT(BlueprintType)
+struct FHorizonShopProduct
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, SaveGame)
+    FString ProductId;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, SaveGame)
+    FText DisplayName;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, SaveGame)
+    FText Category;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, SaveGame)
+    float UnitPrice = 0.0f;
+};
+
+USTRUCT(BlueprintType)
+struct FHorizonSavedBusinessStock
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString BusinessId;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString ProductId;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int32 Quantity = 0;
+};
+
+USTRUCT(BlueprintType)
+struct FHorizonSavedNPCInventoryItem
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString NPCId;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    FString ProductId;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    int32 Quantity = 0;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -136,7 +174,7 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 4;
+    int32 SaveVersion = 5;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
@@ -158,4 +196,10 @@ public:
 
     UPROPERTY(SaveGame)
     TArray<FHorizonEconomyTransaction> SavedEconomyTransactions;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedBusinessStock> SavedBusinessStocks;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedNPCInventoryItem> SavedNPCInventories;
 };
