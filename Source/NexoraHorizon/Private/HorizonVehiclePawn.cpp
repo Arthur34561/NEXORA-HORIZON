@@ -168,6 +168,12 @@ void AHorizonVehiclePawn::MobileBrakeReleased()
     StopBrake();
 }
 
+void AHorizonVehiclePawn::SetCameraSensitivity(float Sensitivity)
+{
+    CameraYawSensitivity = FMath::Clamp(Sensitivity, 0.1f, 3.0f);
+    CameraPitchSensitivity = CameraYawSensitivity;
+}
+
 void AHorizonVehiclePawn::MobileExitVehicle()
 {
     ExitVehicle();
