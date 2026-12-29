@@ -5,7 +5,17 @@
 #include "HorizonWaterInteractionComponent.generated.h"
 
 class AHorizonWaterBody;
-class UPostProcessComponent;\nclass UInstancedStaticMeshComponent;\nclass UStaticMesh;\n\nstruct FHorizonBubbleParticle\n{\n    FVector Position = FVector::ZeroVector;\n    FVector Velocity = FVector::ZeroVector;\n    float Age = 0.0f;\n    float Lifetime = 2.0f;\n};
+class UPostProcessComponent;
+class UInstancedStaticMeshComponent;
+class UStaticMesh;
+
+struct FHorizonBubbleParticle
+{
+    FVector Position = FVector::ZeroVector;
+    FVector Velocity = FVector::ZeroVector;
+    float Age = 0.0f;
+    float Lifetime = 2.0f;
+};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHorizonOxygenChanged, float, OxygenPercent);
@@ -70,6 +80,15 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Visual", meta=(ClampMin="0.0", ClampMax="1.0"))
     float UnderwaterEffectBlend = 0.85f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Visual", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float UnderwaterTintStrength = 0.65f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Bubbles", meta=(ClampMin="0.1", ClampMax="5.0"))
+    float BubbleSpawnInterval = 0.65f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Bubbles", meta=(ClampMin="1", ClampMax="40"))
+    int32 MaxBubbleParticles = 16;
+
 protected:
     virtual void BeginPlay() override;
 
@@ -77,10 +96,16 @@ private:
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
     void UpdateWaterState();
     void UpdateOxygen(float DeltaTime);
-    void UpdateUnderwaterPostProcess();\n    void UpdateBubbleParticles(float DeltaTime);\n    void SpawnBubble();
+    void UpdateUnderwaterPostProcess();
+    void UpdateBubbleParticles(float DeltaTime);
+    void SpawnBubble();
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
-    TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;\n    TObjectPtr<UInstancedStaticMeshComponent> BubbleInstances;\n    TObjectPtr<UStaticMesh> BubbleMesh;\n    TArray<FHorizonBubbleParticle> BubbleParticles;\n    float BubbleSpawnAccumulator = 0.0f;
+    TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
+    TObjectPtr<UInstancedStaticMeshComponent> BubbleInstances;
+    TObjectPtr<UStaticMesh> BubbleMesh;
+    TArray<FHorizonBubbleParticle> BubbleParticles;
+    float BubbleSpawnAccumulator = 0.0f;
 
     float DetectionAccumulator = 0.0f;
     float OxygenEventAccumulator = 0.0f;
