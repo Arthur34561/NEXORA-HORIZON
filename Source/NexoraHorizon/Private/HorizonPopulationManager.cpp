@@ -100,10 +100,18 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
 
 FVector AHorizonPopulationManager::GetHomeLocation(const FHorizonNPCProfile& Profile) const
 {
-    if (Profile.HouseId == TEXT("house_silva")) return FVector(1290.0f, -470.0f, 0.0f);
-    if (Profile.HouseId == TEXT("house_beatriz")) return FVector(1250.0f, 830.0f, 0.0f);
-    if (Profile.HouseId == TEXT("house_costa")) return FVector(2340.0f, -470.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_silva")) return FVector(1250.0f, -250.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_beatriz")) return FVector(1250.0f, 750.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_costa")) return FVector(2300.0f, -250.0f, 0.0f);
     return FVector(0.0f, 0.0f, 0.0f);
+}
+
+FVector AHorizonPopulationManager::GetBedLocation(const FHorizonNPCProfile& Profile) const
+{
+    if (Profile.HouseId == TEXT("house_silva")) return FVector(1065.0f, -125.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_beatriz")) return FVector(1065.0f, 875.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_costa")) return FVector(2115.0f, -125.0f, 0.0f);
+    return GetHomeLocation(Profile);
 }
 
 bool AHorizonPopulationManager::GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const
@@ -833,12 +841,12 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
         const bool bNightTime = Hour >= SleepStartHour || Hour < WakeUpHour;
         if (bNightTime)
         {
-            Destination = GetHomeLocation(*Profile);
-            const bool bAlreadyHome = FVector::DistSquared2D(
-                Resident->GetActorLocation(), Destination) <= FMath::Square(250.0f);
-            Activity = bAlreadyHome
+            Destination = GetBedLocation(*Profile);
+            const bool bAtBed = FVector::DistSquared2D(
+                Resident->GetActorLocation(), Destination) <= FMath::Square(75.0f);
+            Activity = bAtBed
                 ? FText::FromString(TEXT("Dormindo"))
-                : FText::FromString(TEXT("Indo dormir em casa"));
+                : FText::FromString(TEXT("Indo para o quarto"));
         }
 
         FString ActivityKey = TEXT("home");
@@ -963,7 +971,13 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
             {
                 return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
-                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetHomeLocation(Profile)) <= FMath::Square(250.0f);
+                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetHomeLocation(Profile)) <= FMath::Square(420.0f);
+            });
+        const bool bAtBed = SpawnedResidents.ContainsByPredicate(
+            [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
+            {
+                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
+                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetBedLocation(Profile)) <= FMath::Square(75.0f);
             });
 
         if (Needs->Hunger <= 35.0f)
@@ -997,7 +1011,7 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             }
         }
 
-        Needs->bSleeping = bAtHome && bNightTime;
+        Needs->bSleeping = bAtHome && bAtBed && bNightTime;
         if (Needs->bSleeping)
         {
             Needs->Energy = FMath::Clamp(Needs->Energy + 12.0f, 0.0f, 100.0f);
