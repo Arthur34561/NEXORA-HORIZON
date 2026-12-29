@@ -31,6 +31,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> DistanceButton;
     UPROPERTY(Transient) TObjectPtr<UButton> ShadowsButton;
     UPROPERTY(Transient) TObjectPtr<UButton> FpsButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> AutoPerformanceButton;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> SettingsStatusText;
     UPROPERTY(Transient) TObjectPtr<UCanvasPanel> RootCanvas;
     bool bSettingsOpen = false;
@@ -40,6 +41,12 @@ private:
     int32 ViewDistanceQuality = 1;
     int32 ShadowQuality = 1;
     int32 FpsLimit = 45;
+    bool bAutoPerformanceEnabled = true;
+    float PerformanceSampleTime = 0.0f;
+    float PerformanceDeltaSum = 0.0f;
+    int32 PerformanceFrameCount = 0;
+    float LowPerformanceDuration = 0.0f;
+    float HighPerformanceDuration = 0.0f;
     UFUNCTION() void OnJumpPressed();
     UFUNCTION() void OnJumpReleased();
     UFUNCTION() void OnSprintPressed();
@@ -58,6 +65,8 @@ private:
     UFUNCTION() void OnDistanceClicked();
     UFUNCTION() void OnShadowsClicked();
     UFUNCTION() void OnFpsClicked();
+    UFUNCTION() void OnAutoPerformanceClicked();
+    void UpdateAdaptivePerformance(float InDeltaTime);
     void ApplyPerformanceSettings();
     void RefreshSettingsUI();
     void LoadSavedSettings();
