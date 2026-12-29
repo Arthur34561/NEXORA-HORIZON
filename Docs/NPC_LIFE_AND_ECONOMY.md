@@ -1,0 +1,39 @@
+# NEXORA: HORIZON — população, famílias, escola e empresas
+
+## Dados de cada NPC
+Cada perfil possui ID persistente planejado, nome, idade, estado civil, cônjuge, pais, filhos, residência, ocupação, empregador, empresas próprias, escola e rotina diária.
+
+Faixas de vida:
+- Criança: 0–12 anos.
+- Adolescente: 13–17 anos.
+- Adulto: 18–59 anos.
+- Idoso: 60 anos ou mais.
+
+## Relações familiares
+- Estados civis disponíveis: solteiro, casado, divorciado e viúvo.
+- O perfil registra o ID do cônjuge e os IDs dos filhos/pais.
+- O conjunto demonstrativo contém uma família com dois responsáveis e duas crianças, além de outros adultos e uma segunda família.
+- Relações são armazenadas por IDs, não por ponteiros de ator, para permitir persistência e carregamento futuro.
+
+## Escola e trabalho
+- NPCs entre 5 e 17 anos podem ter matrícula escolar.
+- Crianças e adolescentes do conjunto inicial estão matriculados na Escola Horizonte.
+- Adultos podem ter cargo e empresa empregadora.
+- Cada perfil pode registrar empresas próprias e rotina diária descritiva.
+- O registro da empresa mantém proprietário, funcionários, tipo e endereço.
+
+## Conteúdo demonstrativo incluído
+- 7 perfis de NPC com idades entre 10 e 42 anos.
+- 4 registros de empresas/serviços: Mercado Silva, Escola Horizonte, Clínica Horizonte e Oficina Costa.
+- 3 residências demonstrativas com proprietário associado.
+- O mercado e a oficina têm proprietários NPC; escola e clínica são serviços institucionais da cidade.
+
+## Limites desta etapa
+- Esta é a camada de dados e relações. Ainda não cria modelos 3D de NPC, navegação, horários simulados em tempo real, aulas, rotinas de trabalho executáveis, economia/folha de pagamento, gravidez ou sistema de crescimento/idade.
+- A presença na escola está representada por matrícula e rotina; a ida física à escola exige o sistema de agenda, AI Controller, navegação e prédio escolar.
+- Os dados ainda são carregados como população demonstrativa no início da sessão; SaveGame e persistência entre partidas serão implementados em etapa própria.
+- Os NPCs ainda não são instanciados como personagens visíveis. Isso será feito por um sistema de população com streaming e limites de atores ativos por região.
+- O projeto precisa ser compilado no Unreal Engine 5.4 e testado; o workflow do GitHub apenas verifica arquivos e padrões estáticos.
+
+## Desempenho
+O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por grupos de distância/tempo, mantendo NPCs próximos como atores completos e NPCs distantes como dados leves.
