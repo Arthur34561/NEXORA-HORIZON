@@ -56,3 +56,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Os atores caminham em linha reta a velocidade constante, atualizam a orientação e mostram a atividade atual na placa.
 - Limitação importante: ainda não há NavMesh, desvio de obstáculos, animação de caminhada, calendário semanal, interiores escolares/comerciais funcionais ou streaming por distância. Os destinos são pontos de teste; o movimento pode atravessar prédios e deve ser substituído por navegação real antes de considerar a rotina pronta.
 - O protótipo mantém somente os 7 atores demonstrativos ativos. Para dezenas/centenas, será necessário ativação por proximidade e simulação abstrata para moradores distantes.
+
+
+## Terceira camada: rotas e animação procedural
+- O módulo `NavigationSystem` foi adicionado às dependências C++.
+- Ao receber um destino, cada morador tenta calcular uma rota completa com `UNavigationSystemV1::FindPathToLocationSynchronously`.
+- Quando existe NavMesh e uma rota completa, o NPC percorre os pontos do caminho; caso contrário, mantém o movimento direto provisório.
+- Pernas alternam rotação e o tronco recebe pequena oscilação durante a caminhada. É animação procedural temporária, não um rig ou animação final.
+- Para habilitar desvio de obstáculos no editor, é necessário colocar um `NavMeshBoundsVolume` cobrindo ruas e calçadas, gerar a navegação e confirmar a área navegável com a tecla P.
+- A busca de caminho é feita quando o destino muda, não em todo Tick. O gerenciador continua recalculando agendas em intervalos de 10 segundos.
+- Ainda faltam colisão física adequada, prevenção de colisões entre NPCs, rotas de pedestres por calçadas, animações esqueléticas, streaming por proximidade e testes reais de desempenho.
