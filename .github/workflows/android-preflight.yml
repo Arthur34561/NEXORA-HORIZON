@@ -100,6 +100,7 @@ jobs:
           test -f Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           test -f Source/NexoraHorizon/Public/HorizonHouseInterior.h
           test -f Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          test -f Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           test -f Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           test -f Source/NexoraHorizon/Public/HorizonResidentNPC.h
           test -f Source/NexoraHorizon/Private/HorizonResidentNPC.cpp
@@ -117,6 +118,13 @@ jobs:
           grep -q 'Humor' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'LastDialogueLine' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'RelationshipStage' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'UHorizonPopulationSaveGame' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SavedSocialBonds' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'LoadSocialData' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveSocialData' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveGameToSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'const float Sociability' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'const float Patience' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
@@ -169,6 +177,7 @@ jobs:
               Path("Source/NexoraHorizon/Public/HorizonHouseInterior.h"),
               Path("Source/NexoraHorizon/Private/HorizonPopulationManager.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonPopulationManager.h"),
+              Path("Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h"),
               Path("Source/NexoraHorizon/Private/HorizonDayNightCycle.cpp"),
               Path("Source/NexoraHorizon/Public/HorizonDayNightCycle.h"),
               Path("Source/NexoraHorizon/Private/HorizonResidentNPC.cpp"),
