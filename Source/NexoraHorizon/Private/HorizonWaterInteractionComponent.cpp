@@ -334,9 +334,18 @@ void UHorizonWaterInteractionComponent::UpdateSwimAnimation(float DeltaTime)
 
 void UHorizonWaterInteractionComponent::UpdateUnderwaterPostProcess()
 {
+    TargetPostProcessBlend = bUnderwater ? FMath::Clamp(UnderwaterEffectBlend, 0.0f, 1.0f) : 0.0f;
+}
+
+void UHorizonWaterInteractionComponent::UpdatePostProcessTransition(float DeltaTime)
+{
     if (UnderwaterPostProcess)
     {
-        UnderwaterPostProcess->BlendWeight = bUnderwater ? FMath::Clamp(UnderwaterEffectBlend, 0.0f, 1.0f) : 0.0f;
+        UnderwaterPostProcess->BlendWeight = FMath::FInterpTo(
+            UnderwaterPostProcess->BlendWeight,
+            TargetPostProcessBlend,
+            DeltaTime,
+            FMath::Max(0.1f, PostProcessTransitionSpeed));
     }
 }
 
@@ -387,8 +396,10 @@ void UHorizonWaterInteractionComponent::UpdateWaterState()
 
     const bool bWasInWater = bInWater;
     const bool bWasUnderwater = bUnderwater;
+    const bool bWasNearSurface = bNearSurface;
     const bool bNewInWater = FoundBody != nullptr;
     const bool bNewUnderwater = bNewInWater && FoundDepth > UnderwaterThreshold;
+    const bool bNewNearSurface = bNewInWater && FoundDepth <= FMath::Max(10.0f, SurfaceTransitionDepth);
     const bool bStateChanged = (bNewInWater != bInWater) || (bNewUnderwater != bUnderwater);
 
     if (bNewInWater != bInWater)
@@ -410,7 +421,18 @@ void UHorizonWaterInteractionComponent::UpdateWaterState()
     CurrentWaterBody = FoundBody;
     bInWater = bNewInWater;
     bUnderwater = bNewUnderwater;
+    bNearSurface = bNewNearSurface;
     CurrentWaterDepth = FoundDepth;
+
+    if (bNearSurface != bWasNearSurface)
+    {
+        OnWaterSurfaceChanged.Broadcast(bNearSurface, CurrentWaterDepth);
+    }
+
+    if (bDepthHoldActive && CurrentWaterBody.IsValid())
+    {
+        TargetWaterDepth = FMath::Clamp(TargetWaterDepth, 0.0f, FMath::Max(0.0f, CurrentWaterBody->Depth));
+    }
 
     if (bStateChanged)
     {
