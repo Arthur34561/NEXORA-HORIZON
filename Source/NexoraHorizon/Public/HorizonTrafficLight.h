@@ -28,6 +28,9 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Traffic")
     EHorizonTrafficSignal GetSignalState() const { return SignalState; }
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Traffic")
+    void SetCoordinatedSignal(EHorizonTrafficSignal NewState);
+
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -54,6 +57,7 @@ private:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Traffic", meta=(AllowPrivateAccess="true"))
     EHorizonTrafficSignal SignalState = EHorizonTrafficSignal::Green;
 
+    bool bExternallyControlled = false;
     float PhaseTime = 0.0f;
     void AdvanceSignal();
 };
