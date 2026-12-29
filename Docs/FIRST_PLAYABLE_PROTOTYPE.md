@@ -14,7 +14,9 @@
 - CAM: alternar primeira e terceira pessoa.
 - USE: tentar entrar em um veículo apontado pela câmera.
 - Ao assumir um veículo, o HUD troca automaticamente para BRAKE (pressionar para frear) e EXIT (sair do veículo).
-- O joystick virtual padrão continua fornecendo os eixos MoveForward/MoveRight usados pela direção; esse comportamento precisa ser validado em Android.
+- Joystick esquerdo: MoveForward/MoveRight (mapeados para Gamepad_LeftY/LeftX).
+- Joystick direito: câmera (Gamepad_RightX/RightY), com sensibilidades independentes configuráveis no personagem e no veículo.
+- O GameMode usa o modo de entrada GameAndUI para permitir interação dos botões UMG sem abandonar o input do jogo.
 - A marca NEXORA aparece no canto superior esquerdo.
 
 ## Limites e validação pendente
