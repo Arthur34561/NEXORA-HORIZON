@@ -150,6 +150,11 @@ jobs:
           grep -q 'GetShopCatalog' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'GetNPCItemQuantity' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'GetBusinessStock' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'NPCShoppingStates' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'FHorizonSavedNPCShoppingState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SavedNPCShoppingStates' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'Indo ao Mercado Silva' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Compra autônoma' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SavedBusinessStocks' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SavedNPCInventories' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'InitializeCommerce' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
@@ -159,11 +164,11 @@ jobs:
           grep -q 'MaxEconomyTransactions = 100' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FHorizonSavedNPCFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedBusinessFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
-          grep -q 'SaveVersion = 5' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SaveVersion = 6' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
-          grep -q 'SaveData->SaveVersion = 5' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 6' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveData->SaveVersion = 5' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 6' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
