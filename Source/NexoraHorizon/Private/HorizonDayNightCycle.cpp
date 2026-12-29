@@ -62,7 +62,8 @@ void AHorizonDayNightCycle::UpdateLighting()
     // The sun crosses the horizon at 06:00 and 18:00.
     const float SolarAngle = (CurrentTimeOfDay - 0.25f) * 2.0f * PI;
     const float SunHeight = FMath::Sin(SolarAngle);
-    const float DayFactor = FMath::Clamp((SunHeight + TwilightWidth) / FMath::Max(0.01f, TwilightWidth), 0.0f, 1.0f);
+    const float SafeTwilightWidth = FMath::Clamp(TwilightWidth, 0.01f, 1.0f);
+    const float DayFactor = FMath::SmoothStep(-SafeTwilightWidth, SafeTwilightWidth, SunHeight);
 
     const float SunPitch = CurrentTimeOfDay * 360.0f - 90.0f;
     SunLight->SetWorldRotation(FRotator(SunPitch, SunYaw, 0.0f));
