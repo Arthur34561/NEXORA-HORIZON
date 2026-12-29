@@ -6,6 +6,12 @@ struct Player;
 #[derive(Component)]
 struct FollowCamera;
 
+#[derive(Component)]
+struct MoveControl(Vec2);
+
+#[derive(Component)]
+struct JumpControl;
+
 #[derive(Component, Default)]
 struct PlayerPhysics {
     vertical_velocity: f32,
@@ -114,6 +120,8 @@ fn setup_world(
         }
     }
 
+    spawn_mobile_controls(&mut commands);
+
     let player_material = materials.add(Color::rgb(0.12, 0.55, 0.95).into());
     commands.spawn((
         PbrBundle {
@@ -131,7 +139,9 @@ fn player_movement(
     time: Res<Time>,
     keyboard: Res<ButtonInput<KeyCode>>,
     settings: Res<MovementSettings>,
-    mut player_query: Query<&mut Transform, With<Player>>,
+    move_buttons: Query<(&Interaction, &MoveControl)>,
+    jump_buttons: Query<&Interaction, (With<JumpControl>, Changed<Interaction>)>,
+    mut player_query: Query<(&mut Transform, &mut PlayerPhysics), With<Player>>,
 ) {
     let Ok((mut transform, mut physics)) = player_query.get_single_mut() else {
         return;
@@ -151,6 +161,13 @@ fn player_movement(
         direction.x += 1.0;
     }
 
+    for (interaction, control) in &move_buttons {
+        if *interaction == Interaction::Pressed {
+            direction.x += control.0.x;
+            direction.z += control.0.y;
+        }
+    }
+
     if direction.length_squared() > 0.0 {
         let direction = direction.normalize();
         let movement = direction * settings.speed * time.delta_seconds();
@@ -166,7 +183,8 @@ fn player_movement(
     }
 
     // Gravity and jump: the player's capsule rests with its center at y = 1.0.
-    if keyboard.just_pressed(KeyCode::Space) && transform.translation.y <= 1.001 {
+    let touch_jump = jump_buttons.iter().any(|interaction| *interaction == Interaction::Pressed);
+    if (keyboard.just_pressed(KeyCode::Space) || touch_jump) && transform.translation.y <= 1.001 {
         physics.vertical_velocity = 9.5;
     }
     physics.vertical_velocity -= 24.0 * time.delta_seconds();
@@ -175,6 +193,68 @@ fn player_movement(
         transform.translation.y = 1.0;
         physics.vertical_velocity = 0.0;
     }
+}
+
+
+fn spawn_mobile_controls(commands: &mut Commands) {
+    spawn_control_button(commands, "▲", Vec2::new(0.0, -1.0), 76.0, 142.0);
+    spawn_control_button(commands, "▼", Vec2::new(0.0, 1.0), 76.0, 24.0);
+    spawn_control_button(commands, "◀", Vec2::new(-1.0, 0.0), 18.0, 83.0);
+    spawn_control_button(commands, "▶", Vec2::new(1.0, 0.0), 134.0, 83.0);
+
+    commands.spawn((
+        ButtonBundle {
+            style: Style {
+                position_type: PositionType::Absolute,
+                right: Val::Px(28.0),
+                bottom: Val::Px(42.0),
+                width: Val::Px(76.0),
+                height: Val::Px(76.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            background_color: Color::rgb(0.08, 0.35, 0.72).into(),
+            ..default()
+        },
+        JumpControl,
+    )).with_children(|parent| {
+        parent.spawn(TextBundle::from_section(
+            "PULAR",
+            TextStyle { font_size: 18.0, color: Color::WHITE, ..default() },
+        ));
+    });
+}
+
+fn spawn_control_button(
+    commands: &mut Commands,
+    label: &'static str,
+    direction: Vec2,
+    left: f32,
+    bottom: f32,
+) {
+    commands.spawn((
+        ButtonBundle {
+            style: Style {
+                position_type: PositionType::Absolute,
+                left: Val::Px(left),
+                bottom: Val::Px(bottom),
+                width: Val::Px(54.0),
+                height: Val::Px(54.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            background_color: Color::rgba(0.05, 0.12, 0.22, 0.78).into(),
+            ..default()
+        },
+        MoveControl(direction),
+    )).with_children(|parent| {
+        parent.spawn(TextBundle::from_section(
+            label,
+            TextStyle { font_size: 24.0, color: Color::WHITE, ..default() },
+        ));
+    });
 }
 
 fn hits_building(x: f32, z: f32) -> bool {
