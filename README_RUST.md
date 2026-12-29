@@ -6,8 +6,8 @@ This is a separate experimental implementation using Rust and Bevy. The original
 
 - Project scaffold created.
 - Bevy application entry point added.
-- No game world, assets, NPC simulation, vehicles, Android package, or compiled binary exists yet.
-- This source has not been compiled or run in Unreal, Bevy, Android, or on the user's phone.
+- First 3D greybox scene added: ground, crossing roads, placeholder buildings, trees, sunlight, camera, and a temporary player marker.\n- NPC simulation, vehicles, Android package, and compiled binary do not exist yet.
+- This source has not been compiled or run in Bevy, Android, or on the user's phone.
 
 ## Development target
 
