@@ -29,6 +29,8 @@ public:
     void MobileBrakeReleased();
     UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle|Mobile")
     void MobileExitVehicle();
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Vehicle|Camera")
+    void SetCameraSensitivity(float Sensitivity);
 
 protected:
     virtual void BeginPlay() override;
