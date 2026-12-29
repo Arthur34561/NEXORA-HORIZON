@@ -57,6 +57,12 @@ private:
     UPROPERTY(EditAnywhere, Category="Vehicle|Driving", meta=(ClampMin="0.0"))
     float BrakeForce = 450000.0f;
 
+    UPROPERTY(EditAnywhere, Category="Vehicle|Camera", meta=(ClampMin="0.1", ClampMax="3.0"))
+    float CameraYawSensitivity = 1.0f;
+
+    UPROPERTY(EditAnywhere, Category="Vehicle|Camera", meta=(ClampMin="0.1", ClampMax="3.0"))
+    float CameraPitchSensitivity = 1.0f;
+
     UPROPERTY(EditAnywhere, Category="Vehicle|Interaction", meta=(ClampMin="0.0"))
     float ExitOffset = 260.0f;
 
@@ -69,6 +75,8 @@ private:
 
     void MoveThrottle(float Value);
     void MoveSteering(float Value);
+    void TurnVehicleCamera(float Value);
+    void LookVehicleCamera(float Value);
     void StartBrake();
     void StopBrake();
     void ApplyDrivingForces();
