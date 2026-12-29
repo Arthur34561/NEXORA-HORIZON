@@ -146,12 +146,20 @@ jobs:
           grep -q 'GetNPCBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'GetBusinessBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'GetEconomyTransactions' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'PurchaseProduct' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetShopCatalog' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetNPCItemQuantity' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetBusinessStock' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'SavedBusinessStocks' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SavedNPCInventories' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'InitializeCommerce' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'PurchaseProduct' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'RecordEconomyTransaction' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SavedEconomyTransactions' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'MaxEconomyTransactions = 100' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FHorizonSavedNPCFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedBusinessFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
-          grep -q 'SaveVersion = 4' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SaveVersion = 5' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SaveData->SaveVersion = 4' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
