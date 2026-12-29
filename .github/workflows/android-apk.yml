@@ -56,8 +56,9 @@ jobs:
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
-      - name: Build release APK
-        run: cargo apk build --release --target aarch64-linux-android
+      - name: Build debug beta APK
+        # Debug APK uses the Android debug signing configuration; no private release keystore is needed.
+        run: cargo apk build --target aarch64-linux-android
 
       - name: Find and validate APK
         id: apk
@@ -67,7 +68,7 @@ jobs:
           APK="$(find target -type f -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p dist
-          cp "$APK" dist/NEXORA-HORIZON-beta-arm64.apk
+          cp "$APK" dist/NEXORA-HORIZON-beta-debug-arm64.apk
           test -s dist/NEXORA-HORIZON-beta-arm64.apk
           echo "path=dist/NEXORA-HORIZON-beta-arm64.apk" >> "$GITHUB_OUTPUT"
           ls -lh dist/
