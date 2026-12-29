@@ -210,7 +210,7 @@ jobs:
           grep -q 'SpawnActor<AHorizonHouseInterior>' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           grep -q 'StructureGeometry' Source/NexoraHorizon/Public/HorizonHouseInterior.h
           grep -q 'FurnitureGeometry' Source/NexoraHorizon/Public/HorizonHouseInterior.h
-          grep -q 'Bathroom' Docs/NPC_LIFE_AND_ECONOMY.md
+          grep -q 'banheiro' Docs/NPC_LIFE_AND_ECONOMY.md
           grep -q 'GetBedLocation' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bAtBed' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'GetBedLocation' Source/NexoraHorizon/Public/HorizonPopulationManager.h
