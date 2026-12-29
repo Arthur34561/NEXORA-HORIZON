@@ -185,6 +185,7 @@ private:
     void UpdateResidentSchedules();
     void UpdateSocialInteractions();
     void UpdateFamilyInteractions();
+    void UpdateNPCMilestones(bool bInitializeMissing = false);
     bool AreFamilyMembers(const FHorizonNPCProfile& A, const FHorizonNPCProfile& B) const;
     void LoadSocialData();
     void SaveSocialData();
@@ -211,6 +212,10 @@ private:
     TMap<FString, float> LastSocialInteractionTimes;
     TMap<FString, float> LastFamilyMemoryTimes;
     float FamilyMemoryRefreshAccumulator = 0.0f;
+    float MilestoneRefreshAccumulator = 0.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Memory")
+    TArray<FHorizonSavedNPCMilestoneState> NPCMilestoneStates;
 
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
     TArray<TObjectPtr<AHorizonResidentNPC>> SpawnedResidents;
