@@ -168,10 +168,14 @@ fn player_movement(
     time: Res<Time>,
     keyboard: Res<ButtonInput<KeyCode>>,
     settings: Res<MovementSettings>,
+    vehicle_state: Res<VehicleState>,
     move_buttons: Query<(&Interaction, &MoveControl)>,
     jump_buttons: Query<&Interaction, (With<JumpControl>, Changed<Interaction>)>,
     mut player_query: Query<(&mut Transform, &mut PlayerPhysics), With<Player>>,
 ) {
+    if vehicle_state.driving {
+        return;
+    }
     let Ok((mut transform, mut physics)) = player_query.get_single_mut() else {
         return;
     };
@@ -340,21 +344,17 @@ fn door_interaction(
     }
     let Ok(player_transform) = player.get_single() else { return; };
 
-    let mut nearest: Option<(f32, Mut<Transform>, Mut<Door>)> = None;
-    for (door_transform, door) in &mut doors {
+    for (mut door_transform, mut door) in &mut doors {
         let distance = player_transform.translation.distance(door_transform.translation);
-        if distance < 3.8 && nearest.as_ref().map_or(true, |(best, _, _)| distance < *best) {
-            nearest = Some((distance, door_transform, door));
+        if distance < 3.8 {
+            door.open = !door.open;
+            door_transform.rotation = if door.open {
+                Quat::from_rotation_y(1.25)
+            } else {
+                Quat::IDENTITY
+            };
+            break;
         }
-    }
-
-    if let Some((_distance, mut transform, mut door)) = nearest {
-        door.open = !door.open;
-        transform.rotation = if door.open {
-            Quat::from_rotation_y(1.25)
-        } else {
-            Quat::IDENTITY
-        };
     }
 }
 
