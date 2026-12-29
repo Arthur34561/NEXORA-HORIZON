@@ -42,3 +42,9 @@ cargo run
 ```
 
 Requires a Rust toolchain and a supported development environment. Android packaging is a separate later task.
+
+## Android ARM64 validation
+
+The CI workflow now includes a separate cross-target check for `aarch64-linux-android` and enables Bevy 0.14's `android-native-activity` feature only on Android. Desktop X11 support is scoped to Linux so it is not enabled for Android builds.
+
+This stage verifies Rust/Bevy source compatibility for Android ARM64; it does **not** produce an APK, link a native Android library, or prove runtime compatibility on a physical phone. APK packaging still requires the Android application wrapper and native build pipeline, followed by installation and device testing.
