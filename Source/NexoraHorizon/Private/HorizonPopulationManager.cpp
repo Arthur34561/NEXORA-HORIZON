@@ -15,14 +15,20 @@ AHorizonPopulationManager::AHorizonPopulationManager()
 void AHorizonPopulationManager::BeginPlay()
 {
     Super::BeginPlay();
+
+    UWorld* World = GetWorld();
+    if (!World) return;
+
     CreateDemoPopulation();
     SpawnDemoResidences();
     SpawnDemoResidents();
+
     for (TActorIterator<AHorizonDayNightCycle> It(World); It; ++It)
     {
         DayNightCycle = *It;
         break;
     }
+
     UpdateResidentSchedules();
     ValidateRelationships();
 }
