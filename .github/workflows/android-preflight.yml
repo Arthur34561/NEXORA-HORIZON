@@ -130,6 +130,8 @@ jobs:
           grep -q 'UpdateFamilyInteractions' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'AreFamilyMembers' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FamilyMemoryCooldown = 300.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'bRecentPersistedFamilyEvent' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Event.TimestampUtc' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Convívio familiar' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SaveData->SaveVersion = 2' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
