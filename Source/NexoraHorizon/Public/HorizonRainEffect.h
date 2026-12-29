@@ -45,7 +45,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain", meta=(ClampMin="100.0"))
     float FallSpeed = 2400.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain"))
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain")
     TObjectPtr<UMaterialInterface> RainMaterial;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Rain"))
