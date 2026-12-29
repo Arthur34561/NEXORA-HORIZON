@@ -404,6 +404,24 @@ void AHorizonPopulationManager::UpdateFamilyInteractions()
                 continue;
             }
 
+            const int64 UtcNow = FDateTime::UtcNow().ToUnixTimestamp();
+            const int64 CooldownSeconds = static_cast<int64>(FamilyMemoryCooldown);
+            const bool bRecentPersistedFamilyEvent = NPCMemoryEvents.ContainsByPredicate(
+                [&IdA, &IdB, UtcNow, CooldownSeconds](const FHorizonNPCMemoryEvent& Event)
+                {
+                    const bool bSamePair = Event.EventType.ToString() == TEXT("Convívio familiar")
+                        && ((Event.NPCId == IdA && Event.RelatedNPCId == IdB)
+                            || (Event.NPCId == IdB && Event.RelatedNPCId == IdA));
+                    return bSamePair && Event.TimestampUtc > 0
+                        && UtcNow >= Event.TimestampUtc
+                        && UtcNow - Event.TimestampUtc < CooldownSeconds;
+                });
+            if (bRecentPersistedFamilyEvent)
+            {
+                LastFamilyMemoryTimes.Add(PairKey, Now);
+                continue;
+            }
+
             const FText SummaryA = FText::Format(
                 NSLOCTEXT("HorizonNPCMemory", "FamilyTimeA", "Passou um momento em família com {0}."),
                 ProfileB->FullName);
