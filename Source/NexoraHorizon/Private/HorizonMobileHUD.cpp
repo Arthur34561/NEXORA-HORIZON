@@ -37,11 +37,12 @@ void UHorizonMobileHUD::NativeConstruct()
     ViewDistanceQuality = 0;
     ShadowQuality = 0;
     FpsLimit = 30;
-#endif
+#else
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
         GraphicsQuality = FMath::Clamp(UserSettings->GetOverallScalabilityLevel(), 0, 2);
     }
+#endif
     LoadSavedSettings();
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
