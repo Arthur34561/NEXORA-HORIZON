@@ -306,3 +306,12 @@ jobs:
             echo "::warning::No project Content assets/map yet. APK packaging readiness is incomplete."
           fi
           echo "::notice::Static source preflight only. This workflow does not compile Unreal Engine, cook assets, or generate an APK."
+
+          grep -q 'EHorizonHomeInteraction::Reading' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'EHorizonHomeInteraction::Hobby' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'CuriosityScore' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'HumorScore' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'PatienceScore' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Lendo ou aprendendo algo' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Praticando um passatempo' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Vigésima camada' Docs/NPC_LIFE_AND_ECONOMY.md
