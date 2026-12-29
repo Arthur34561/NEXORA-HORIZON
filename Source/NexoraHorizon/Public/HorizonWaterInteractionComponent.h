@@ -5,8 +5,11 @@
 #include "HorizonWaterInteractionComponent.generated.h"
 
 class AHorizonWaterBody;
+class UPostProcessComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHorizonOxygenChanged, float, OxygenPercent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FHorizonOxygenDepleted);
 
 UCLASS(ClassGroup=(NEXORA), meta=(BlueprintSpawnableComponent))
 class NEXORAHORIZON_API UHorizonWaterInteractionComponent : public UActorComponent
@@ -25,15 +28,26 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Water")
     float GetCurrentWaterDepth() const { return CurrentWaterDepth; }
 
-    /** Call from Enhanced Input/Blueprint axis events while swimming. Values are clamped to -1..1. */
+    UFUNCTION(BlueprintPure, Category="NEXORA|Water|Oxygen")
+    float GetOxygenPercent() const { return OxygenPercent; }
+
     UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Swimming")
     void ApplySwimInput(float Forward, float Right, float Vertical);
 
     UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Swimming")
     void SetSwimSpeed(float NewSpeed);
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Oxygen")
+    void RefillOxygen();
+
     UPROPERTY(BlueprintAssignable, Category="NEXORA|Water")
     FHorizonWaterStateChanged OnWaterStateChanged;
+
+    UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Oxygen")
+    FHorizonOxygenChanged OnOxygenChanged;
+
+    UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Oxygen")
+    FHorizonOxygenDepleted OnOxygenDepleted;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Detection", meta=(ClampMin="0.05", ClampMax="2.0"))
     float DetectionInterval = 0.25f;
@@ -47,16 +61,32 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Swimming", meta=(ClampMin="100.0", ClampMax="1200.0"))
     float SwimSpeed = 300.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Oxygen", meta=(ClampMin="10.0", ClampMax="600.0"))
+    float MaxOxygenSeconds = 60.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Oxygen", meta=(ClampMin="0.1", ClampMax="20.0"))
+    float OxygenRecoveryMultiplier = 2.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Visual", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float UnderwaterEffectBlend = 0.85f;
+
 protected:
     virtual void BeginPlay() override;
 
 private:
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
     void UpdateWaterState();
+    void UpdateOxygen(float DeltaTime);
+    void UpdateUnderwaterPostProcess();
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
+    TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
+
     float DetectionAccumulator = 0.0f;
+    float OxygenEventAccumulator = 0.0f;
     float CurrentWaterDepth = 0.0f;
+    float OxygenPercent = 100.0f;
     bool bInWater = false;
     bool bUnderwater = false;
+    bool bOxygenDepletedBroadcast = false;
 };
