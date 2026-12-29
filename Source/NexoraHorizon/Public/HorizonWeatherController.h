@@ -71,5 +71,14 @@ public:
     TObjectPtr<USkyLightComponent> SkyToControl;
 
 private:
+    UPROPERTY(Transient)
+    TObjectPtr<UDirectionalLightComponent> CapturedSun;
+
+    UPROPERTY(Transient)
+    TObjectPtr<USkyLightComponent> CapturedSky;
+
+    float BaseSunIntensity = 0.0f;
+    float BaseSkyIntensity = 0.0f;
+
     void ApplySettings();
 };
