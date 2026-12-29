@@ -114,6 +114,32 @@ FVector AHorizonPopulationManager::GetBedLocation(const FHorizonNPCProfile& Prof
     return GetHomeLocation(Profile);
 }
 
+FVector AHorizonPopulationManager::GetHomeInteractionLocation(
+    const FHorizonNPCProfile& Profile,
+    EHorizonHomeInteraction Interaction) const
+{
+    FVector Offset = FVector::ZeroVector;
+    switch (Interaction)
+    {
+    case EHorizonHomeInteraction::Cooking:
+        Offset = FVector(195.0f, 215.0f, 0.0f);
+        break;
+    case EHorizonHomeInteraction::Eating:
+        Offset = FVector(5.0f, 125.0f, 0.0f);
+        break;
+    case EHorizonHomeInteraction::Sitting:
+        Offset = FVector(120.0f, -180.0f, 0.0f);
+        break;
+    case EHorizonHomeInteraction::Bathroom:
+        Offset = FVector(-205.0f, -190.0f, 0.0f);
+        break;
+    default:
+        return GetHomeLocation(Profile);
+    }
+    return GetHomeLocation(Profile) + FVector(0.0f, 0.0f, 0.0f)
+        + Offset - FVector(0.0f, 0.0f, 0.0f);
+}
+
 bool AHorizonPopulationManager::GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const
 {
     FString BusinessId = Profile.EmployerBusinessId;
