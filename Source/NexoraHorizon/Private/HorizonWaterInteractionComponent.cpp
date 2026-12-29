@@ -41,6 +41,9 @@ void UHorizonWaterInteractionComponent::BeginPlay()
             Settings.ColorSaturation = FVector4(0.55f, 0.78f, 1.0f, 1.0f);
             Settings.bOverride_VignetteIntensity = true;
             Settings.VignetteIntensity = 0.35f;
+            Settings.bOverride_SceneColorTint = true;
+            const float Tint = FMath::Clamp(UnderwaterTintStrength, 0.0f, 1.0f);
+            Settings.SceneColorTint = FLinearColor::LerpUsingHSV(FLinearColor::White, FLinearColor(0.42f, 0.68f, 0.88f, 1.0f), Tint);
         }
     }
 }
