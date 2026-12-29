@@ -4,7 +4,10 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
+#include "Engine/World.h"
+#include "Engine/EngineTypes.h"
 #include "HorizonWaterInteractionComponent.h"
+#include "HorizonVehiclePawn.h"
 
 AHorizonCharacter::AHorizonCharacter()
 {
@@ -53,6 +56,7 @@ void AHorizonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AHorizonCharacter::StartSprint);
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AHorizonCharacter::StopSprint);
     PlayerInputComponent->BindAction(TEXT("ToggleCamera"), IE_Pressed, this, &AHorizonCharacter::ToggleCameraPerspective);
+    PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AHorizonCharacter::InteractWithVehicle);
 }
 
 void AHorizonCharacter::MoveForward(float Value)
@@ -108,4 +112,25 @@ void AHorizonCharacter::ToggleCameraPerspective()
     ThirdPersonCamera->SetActive(!bIsFirstPerson);
     bUseControllerRotationYaw = bIsFirstPerson;
     GetCharacterMovement()->bOrientRotationToMovement = !bIsFirstPerson;
+}
+
+void AHorizonCharacter::InteractWithVehicle()
+{
+    if (!Controller || !GetWorld())
+    {
+        return;
+    }
+
+    const FVector Start = Controller->GetPawn() ? Controller->GetPawn()->GetActorLocation() + FVector(0.0f, 0.0f, 50.0f) : GetActorLocation();
+    const FVector End = Start + Controller->GetControlRotation().Vector() * VehicleInteractionRange;
+    FHitResult Hit;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(VehicleInteraction), false, this);
+
+    if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
+    {
+        if (AHorizonVehiclePawn* Vehicle = Cast<AHorizonVehiclePawn>(Hit.GetActor()))
+        {
+            Vehicle->EnterVehicle(this);
+        }
+    }
 }
