@@ -40,4 +40,4 @@ bevy = { version = "0.14.2", default-features = false, features = ["x11"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 # Android uses NativeActivity with Bevy 0.14; APK packaging is a separate step.
-bevy = { version = "0.14.2", default-features = false, features = ["android-native-activity"] }
+bevy = { version = "0.14.2", default-features = false, features = ["android_shared_stdcxx", "bevy_winit", "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_ui", "bevy_text", "default_font", "png", "tonemapping_luts", "multi_threaded"] }
