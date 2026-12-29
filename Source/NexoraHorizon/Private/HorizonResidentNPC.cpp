@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
+#include "NavigationPath.h"
+#include "NavigationSystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 AHorizonResidentNPC::AHorizonResidentNPC()
@@ -70,27 +72,16 @@ void AHorizonResidentNPC::InitializeResident(const FHorizonResidentVisualData& D
     ResidentData = Data;
     CurrentActivity = FText::FromString(TEXT("Em casa"));
 
-    const FString Role = Data.Occupation.IsEmpty()
-        ? TEXT("Morador")
-        : Data.Occupation.ToString();
-    const FString Label = FString::Printf(
-        TEXT("%s\n%d anos | %s"),
-        *Data.FullName.ToString(),
-        Data.Age,
-        *Role);
-    Nameplate->SetText(FText::FromString(Label));
-
     const bool bIsYoungerResident = Data.Age < 18;
     const float BodyHeight = bIsYoungerResident ? 0.48f : 0.58f;
     BodyMesh->SetRelativeScale3D(FVector(0.34f, 0.24f, BodyHeight));
     HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, bIsYoungerResident ? 154.0f : 174.0f));
     Nameplate->SetRelativeLocation(FVector(0.0f, 0.0f, bIsYoungerResident ? 195.0f : 215.0f));
+    UpdateNameplate();
 }
 
-void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, const FText& Activity)
+void AHorizonResidentNPC::UpdateNameplate()
 {
-    RoutineDestination = Destination;
-    CurrentActivity = Activity;
     const FString Role = ResidentData.Occupation.IsEmpty()
         ? TEXT("Morador")
         : ResidentData.Occupation.ToString();
@@ -101,19 +92,76 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
         *Role,
         *CurrentActivity.ToString());
     Nameplate->SetText(FText::FromString(Label));
+}
+
+void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, const FText& Activity)
+{
+    const bool bSameDestination = FVector::DistSquared2D(RoutineDestination, Destination) < FMath::Square(50.0f);
+    CurrentActivity = Activity;
+    UpdateNameplate();
+
+    if (bSameDestination && (bHasRoutineDestination || FVector::DistSquared2D(GetActorLocation(), Destination) <= FMath::Square(20.0f)))
+    {
+        return;
+    }
+
+    RoutineDestination = Destination;
+    NavigationPoints.Reset();
+    CurrentNavigationPoint = 0;
+    bUsingNavigationPath = false;
+
+    if (UNavigationSystemV1* NavigationSystem = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld()))
+    {
+        UNavigationPath* Path = UNavigationSystemV1::FindPathToLocationSynchronously(
+            this, GetActorLocation(), RoutineDestination, this);
+        if (Path && Path->IsValid() && !Path->IsPartial() && Path->PathPoints.Num() > 1)
+        {
+            NavigationPoints = Path->PathPoints;
+            CurrentNavigationPoint = 1;
+            bUsingNavigationPath = true;
+        }
+    }
+
+    // If no complete NavMesh route exists, retain the prototype's direct movement fallback.
     bHasRoutineDestination = FVector::DistSquared2D(GetActorLocation(), RoutineDestination) > FMath::Square(20.0f);
+}
+
+void AHorizonResidentNPC::UpdateWalkAnimation(float DeltaSeconds, bool bWalking)
+{
+    if (bWalking)
+    {
+        WalkAnimationTime += DeltaSeconds * 7.5f;
+        const float Swing = FMath::Sin(WalkAnimationTime) * 22.0f;
+        LeftLegMesh->SetRelativeRotation(FRotator(Swing, 0.0f, 0.0f));
+        RightLegMesh->SetRelativeRotation(FRotator(-Swing, 0.0f, 0.0f));
+        BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f + FMath::Abs(FMath::Sin(WalkAnimationTime * 2.0f)) * 2.5f));
+    }
+    else
+    {
+        LeftLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+        RightLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+        BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f));
+    }
 }
 
 void AHorizonResidentNPC::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    if (!bHasRoutineDestination) return;
+    if (!bHasRoutineDestination)
+    {
+        UpdateWalkAnimation(DeltaSeconds, false);
+        return;
+    }
 
-    FVector Current = GetActorLocation();
     FVector Target = RoutineDestination;
-    Target.Z = Current.Z;
+    if (bUsingNavigationPath && NavigationPoints.IsValidIndex(CurrentNavigationPoint))
+    {
+        Target = NavigationPoints[CurrentNavigationPoint];
+    }
+    Target.Z = GetActorLocation().Z;
 
+    const FVector Current = GetActorLocation();
     const FVector Next = FMath::VInterpConstantTo(Current, Target, DeltaSeconds, WalkSpeed);
     const FVector Direction = Target - Current;
     SetActorLocation(Next, false);
@@ -124,9 +172,20 @@ void AHorizonResidentNPC::Tick(float DeltaSeconds)
         SetActorRotation(FMath::RInterpTo(GetActorRotation(), DesiredRotation, DeltaSeconds, 4.0f));
     }
 
+    UpdateWalkAnimation(DeltaSeconds, true);
+
     if (FVector::DistSquared2D(Next, Target) <= FMath::Square(20.0f))
     {
         SetActorLocation(Target, false);
-        bHasRoutineDestination = false;
+        if (bUsingNavigationPath && CurrentNavigationPoint + 1 < NavigationPoints.Num())
+        {
+            ++CurrentNavigationPoint;
+        }
+        else
+        {
+            bHasRoutineDestination = false;
+            bUsingNavigationPath = false;
+            NavigationPoints.Reset();
+        }
     }
 }
