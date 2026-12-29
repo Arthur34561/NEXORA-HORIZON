@@ -1,0 +1,232 @@
+#include "HorizonPopulationManager.h"
+
+#include "HorizonResidentialHouse.h"
+#include "Engine/World.h"
+
+AHorizonPopulationManager::AHorizonPopulationManager()
+{
+    PrimaryActorTick.bCanEverTick = false;
+}
+
+void AHorizonPopulationManager::BeginPlay()
+{
+    Super::BeginPlay();
+    CreateDemoPopulation();
+    SpawnDemoResidences();
+    ValidateRelationships();
+}
+
+EHorizonLifeStage AHorizonPopulationManager::GetLifeStage(int32 Age)
+{
+    if (Age < 13) return EHorizonLifeStage::Child;
+    if (Age < 18) return EHorizonLifeStage::Teen;
+    if (Age < 60) return EHorizonLifeStage::Adult;
+    return EHorizonLifeStage::Senior;
+}
+
+bool AHorizonPopulationManager::GetNPCProfile(const FString& NPCId, FHorizonNPCProfile& OutProfile) const
+{
+    const FHorizonNPCProfile* Found = NPCs.FindByPredicate(
+        [&NPCId](const FHorizonNPCProfile& Profile) { return Profile.NPCId == NPCId; });
+    if (!Found) return false;
+    OutProfile = *Found;
+    return true;
+}
+
+bool AHorizonPopulationManager::GetBusiness(const FString& BusinessId, FHorizonBusinessRecord& OutBusiness) const
+{
+    const FHorizonBusinessRecord* Found = Businesses.FindByPredicate(
+        [&BusinessId](const FHorizonBusinessRecord& Business) { return Business.BusinessId == BusinessId; });
+    if (!Found) return false;
+    OutBusiness = *Found;
+    return true;
+}
+
+bool AHorizonPopulationManager::IsEnrolledInSchool(const FString& NPCId) const
+{
+    const FHorizonNPCProfile* Found = NPCs.FindByPredicate(
+        [&NPCId](const FHorizonNPCProfile& Profile) { return Profile.NPCId == NPCId; });
+    return Found && Found->Age >= 5 && Found->Age <= 17 && !Found->SchoolId.IsEmpty();
+}
+
+void AHorizonPopulationManager::CreateDemoPopulation()
+{
+    if (NPCs.Num() > 0) return;
+
+    // Demo family: two married parents, two children, and one single adult neighbour.
+    FHorizonNPCProfile Alex;
+    Alex.NPCId = TEXT("npc_alex_silva");
+    Alex.FullName = FText::FromString(TEXT("Alex Silva"));
+    Alex.Age = 36;
+    Alex.MaritalStatus = EHorizonMaritalStatus::Married;
+    Alex.SpouseNPCId = TEXT("npc_marina_silva");
+    Alex.ChildNPCIds = { TEXT("npc_lia_silva"), TEXT("npc_noah_silva") };
+    Alex.HouseId = TEXT("house_silva");
+    Alex.JobTitle = FText::FromString(TEXT("Proprietário e gerente"));
+    Alex.OwnedBusinessIds = { TEXT("biz_silva_market") };
+    Alex.DailyRoutine = FText::FromString(TEXT("Abre o mercado pela manhã; retorna para casa à noite."));
+    NPCs.Add(Alex);
+
+    FHorizonNPCProfile Marina;
+    Marina.NPCId = TEXT("npc_marina_silva");
+    Marina.FullName = FText::FromString(TEXT("Marina Silva"));
+    Marina.Age = 34;
+    Marina.MaritalStatus = EHorizonMaritalStatus::Married;
+    Marina.SpouseNPCId = TEXT("npc_alex_silva");
+    Marina.ChildNPCIds = { TEXT("npc_lia_silva"), TEXT("npc_noah_silva") };
+    Marina.HouseId = TEXT("house_silva");
+    Marina.JobTitle = FText::FromString(TEXT("Professora"));
+    Marina.EmployerBusinessId = TEXT("biz_horizon_school");
+    Marina.DailyRoutine = FText::FromString(TEXT("Trabalha na escola durante o dia; passa a noite com a família."));
+    NPCs.Add(Marina);
+
+    FHorizonNPCProfile Lia;
+    Lia.NPCId = TEXT("npc_lia_silva");
+    Lia.FullName = FText::FromString(TEXT("Lia Silva"));
+    Lia.Age = 10;
+    Lia.MaritalStatus = EHorizonMaritalStatus::Single;
+    Lia.ParentNPCIds = { TEXT("npc_alex_silva"), TEXT("npc_marina_silva") };
+    Lia.HouseId = TEXT("house_silva");
+    Lia.SchoolId = TEXT("school_horizon");
+    Lia.SchoolName = FText::FromString(TEXT("Escola Horizonte"));
+    Lia.DailyRoutine = FText::FromString(TEXT("Vai à escola em dias letivos; brinca e estuda em casa depois das aulas."));
+    NPCs.Add(Lia);
+
+    FHorizonNPCProfile Noah;
+    Noah.NPCId = TEXT("npc_noah_silva");
+    Noah.FullName = FText::FromString(TEXT("Noah Silva"));
+    Noah.Age = 15;
+    Noah.MaritalStatus = EHorizonMaritalStatus::Single;
+    Noah.ParentNPCIds = { TEXT("npc_alex_silva"), TEXT("npc_marina_silva") };
+    Noah.HouseId = TEXT("house_silva");
+    Noah.SchoolId = TEXT("school_horizon");
+    Noah.SchoolName = FText::FromString(TEXT("Escola Horizonte"));
+    Noah.DailyRoutine = FText::FromString(TEXT("Frequenta a escola; pratica esportes no fim da tarde."));
+    NPCs.Add(Noah);
+
+    FHorizonNPCProfile Beatriz;
+    Beatriz.NPCId = TEXT("npc_beatriz_rocha");
+    Beatriz.FullName = FText::FromString(TEXT("Beatriz Rocha"));
+    Beatriz.Age = 28;
+    Beatriz.MaritalStatus = EHorizonMaritalStatus::Single;
+    Beatriz.HouseId = TEXT("house_beatriz");
+    Beatriz.JobTitle = FText::FromString(TEXT("Médica"));
+    Beatriz.EmployerBusinessId = TEXT("biz_horizon_clinic");
+    Beatriz.DailyRoutine = FText::FromString(TEXT("Trabalha na clínica em turnos; tem tempo livre nos dias de folga."));
+    NPCs.Add(Beatriz);
+
+    FHorizonNPCProfile Davi;
+    Davi.NPCId = TEXT("npc_davi_costa");
+    Davi.FullName = FText::FromString(TEXT("Davi Costa"));
+    Davi.Age = 42;
+    Davi.MaritalStatus = EHorizonMaritalStatus::Married;
+    Davi.SpouseNPCId = TEXT("npc_helena_costa");
+    Davi.HouseId = TEXT("house_costa");
+    Davi.JobTitle = FText::FromString(TEXT("Mecânico"));
+    Davi.EmployerBusinessId = TEXT("biz_costa_garage");
+    Davi.DailyRoutine = FText::FromString(TEXT("Trabalha na oficina durante o dia."));
+    NPCs.Add(Davi);
+
+    FHorizonNPCProfile Helena;
+    Helena.NPCId = TEXT("npc_helena_costa");
+    Helena.FullName = FText::FromString(TEXT("Helena Costa"));
+    Helena.Age = 40;
+    Helena.MaritalStatus = EHorizonMaritalStatus::Married;
+    Helena.SpouseNPCId = TEXT("npc_davi_costa");
+    Helena.HouseId = TEXT("house_costa");
+    Helena.JobTitle = FText::FromString(TEXT("Contadora autônoma"));
+    Helena.DailyRoutine = FText::FromString(TEXT("Atende clientes em horário comercial e administra as contas da família."));
+    NPCs.Add(Helena);
+
+    FHorizonBusinessRecord Market;
+    Market.BusinessId = TEXT("biz_silva_market");
+    Market.BusinessName = FText::FromString(TEXT("Mercado Silva"));
+    Market.BusinessType = FText::FromString(TEXT("Mercado de bairro"));
+    Market.OwnerNPCId = Alex.NPCId;
+    Market.EmployeeNPCIds = { Marina.NPCId };
+    Market.BusinessAddress = TEXT("Distrito Central");
+    Businesses.Add(Market);
+
+    FHorizonBusinessRecord School;
+    School.BusinessId = TEXT("biz_horizon_school");
+    School.BusinessName = FText::FromString(TEXT("Escola Horizonte"));
+    School.BusinessType = FText::FromString(TEXT("Educação"));
+    School.OwnerNPCId = TEXT("city_horizon_council");
+    School.EmployeeNPCIds = { Marina.NPCId };
+    School.BusinessAddress = TEXT("Distrito Central");
+    Businesses.Add(School);
+
+    FHorizonBusinessRecord Clinic;
+    Clinic.BusinessId = TEXT("biz_horizon_clinic");
+    Clinic.BusinessName = FText::FromString(TEXT("Clínica Horizonte"));
+    Clinic.BusinessType = FText::FromString(TEXT("Saúde"));
+    Clinic.OwnerNPCId = TEXT("city_horizon_council");
+    Clinic.EmployeeNPCIds = { Beatriz.NPCId };
+    Clinic.BusinessAddress = TEXT("Distrito Central");
+    Businesses.Add(Clinic);
+
+    FHorizonBusinessRecord Garage;
+    Garage.BusinessId = TEXT("biz_costa_garage");
+    Garage.BusinessName = FText::FromString(TEXT("Oficina Costa"));
+    Garage.BusinessType = FText::FromString(TEXT("Oficina mecânica"));
+    Garage.OwnerNPCId = Davi.NPCId;
+    Garage.EmployeeNPCIds = { Davi.NPCId };
+    Garage.BusinessAddress = TEXT("Distrito Industrial");
+    Businesses.Add(Garage);
+}
+
+void AHorizonPopulationManager::SpawnDemoResidences()
+{
+    UWorld* World = GetWorld();
+    if (!World) return;
+
+    struct FResidenceSeed
+    {
+        const TCHAR* HouseId;
+        const TCHAR* OwnerId;
+        const TCHAR* OwnerName;
+        FVector Location;
+    };
+
+    const FResidenceSeed Seeds[] = {
+        { TEXT("house_silva"), TEXT("npc_alex_silva"), TEXT("Alex Silva"), FVector(1250.0f, -300.0f, 0.0f) },
+        { TEXT("house_beatriz"), TEXT("npc_beatriz_rocha"), TEXT("Beatriz Rocha"), FVector(1250.0f, 700.0f, 0.0f) },
+        { TEXT("house_costa"), TEXT("npc_davi_costa"), TEXT("Davi Costa"), FVector(2300.0f, -300.0f, 0.0f) }
+    };
+
+    for (const FResidenceSeed& Seed : Seeds)
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AHorizonResidentialHouse* House = World->SpawnActor<AHorizonResidentialHouse>(
+            AHorizonResidentialHouse::StaticClass(), Seed.Location, FRotator::ZeroRotator, Params);
+        if (House)
+        {
+            House->HouseId = Seed.HouseId;
+            House->OwnerNPCId = Seed.OwnerId;
+            House->OwnerNPCName = FText::FromString(Seed.OwnerName);
+        }
+    }
+}
+
+void AHorizonPopulationManager::ValidateRelationships() const
+{
+    for (const FHorizonNPCProfile& Profile : NPCs)
+    {
+        if (Profile.Age < 18 && !Profile.SchoolId.IsEmpty())
+        {
+            UE_LOG(LogTemp, Log, TEXT("HORIZON NPC %s (age %d) enrolled at %s"),
+                *Profile.NPCId, Profile.Age, *Profile.SchoolName.ToString());
+        }
+        if (!Profile.SpouseNPCId.IsEmpty() && !NPCs.ContainsByPredicate(
+            [&Profile](const FHorizonNPCProfile& Other) { return Other.NPCId == Profile.SpouseNPCId; }))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC %s references a missing spouse %s"),
+                *Profile.NPCId, *Profile.SpouseNPCId);
+        }
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("HORIZON population ready: %d NPC profiles, %d businesses"),
+        NPCs.Num(), Businesses.Num());
+}
