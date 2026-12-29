@@ -15,7 +15,6 @@ bevy = { version = "0.14.2", default-features = false, features = [
     "bevy_pbr",
     "bevy_render",
     "bevy_winit",
-    "bevy_window",
     "bevy_ui",
     "bevy_text",
     "default_font",
