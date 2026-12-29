@@ -144,3 +144,19 @@ void AHorizonVehiclePawn::ApplyDrivingForces()
         VehicleMesh->AddTorqueInRadians(FVector(0.0f, 0.0f, SteeringInput * SteeringTorque * Direction));
     }
 }
+
+
+void AHorizonVehiclePawn::MobileBrakePressed()
+{
+    StartBrake();
+}
+
+void AHorizonVehiclePawn::MobileBrakeReleased()
+{
+    StopBrake();
+}
+
+void AHorizonVehiclePawn::MobileExitVehicle()
+{
+    ExitVehicle();
+}
