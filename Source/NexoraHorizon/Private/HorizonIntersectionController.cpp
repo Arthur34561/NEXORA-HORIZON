@@ -13,6 +13,47 @@ void AHorizonIntersectionController::BeginPlay()
     ApplyPhase();
 }
 
+float AHorizonIntersectionController::GetDurationForPhase(EHorizonIntersectionPhase Phase) const
+{
+    switch (Phase)
+    {
+        case EHorizonIntersectionPhase::GroupAGreen:
+        case EHorizonIntersectionPhase::GroupBGreen:
+            return FMath::Max(1.0f, GreenDuration);
+        case EHorizonIntersectionPhase::GroupAYellow:
+        case EHorizonIntersectionPhase::GroupBYellow:
+            return FMath::Max(1.0f, YellowDuration);
+        default:
+            return FMath::Max(0.5f, AllRedClearance);
+    }
+}
+
+void AHorizonIntersectionController::SetNetworkOffset(float OffsetSeconds)
+{
+    const float CycleDuration = 2.0f * (
+        FMath::Max(1.0f, GreenDuration) +
+        FMath::Max(1.0f, YellowDuration) +
+        FMath::Max(0.5f, AllRedClearance));
+
+    float Remaining = FMath::Fmod(OffsetSeconds, CycleDuration);
+    if (Remaining < 0.0f)
+    {
+        Remaining += CycleDuration;
+    }
+
+    CurrentPhase = EHorizonIntersectionPhase::GroupAGreen;
+    PhaseElapsed = 0.0f;
+
+    while (Remaining >= GetDurationForPhase(CurrentPhase))
+    {
+        Remaining -= GetDurationForPhase(CurrentPhase);
+        AdvancePhase();
+    }
+
+    PhaseElapsed = Remaining;
+    ApplyPhase();
+}
+
 void AHorizonIntersectionController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -22,23 +63,7 @@ void AHorizonIntersectionController::Tick(float DeltaSeconds)
     }
 
     PhaseElapsed += DeltaSeconds;
-    float PhaseDuration = GreenDuration;
-    switch (CurrentPhase)
-    {
-        case EHorizonIntersectionPhase::GroupAGreen:
-        case EHorizonIntersectionPhase::GroupBGreen:
-            PhaseDuration = GreenDuration;
-            break;
-        case EHorizonIntersectionPhase::GroupAYellow:
-        case EHorizonIntersectionPhase::GroupBYellow:
-            PhaseDuration = YellowDuration;
-            break;
-        default:
-            PhaseDuration = AllRedClearance;
-            break;
-    }
-
-    if (PhaseElapsed >= FMath::Max(0.5f, PhaseDuration))
+    if (PhaseElapsed >= GetDurationForPhase(CurrentPhase))
     {
         PhaseElapsed = 0.0f;
         AdvancePhase();
