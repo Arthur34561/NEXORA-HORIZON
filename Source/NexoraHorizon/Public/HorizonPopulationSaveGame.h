@@ -190,6 +190,16 @@ struct FHorizonNPCNeedsState
     UPROPERTY(SaveGame, BlueprintReadOnly)
     float Energy = 100.0f;
     UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Hygiene = 100.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Fun = 75.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Comfort = 75.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Health = 100.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
+    float Mood = 75.0f;
+    UPROPERTY(SaveGame, BlueprintReadOnly)
     bool bSleeping = false;
 };
 
@@ -200,7 +210,7 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 8;
+    int32 SaveVersion = 9;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
