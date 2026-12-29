@@ -36,6 +36,9 @@ public:
     UFUNCTION(BlueprintCallable, CallInEditor, Category="NEXORA|Weather")
     void ApplyWeather();
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Weather", meta=(ClampMin="0.0"))
+    void TransitionToWeather(EHorizonWeather NewWeather, float DurationSeconds = 10.0f);
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Weather")
     TObjectPtr<USceneComponent> SceneRoot;
 
@@ -111,9 +114,28 @@ private:
     float LightningTimer = 0.0f;
     float LightningFlashTimer = 0.0f;
     float NextLightningTime = 12.0f;
+
+    float CurrentFogDensity = 0.002f;
+    FLinearColor CurrentFogColor = FLinearColor(0.68f, 0.76f, 0.88f, 1.0f);
+    float CurrentSunIntensity = 0.0f;
+    float CurrentSkyIntensity = 0.0f;
+    float TransitionElapsed = 0.0f;
+    float TransitionDuration = 0.0f;
+    float TransitionStartFogDensity = 0.0f;
+    float TransitionTargetFogDensity = 0.0f;
+    FLinearColor TransitionStartFogColor = FLinearColor::White;
+    FLinearColor TransitionTargetFogColor = FLinearColor::White;
+    float TransitionStartRainStrength = 0.0f;
+    float TransitionTargetRainStrength = 0.0f;
+    float TransitionStartSunIntensity = 0.0f;
+    float TransitionTargetSunIntensity = 0.0f;
+    float TransitionStartSkyIntensity = 0.0f;
+    float TransitionTargetSkyIntensity = 0.0f;
+    bool bWeatherTransitionActive = false;
     FRandomStream StormRandom;
 
     void ApplySettings();
+    void CalculateWeatherTargets(float& OutDensity, FLinearColor& OutFogColor, float& OutSunMultiplier, float& OutSkyMultiplier, float& OutRainStrength);
     void ScheduleNextLightning();
     void TriggerLightning();
     void UpdateLightning(float DeltaSeconds);
