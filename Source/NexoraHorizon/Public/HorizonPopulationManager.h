@@ -5,6 +5,7 @@
 #include "HorizonPopulationManager.generated.h"
 
 class AHorizonResidentialHouse;
+class AHorizonResidentNPC;
 
 UENUM(BlueprintType)
 enum class EHorizonMaritalStatus : uint8
@@ -128,5 +129,9 @@ protected:
 private:
     void CreateDemoPopulation();
     void SpawnDemoResidences();
+    void SpawnDemoResidents();
+
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Population")
+    TArray<TObjectPtr<AHorizonResidentNPC>> SpawnedResidents;
     void ValidateRelationships() const;
 };
