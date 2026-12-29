@@ -253,6 +253,10 @@ void AHorizonPopulationManager::LoadSocialData()
             BusinessStocks = SaveData->SavedBusinessStocks;
             NPCInventories = SaveData->SavedNPCInventories;
         }
+        if (SaveData->SaveVersion >= 6)
+        {
+            NPCShoppingStates = SaveData->SavedNPCShoppingStates;
+        }
     }
 
     UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
@@ -270,7 +274,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 5;
+    SaveData->SaveVersion = 6;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -292,6 +296,7 @@ void AHorizonPopulationManager::SaveSocialData()
     SaveData->SavedEconomyTransactions = EconomyTransactions;
     SaveData->SavedBusinessStocks = BusinessStocks;
     SaveData->SavedNPCInventories = NPCInventories;
+    SaveData->SavedNPCShoppingStates = NPCShoppingStates;
 
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
@@ -730,6 +735,72 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
 
         FVector Destination = GetHomeLocation(*Profile);
         FText Activity = FText::FromString(TEXT("Em casa"));
+
+        // Adult residents make at most one autonomous grocery visit per simulated day.
+        if (Profile->Age >= 18 && !bWorkHours && Hour >= 17.0f && Hour < 21.0f)
+        {
+            FHorizonSavedNPCShoppingState* ShoppingState = NPCShoppingStates.FindByPredicate(
+                [Profile](const FHorizonSavedNPCShoppingState& State)
+                {
+                    return State.NPCId == Profile->NPCId;
+                });
+            if (!ShoppingState)
+            {
+                ShoppingState = &NPCShoppingStates.AddDefaulted_GetRef();
+                ShoppingState->NPCId = Profile->NPCId;
+                ShoppingState->LastShoppingDay = -1;
+                bSocialDataDirty = true;
+            }
+
+            if (ShoppingState->PendingProductId.IsEmpty()
+                && ShoppingState->LastShoppingDay < EconomyDayNumber)
+            {
+                const int32 FoodOnHand = GetNPCItemQuantity(Profile->NPCId, TEXT("food_bread"))
+                    + GetNPCItemQuantity(Profile->NPCId, TEXT("food_apple"));
+                if (FoodOnHand < 2)
+                {
+                    ShoppingState->PendingProductId = TEXT("food_bread");
+                    bSocialDataDirty = true;
+                }
+                else
+                {
+                    ShoppingState->LastShoppingDay = EconomyDayNumber;
+                    bSocialDataDirty = true;
+                }
+            }
+
+            if (!ShoppingState->PendingProductId.IsEmpty())
+            {
+                const FVector MarketLocation(-850.0f, -250.0f, 0.0f);
+                Destination = MarketLocation;
+                Activity = FText::FromString(TEXT("Indo ao Mercado Silva"));
+
+                if (FVector::DistSquared2D(Resident->GetActorLocation(), MarketLocation) <= FMath::Square(180.0f))
+                {
+                    FText PurchaseMessage;
+                    const bool bPurchased = PurchaseProduct(
+                        Profile->NPCId, TEXT("biz_silva_market"),
+                        ShoppingState->PendingProductId, 2, PurchaseMessage);
+                    ShoppingState->LastShoppingDay = EconomyDayNumber;
+                    ShoppingState->PendingProductId.Reset();
+                    bSocialDataDirty = true;
+
+                    if (bPurchased)
+                    {
+                        RecordNPCMemoryEvent(
+                            Profile->NPCId, TEXT("biz_silva_market"),
+                            FText::FromString(TEXT("Compra autônoma")),
+                            FText::FromString(TEXT("Visitou o Mercado Silva e comprou alimentos para casa.")));
+                        Destination = GetHomeLocation(*Profile);
+                        Activity = FText::FromString(TEXT("Voltando para casa após as compras"));
+                    }
+                    else
+                    {
+                        Activity = FText::FromString(TEXT("Não conseguiu concluir as compras"));
+                    }
+                }
+            }
+        }
 
         const bool bStudent = Profile->Age >= 5 && Profile->Age <= 17 && !Profile->SchoolId.IsEmpty();
         if (bStudent && bSchoolHours)
