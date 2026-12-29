@@ -208,6 +208,12 @@ jobs:
           grep -q 'InteriorUnloadDistance' Source/NexoraHorizon/Public/HorizonResidentialHouse.h
           grep -q 'UpdateDistanceState' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           grep -q 'SpawnActor<AHorizonHouseInterior>' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
+          grep -q 'StructureGeometry' Source/NexoraHorizon/Public/HorizonHouseInterior.h
+          grep -q 'FurnitureGeometry' Source/NexoraHorizon/Public/HorizonHouseInterior.h
+          grep -q 'Bathroom' Docs/NPC_LIFE_AND_ECONOMY.md
+          grep -q 'GetBedLocation' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'bAtBed' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'GetBedLocation' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'ApplyDetailLevel' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           grep -q 'ShadowQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'FpsLimit' Source/NexoraHorizon/Public/HorizonMobileHUD.h
