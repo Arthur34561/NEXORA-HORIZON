@@ -32,8 +32,16 @@ Faixas de vida:
 - Esta é a camada de dados e relações. Ainda não cria modelos 3D de NPC, navegação, horários simulados em tempo real, aulas, rotinas de trabalho executáveis, economia/folha de pagamento, gravidez ou sistema de crescimento/idade.
 - A presença na escola está representada por matrícula e rotina; a ida física à escola exige o sistema de agenda, AI Controller, navegação e prédio escolar.
 - Os dados ainda são carregados como população demonstrativa no início da sessão; SaveGame e persistência entre partidas serão implementados em etapa própria.
-- Os NPCs ainda não são instanciados como personagens visíveis. Isso será feito por um sistema de população com streaming e limites de atores ativos por região.
+- A primeira camada visual instancia os 7 moradores demonstrativos como atores leves, com silhueta provisória, nome, idade, ocupação e ID exclusivo exibidos acima do personagem. Ainda não há animação, navegação, agenda executável ou streaming por distância.
 - O projeto precisa ser compilado no Unreal Engine 5.4 e testado; o workflow do GitHub apenas verifica arquivos e padrões estáticos.
 
 ## Desempenho
 O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por grupos de distância/tempo, mantendo NPCs próximos como atores completos e NPCs distantes como dados leves.
+
+
+## Primeira camada visual de moradores
+- Classe `AHorizonResidentNPC`: ator leve com corpo, cabeça, pernas e placa de identificação.
+- O gerenciador associa cada ator ao perfil pelo `NPCId`, sem depender do nome para identificar a pessoa.
+- Os 7 moradores iniciais são posicionados próximos às residências demonstrativas.
+- A silhueta geométrica é provisória; modelos, roupas, animações e variações visuais serão adicionados depois.
+- Esta etapa não simula deslocamento. A próxima camada é agenda por horário e movimentação com navegação, limitada por distância para proteger o desempenho móvel.
