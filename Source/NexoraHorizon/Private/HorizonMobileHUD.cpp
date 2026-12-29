@@ -42,19 +42,23 @@ void UHorizonMobileHUD::NativeConstruct()
         UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
         UserSettings->ApplySettings(false);
     }
+    ApplyPerformanceSettings();
     SettingsButton = AddActionButton(Canvas, TEXT("Settings"), FText::FromString(TEXT("SETTINGS")), FVector2D(-24.0f, 24.0f));
     SensitivityDownButton = AddActionButton(Canvas, TEXT("SensitivityDown"), FText::FromString(TEXT("SENS -")), FVector2D(-24.0f, 94.0f));
     SensitivityUpButton = AddActionButton(Canvas, TEXT("SensitivityUp"), FText::FromString(TEXT("SENS +")), FVector2D(-148.0f, 94.0f));
     HudScaleDownButton = AddActionButton(Canvas, TEXT("HudScaleDown"), FText::FromString(TEXT("HUD -")), FVector2D(-24.0f, 164.0f));
     HudScaleUpButton = AddActionButton(Canvas, TEXT("HudScaleUp"), FText::FromString(TEXT("HUD +")), FVector2D(-148.0f, 164.0f));
     GraphicsButton = AddActionButton(Canvas, TEXT("Graphics"), FText::FromString(TEXT("GFX: MED")), FVector2D(-24.0f, 234.0f));
+    DistanceButton = AddActionButton(Canvas, TEXT("Distance"), FText::FromString(TEXT("DIST: MED")), FVector2D(-24.0f, 304.0f));
+    ShadowsButton = AddActionButton(Canvas, TEXT("Shadows"), FText::FromString(TEXT("SHADOW: MED")), FVector2D(-24.0f, 374.0f));
+    FpsButton = AddActionButton(Canvas, TEXT("FPS"), FText::FromString(TEXT("FPS: 45")), FVector2D(-24.0f, 444.0f));
     SettingsStatusText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("SettingsStatus"));
     SettingsStatusText->SetColorAndOpacity(FSlateColor(FLinearColor(0.25f, 0.78f, 1.0f, 1.0f)));
     if (UCanvasPanelSlot* StatusSlot = Canvas->AddChildToCanvas(SettingsStatusText))
     {
         StatusSlot->SetAnchors(FAnchors(1.0f, 0.0f));
         StatusSlot->SetAlignment(FVector2D(1.0f, 0.0f));
-        StatusSlot->SetPosition(FVector2D(-24.0f, 310.0f));
+        StatusSlot->SetPosition(FVector2D(-24.0f, 514.0f));
         StatusSlot->SetSize(FVector2D(270.0f, 36.0f));
     }
     ApplyHudButtonScale();
@@ -79,6 +83,9 @@ void UHorizonMobileHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     if (HudScaleDownButton) HudScaleDownButton->SetVisibility(MenuVisibility);
     if (HudScaleUpButton) HudScaleUpButton->SetVisibility(MenuVisibility);
     if (GraphicsButton) GraphicsButton->SetVisibility(MenuVisibility);
+    if (DistanceButton) DistanceButton->SetVisibility(MenuVisibility);
+    if (ShadowsButton) ShadowsButton->SetVisibility(MenuVisibility);
+    if (FpsButton) FpsButton->SetVisibility(MenuVisibility);
     if (SettingsStatusText) SettingsStatusText->SetVisibility(MenuVisibility);
 }
 
@@ -116,9 +123,12 @@ UButton* UHorizonMobileHUD::AddActionButton(UCanvasPanel* Canvas, FName Name, co
     else if (Name == TEXT("HudScaleDown")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnHudScaleDown);
     else if (Name == TEXT("HudScaleUp")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnHudScaleUp);
     else if (Name == TEXT("Graphics")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnGraphicsClicked);
+    else if (Name == TEXT("Distance")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnDistanceClicked);
+    else if (Name == TEXT("Shadows")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnShadowsClicked);
+    else if (Name == TEXT("FPS")) Button->OnClicked.AddDynamic(this, &UHorizonMobileHUD::OnFpsClicked);
     if (UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(Button))
     {
-        const bool bSettingsControl = Name == TEXT("Settings") || Name == TEXT("SensitivityDown") || Name == TEXT("SensitivityUp") || Name == TEXT("HudScaleDown") || Name == TEXT("HudScaleUp") || Name == TEXT("Graphics");
+        const bool bSettingsControl = Name == TEXT("Settings") || Name == TEXT("SensitivityDown") || Name == TEXT("SensitivityUp") || Name == TEXT("HudScaleDown") || Name == TEXT("HudScaleUp") || Name == TEXT("Graphics") || Name == TEXT("Distance") || Name == TEXT("Shadows") || Name == TEXT("FPS");
         Slot->SetAnchors(bSettingsControl ? FAnchors(1.0f, 0.0f) : FAnchors(1.0f, 1.0f));
         Slot->SetAlignment(bSettingsControl ? FVector2D(1.0f, 0.0f) : FVector2D(1.0f, 1.0f));
         Slot->SetPosition(Position);
@@ -180,11 +190,51 @@ void UHorizonMobileHUD::OnGraphicsClicked()
     if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
     {
         UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
+        UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
         UserSettings->ApplySettings(false);
         UserSettings->SaveSettings();
     }
+    ApplyPerformanceSettings();
     SaveSettings();
     RefreshSettingsUI();
+}
+
+
+void UHorizonMobileHUD::OnDistanceClicked()
+{
+    ViewDistanceQuality = (ViewDistanceQuality + 1) % 3;
+    ApplyPerformanceSettings();
+    SaveSettings();
+    RefreshSettingsUI();
+}
+
+void UHorizonMobileHUD::OnShadowsClicked()
+{
+    ShadowQuality = (ShadowQuality + 1) % 3;
+    ApplyPerformanceSettings();
+    SaveSettings();
+    RefreshSettingsUI();
+}
+
+void UHorizonMobileHUD::OnFpsClicked()
+{
+    FpsLimit = FpsLimit == 30 ? 45 : (FpsLimit == 45 ? 60 : 30);
+    ApplyPerformanceSettings();
+    SaveSettings();
+    RefreshSettingsUI();
+}
+
+void UHorizonMobileHUD::ApplyPerformanceSettings()
+{
+    if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
+    {
+        UserSettings->SetOverallScalabilityLevel(GraphicsQuality);
+        UserSettings->SetViewDistanceQuality(ViewDistanceQuality);
+        UserSettings->SetShadowQuality(ShadowQuality);
+        UserSettings->SetFrameRateLimit(static_cast<float>(FpsLimit));
+        UserSettings->ApplySettings(false);
+        UserSettings->SaveSettings();
+    }
 }
 
 void UHorizonMobileHUD::ApplyHudButtonScale()
@@ -216,6 +266,21 @@ void UHorizonMobileHUD::RefreshSettingsUI()
             Label->SetText(FText::FromString(FString::Printf(TEXT("GFX: %s"), QualityLabel)));
         }
     }
+    const TCHAR* DistanceLabel = ViewDistanceQuality == 0 ? TEXT("LOW") : (ViewDistanceQuality == 1 ? TEXT("MED") : TEXT("HIGH"));
+    const TCHAR* ShadowLabel = ShadowQuality == 0 ? TEXT("LOW") : (ShadowQuality == 1 ? TEXT("MED") : TEXT("HIGH"));
+    auto SetButtonLabel = [](UButton* Button, const FString& Label)
+    {
+        if (Button)
+        {
+            if (UTextBlock* Text = Cast<UTextBlock>(Button->GetChildAt(0)))
+            {
+                Text->SetText(FText::FromString(Label));
+            }
+        }
+    };
+    SetButtonLabel(DistanceButton, FString::Printf(TEXT("DIST: %s"), DistanceLabel));
+    SetButtonLabel(ShadowsButton, FString::Printf(TEXT("SHADOW: %s"), ShadowLabel));
+    SetButtonLabel(FpsButton, FString::Printf(TEXT("FPS: %d"), FpsLimit));
     if (SettingsStatusText)
     {
         SettingsStatusText->SetText(FText::FromString(FString::Printf(TEXT("CAM %.1fx   HUD %.1fx"), CameraSensitivity, HudButtonScale)));
@@ -238,10 +303,16 @@ void UHorizonMobileHUD::LoadSavedSettings()
     GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
     GConfig->GetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
     GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
+    GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("ViewDistanceQuality"), ViewDistanceQuality, GGameIni);
+    GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("ShadowQuality"), ShadowQuality, GGameIni);
+    GConfig->GetInt(TEXT("NEXORA.Mobile"), TEXT("FpsLimit"), FpsLimit, GGameIni);
 
     CameraSensitivity = FMath::Clamp(CameraSensitivity, 0.2f, 2.0f);
     HudButtonScale = FMath::Clamp(HudButtonScale, 0.7f, 1.4f);
     GraphicsQuality = FMath::Clamp(GraphicsQuality, 0, 2);
+    ViewDistanceQuality = FMath::Clamp(ViewDistanceQuality, 0, 2);
+    ShadowQuality = FMath::Clamp(ShadowQuality, 0, 2);
+    FpsLimit = (FpsLimit == 30 || FpsLimit == 45 || FpsLimit == 60) ? FpsLimit : 45;
 }
 
 void UHorizonMobileHUD::SaveSettings()
@@ -251,5 +322,8 @@ void UHorizonMobileHUD::SaveSettings()
     GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("CameraSensitivity"), CameraSensitivity, GGameIni);
     GConfig->SetFloat(TEXT("NEXORA.Mobile"), TEXT("HudButtonScale"), HudButtonScale, GGameIni);
     GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("GraphicsQuality"), GraphicsQuality, GGameIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ViewDistanceQuality"), ViewDistanceQuality, GGameIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("ShadowQuality"), ShadowQuality, GGameIni);
+    GConfig->SetInt(TEXT("NEXORA.Mobile"), TEXT("FpsLimit"), FpsLimit, GGameIni);
     GConfig->Flush(false, GGameIni);
 }
