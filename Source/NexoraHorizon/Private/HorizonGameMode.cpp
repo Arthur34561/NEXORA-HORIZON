@@ -30,6 +30,7 @@ void AHorizonGameMode::BeginPlay()
         AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FloorTransform.GetLocation(), FloorTransform.Rotator());
         if (Floor && Floor->GetStaticMeshComponent())
         {
+            Floor->SetActorScale3D(FVector(100.0f, 100.0f, 0.5f));
             Floor->GetStaticMeshComponent()->SetStaticMesh(CubeMesh);
             Floor->GetStaticMeshComponent()->SetMobility(EComponentMobility::Static);
             Floor->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
