@@ -22,6 +22,7 @@ struct FHorizonBubbleParticle
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHorizonOxygenChanged, float, OxygenPercent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FHorizonOxygenDepleted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FHorizonSwimAnimationUpdate, float, HorizontalSpeed, float, VerticalSpeed, bool, bIsUnderwater);
 
 UCLASS(ClassGroup=(NEXORA), meta=(BlueprintSpawnableComponent))
 class NEXORAHORIZON_API UHorizonWaterInteractionComponent : public UActorComponent
@@ -61,6 +62,9 @@ public:
     UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Oxygen")
     FHorizonOxygenDepleted OnOxygenDepleted;
 
+    UPROPERTY(BlueprintAssignable, Category="NEXORA|Water|Animation")
+    FHorizonSwimAnimationUpdate OnSwimAnimationUpdate;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Detection", meta=(ClampMin="0.05", ClampMax="2.0"))
     float DetectionInterval = 0.25f;
 
@@ -72,6 +76,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Swimming", meta=(ClampMin="100.0", ClampMax="1200.0"))
     float SwimSpeed = 300.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Animation", meta=(ClampMin="0.02", ClampMax="0.5"))
+    float AnimationUpdateInterval = 0.1f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Oxygen", meta=(ClampMin="10.0", ClampMax="600.0"))
     float MaxOxygenSeconds = 60.0f;
@@ -124,6 +131,7 @@ private:
     void SpawnBubble();
     void UpdateWaterAudio(bool bWasInWater, bool bWasUnderwater);
     void UpdateBreathAudio(float DeltaTime);
+    void UpdateSwimAnimation(float DeltaTime);
 
     TWeakObjectPtr<AHorizonWaterBody> CurrentWaterBody;
     TObjectPtr<UPostProcessComponent> UnderwaterPostProcess;
@@ -133,6 +141,7 @@ private:
     TArray<FHorizonBubbleParticle> BubbleParticles;
     float BubbleSpawnAccumulator = 0.0f;
     float BreathAudioAccumulator = 0.0f;
+    float AnimationUpdateAccumulator = 0.0f;
 
     float DetectionAccumulator = 0.0f;
     float OxygenEventAccumulator = 0.0f;
