@@ -7,7 +7,7 @@ license = "MIT"
 
 [lib]
 name = "nexora_horizon"
-path = "src/main.rs"
+path = "src/lib.rs"
 crate-type = ["staticlib", "cdylib"]
 
 [package.metadata.android]
