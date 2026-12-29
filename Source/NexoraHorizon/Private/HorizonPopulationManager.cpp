@@ -242,6 +242,11 @@ void AHorizonPopulationManager::LoadSocialData()
             }
         }
         EconomyDayNumber = FMath::Max<int64>(0, SaveData->EconomyDayNumber);
+        EconomyTransactions = SaveData->SavedEconomyTransactions;
+        for (const FHorizonEconomyTransaction& Transaction : EconomyTransactions)
+        {
+            NextEconomyTransactionSequence = FMath::Max(NextEconomyTransactionSequence, Transaction.Sequence + 1);
+        }
     }
 
     UE_LOG(LogTemp, Log, TEXT("HORIZON loaded %d social bonds and %d NPC memory events."),
@@ -278,6 +283,7 @@ void AHorizonPopulationManager::SaveSocialData()
     SaveData->SavedNPCFinanceStates = NPCFinanceStates;
     SaveData->SavedBusinessFinanceStates = BusinessFinanceStates;
     SaveData->EconomyDayNumber = EconomyDayNumber;
+    SaveData->SavedEconomyTransactions = EconomyTransactions;
 
     if (UGameplayStatics::SaveGameToSlot(SaveData, SlotName, 0))
     {
@@ -931,6 +937,14 @@ void AHorizonPopulationManager::ProcessDailyEconomy()
         const float NetProfit = DailyRevenue - OperatingCost - Payroll;
         BusinessState->CashBalance += NetProfit;
 
+        const FText BusinessReport = FText::Format(
+            NSLOCTEXT("HorizonEconomy", "BusinessDailyReport", "Resultado diário: receita {0}, custos operacionais {1}, folha salarial {2} créditos."),
+            FText::AsNumber(FMath::RoundToInt(DailyRevenue)),
+            FText::AsNumber(FMath::RoundToInt(OperatingCost)),
+            FText::AsNumber(FMath::RoundToInt(Payroll)));
+        RecordEconomyTransaction(Business.BusinessId, FString(),
+            FText::FromString(TEXT("Operação empresarial")), BusinessReport, NetProfit);
+
         const float OwnerDividend = FMath::Max(0.0f, NetProfit) * 0.20f;
         if (OwnerDividend > 0.0f)
         {
@@ -970,11 +984,20 @@ void AHorizonPopulationManager::ProcessDailyEconomy()
         constexpr float DailyLivingCost = 25.0f;
         Finance->Balance += Income - DailyLivingCost;
 
-        FText DailyReport = FText::Format(
-            NSLOCTEXT("HorizonEconomy", "DailyFinanceReport", "Movimentação diária: renda de {0} créditos e despesas de {1} créditos."),
-            FText::AsNumber(FMath::RoundToInt(Income)),
+        if (Income > 0.0f)
+        {
+            const FText IncomeDescription = FText::Format(
+                NSLOCTEXT("HorizonEconomy", "SalaryTransaction", "Receita diária de trabalho: {0} créditos."),
+                FText::AsNumber(FMath::RoundToInt(Income)));
+            RecordEconomyTransaction(Profile.NPCId, Profile.EmployerBusinessId,
+                FText::FromString(TEXT("Renda")), IncomeDescription, Income);
+        }
+
+        const FText ExpenseDescription = FText::Format(
+            NSLOCTEXT("HorizonEconomy", "LivingExpenseTransaction", "Despesas pessoais do dia: {0} créditos."),
             FText::AsNumber(FMath::RoundToInt(DailyLivingCost)));
-        RecordNPCMemoryEvent(Profile.NPCId, FString(), FText::FromString(TEXT("Economia")), DailyReport);
+        RecordEconomyTransaction(Profile.NPCId, FString(),
+            FText::FromString(TEXT("Despesa")), ExpenseDescription, -DailyLivingCost);
     }
 }
 
