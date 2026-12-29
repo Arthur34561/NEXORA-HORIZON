@@ -25,6 +25,9 @@ public:
     AHorizonIntersectionController();
     virtual void Tick(float DeltaSeconds) override;
 
+    UFUNCTION(BlueprintCallable, Category="Intersection|Network")
+    void SetNetworkOffset(float OffsetSeconds);
+
 protected:
     virtual void BeginPlay() override;
 
@@ -51,5 +54,6 @@ private:
 
     void ApplyPhase();
     void AdvancePhase();
+    float GetDurationForPhase(EHorizonIntersectionPhase Phase) const;
     void SetGroup(TArray<TObjectPtr<AHorizonTrafficLight>>& Group, EHorizonTrafficSignal State);
 };
