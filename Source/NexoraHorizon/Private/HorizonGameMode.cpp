@@ -1,6 +1,9 @@
 #include "HorizonGameMode.h"
 
 #include "HorizonCharacter.h"
+#include "HorizonMobileHUD.h"
+#include "Blueprint/UserWidget.h"
+#include "GameFramework/PlayerController.h"
 #include "HorizonCityGenerator.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
