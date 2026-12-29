@@ -190,7 +190,7 @@ void AHorizonPopulationManager::LoadSocialData()
 
     USaveGame* LoadedObject = UGameplayStatics::LoadGameFromSlot(SlotName, 0);
     UHorizonPopulationSaveGame* SaveData = Cast<UHorizonPopulationSaveGame>(LoadedObject);
-    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 8))
+    if (!SaveData || (SaveData->SaveVersion < 1 || SaveData->SaveVersion > 9))
     {
         UE_LOG(LogTemp, Warning, TEXT("HORIZON NPC social save missing or unsupported."));
         return;
@@ -301,6 +301,16 @@ void AHorizonPopulationManager::LoadSocialData()
         if (SaveData->SaveVersion >= 7)
         {
             NPCNeedsStates = SaveData->SavedNPCNeedsStates;
+            for (FHorizonNPCNeedsState& State : NPCNeedsStates)
+            {
+                State.Hunger = FMath::Clamp(State.Hunger, 0.0f, 100.0f);
+                State.Energy = FMath::Clamp(State.Energy, 0.0f, 100.0f);
+                State.Hygiene = SaveData->SaveVersion >= 9 ? FMath::Clamp(State.Hygiene, 0.0f, 100.0f) : 100.0f;
+                State.Fun = SaveData->SaveVersion >= 9 ? FMath::Clamp(State.Fun, 0.0f, 100.0f) : 75.0f;
+                State.Comfort = SaveData->SaveVersion >= 9 ? FMath::Clamp(State.Comfort, 0.0f, 100.0f) : 75.0f;
+                State.Health = SaveData->SaveVersion >= 9 ? FMath::Clamp(State.Health, 0.0f, 100.0f) : 100.0f;
+                State.Mood = SaveData->SaveVersion >= 9 ? FMath::Clamp(State.Mood, 0.0f, 100.0f) : 75.0f;
+            }
         }
     }
 
@@ -319,7 +329,7 @@ void AHorizonPopulationManager::SaveSocialData()
         return;
     }
 
-    SaveData->SaveVersion = 8;
+    SaveData->SaveVersion = 9;
     SaveData->SavedSocialBonds.Reserve(SocialBonds.Num());
     for (const FHorizonSocialBond& Bond : SocialBonds)
     {
@@ -1126,6 +1136,11 @@ void AHorizonPopulationManager::InitializeEconomy()
             Needs.NPCId = Profile.NPCId;
             Needs.Hunger = 100.0f;
             Needs.Energy = 100.0f;
+            Needs.Hygiene = 100.0f;
+            Needs.Fun = 75.0f;
+            Needs.Comfort = 75.0f;
+            Needs.Health = 100.0f;
+            Needs.Mood = 75.0f;
             bSocialDataDirty = true;
         }
     }
