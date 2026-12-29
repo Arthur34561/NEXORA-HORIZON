@@ -62,6 +62,13 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
         }
     }
 
+    FamilyMemoryRefreshAccumulator += DeltaSeconds;
+    if (FamilyMemoryRefreshAccumulator >= 12.0f)
+    {
+        FamilyMemoryRefreshAccumulator = 0.0f;
+        UpdateFamilyInteractions();
+    }
+
     SocialRefreshAccumulator += DeltaSeconds;
     if (SocialRefreshAccumulator >= 6.0f)
     {
@@ -301,6 +308,114 @@ TArray<FHorizonNPCMemoryEvent> AHorizonPopulationManager::GetNPCMemoryEvents(
         }
     }
     return Result;
+}
+
+bool AHorizonPopulationManager::AreFamilyMembers(
+    const FHorizonNPCProfile& A,
+    const FHorizonNPCProfile& B) const
+{
+    if (A.NPCId == B.NPCId)
+    {
+        return false;
+    }
+
+    if (A.SpouseNPCId == B.NPCId || B.SpouseNPCId == A.NPCId)
+    {
+        return true;
+    }
+
+    if (A.ChildNPCIds.Contains(B.NPCId) || B.ChildNPCIds.Contains(A.NPCId)
+        || A.ParentNPCIds.Contains(B.NPCId) || B.ParentNPCIds.Contains(A.NPCId))
+    {
+        return true;
+    }
+
+    for (const FString& ParentId : A.ParentNPCIds)
+    {
+        if (B.ParentNPCIds.Contains(ParentId))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void AHorizonPopulationManager::UpdateFamilyInteractions()
+{
+    UWorld* World = GetWorld();
+    if (!World || SpawnedResidents.Num() < 2)
+    {
+        return;
+    }
+
+    const float Now = World->GetTimeSeconds();
+    constexpr float FamilyRange = 260.0f;
+    constexpr float FamilyMemoryCooldown = 300.0f;
+
+    for (int32 IndexA = 0; IndexA < SpawnedResidents.Num(); ++IndexA)
+    {
+        AHorizonResidentNPC* ResidentA = SpawnedResidents[IndexA];
+        if (!IsValid(ResidentA))
+        {
+            continue;
+        }
+
+        const FHorizonNPCProfile* ProfileA = NPCs.FindByPredicate(
+            [ResidentA](const FHorizonNPCProfile& Profile)
+            {
+                return Profile.NPCId == ResidentA->GetNPCId();
+            });
+        if (!ProfileA)
+        {
+            continue;
+        }
+
+        for (int32 IndexB = IndexA + 1; IndexB < SpawnedResidents.Num(); ++IndexB)
+        {
+            AHorizonResidentNPC* ResidentB = SpawnedResidents[IndexB];
+            if (!IsValid(ResidentB))
+            {
+                continue;
+            }
+
+            const FHorizonNPCProfile* ProfileB = NPCs.FindByPredicate(
+                [ResidentB](const FHorizonNPCProfile& Profile)
+                {
+                    return Profile.NPCId == ResidentB->GetNPCId();
+                });
+            if (!ProfileB || !AreFamilyMembers(*ProfileA, *ProfileB))
+            {
+                continue;
+            }
+
+            if (FVector::DistSquared2D(ResidentA->GetActorLocation(), ResidentB->GetActorLocation())
+                > FMath::Square(FamilyRange))
+            {
+                continue;
+            }
+
+            const FString IdA = ProfileA->NPCId;
+            const FString IdB = ProfileB->NPCId;
+            const FString PairKey = IdA < IdB ? IdA + TEXT("|") + IdB : IdB + TEXT("|") + IdA;
+            const float* LastRecorded = LastFamilyMemoryTimes.Find(PairKey);
+            if (LastRecorded && Now - *LastRecorded < FamilyMemoryCooldown)
+            {
+                continue;
+            }
+
+            const FText SummaryA = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "FamilyTimeA", "Passou um momento em família com {0}."),
+                ProfileB->FullName);
+            const FText SummaryB = FText::Format(
+                NSLOCTEXT("HorizonNPCMemory", "FamilyTimeB", "Passou um momento em família com {0}."),
+                ProfileA->FullName);
+
+            RecordNPCMemoryEvent(IdA, IdB, FText::FromString(TEXT("Convívio familiar")), SummaryA);
+            RecordNPCMemoryEvent(IdB, IdA, FText::FromString(TEXT("Convívio familiar")), SummaryB);
+            LastFamilyMemoryTimes.Add(PairKey, Now);
+        }
+    }
 }
 
 void AHorizonPopulationManager::UpdateSocialInteractions()
