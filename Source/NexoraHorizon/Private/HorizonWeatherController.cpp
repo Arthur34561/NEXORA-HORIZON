@@ -6,6 +6,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+#include "TimerManager.h"
 
 AHorizonWeatherController::AHorizonWeatherController()
 {
