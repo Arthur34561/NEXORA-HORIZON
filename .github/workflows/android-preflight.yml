@@ -140,7 +140,7 @@ jobs:
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveData->SaveVersion = 2' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
