@@ -27,7 +27,7 @@ void AHorizonGameMode::BeginPlay()
     if (CubeMesh)
     {
         const FTransform FloorTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0f, -60.0f), FVector(100.0f, 100.0f, 0.5f));
-        AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FloorTransform);
+        AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FloorTransform.GetLocation(), FloorTransform.Rotator());
         if (Floor && Floor->GetStaticMeshComponent())
         {
             Floor->GetStaticMeshComponent()->SetStaticMesh(CubeMesh);
@@ -36,7 +36,7 @@ void AHorizonGameMode::BeginPlay()
         }
     }
 
-    AHorizonCityGenerator* City = World->SpawnActor<AHorizonCityGenerator>();
+    AHorizonCityGenerator* City = World->SpawnActorDeferred<AHorizonCityGenerator>(AHorizonCityGenerator::StaticClass(), FTransform::Identity);
     if (City)
     {
         City->BlocksPerSide = 2;
@@ -45,7 +45,7 @@ void AHorizonGameMode::BeginPlay()
         City->bGenerateStreetLights = false;
         City->MinBuildingHeight = 500.0f;
         City->MaxBuildingHeight = 1200.0f;
-        City->GenerateCity();
+        City->FinishSpawning(FTransform::Identity);
     }
 }
 
@@ -59,7 +59,7 @@ AActor* AHorizonGameMode::ChoosePlayerStart_Implementation(AController* Player)
     if (UWorld* World = GetWorld())
     {
         const FTransform StartTransform(FRotator::ZeroRotator, FVector(0.0f, 0.0f, 140.0f), FRotator::ZeroRotator);
-        RuntimePlayerStart = World->SpawnActor<APlayerStart>(APlayerStart::StaticClass(), StartTransform);
+        RuntimePlayerStart = World->SpawnActor<APlayerStart>(APlayerStart::StaticClass(), StartTransform.GetLocation(), StartTransform.Rotator());
     }
 
     return RuntimePlayerStart;
