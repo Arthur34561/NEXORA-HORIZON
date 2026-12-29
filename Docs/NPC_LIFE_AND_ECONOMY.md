@@ -148,3 +148,10 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Saldos e contador de dias são salvos no SaveGame versão 4; versões 1, 2 e 3 continuam aceitas e recebem saldos iniciais ao migrar.
 - Consultas Blueprint: GetNPCBalance e GetBusinessBalance.
 - Valores são parâmetros fictícios de simulação, não representam preços ou economia real. Ainda não há compras, consumo de inventário, impostos, contas domésticas, contratos, demissões ou falência.
+
+
+### Livro-caixa da simulação
+- As movimentações financeiras ficam em um livro-caixa separado da memória social dos NPCs, evitando que pagamentos diários apaguem conversas e acontecimentos pessoais.
+- O livro-caixa registra renda, despesas pessoais, resultado operacional das empresas e distribuição de lucro aos proprietários.
+- Cada conta mantém as 20 movimentações mais recentes na consulta Blueprint; o arquivo guarda até 100 transações globais.
+- A consulta é feita por GetEconomyTransactions(AccountId, MaxTransactions).
