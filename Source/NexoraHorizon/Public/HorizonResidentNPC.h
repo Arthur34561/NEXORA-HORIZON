@@ -51,6 +51,12 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|NPC|Routine")
     FText GetCurrentActivity() const { return CurrentActivity; }
 
+    UFUNCTION(BlueprintCallable, Category="NEXORA|NPC|Social")
+    void StartSocialInteraction(const FText& PartnerName, const FVector& PartnerLocation);
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|NPC|Social")
+    bool IsAvailableForSocial() const { return !bHasRoutineDestination && !bSocializing; }
+
 protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|NPC")
     TObjectPtr<USceneComponent> SceneRoot;
@@ -84,6 +90,9 @@ private:
     float WalkAnimationTime = 0.0f;
     bool bHasRoutineDestination = false;
     bool bUsingNavigationPath = false;
+    bool bSocializing = false;
+    float SocialInteractionTimeRemaining = 0.0f;
+    FVector SocialPartnerLocation = FVector::ZeroVector;
 
     void UpdateNameplate();
     void UpdateWalkAnimation(float DeltaSeconds, bool bWalking);
