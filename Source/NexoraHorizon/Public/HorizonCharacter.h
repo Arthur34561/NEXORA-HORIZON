@@ -52,6 +52,12 @@ private:
     UPROPERTY(EditAnywhere, Category="Movement")
     float SprintSpeed = 700.0f;
 
+    UPROPERTY(EditAnywhere, Category="NEXORA|Camera", meta=(ClampMin="0.1", ClampMax="3.0"))
+    float CameraYawSensitivity = 1.0f;
+
+    UPROPERTY(EditAnywhere, Category="NEXORA|Camera", meta=(ClampMin="0.1", ClampMax="3.0"))
+    float CameraPitchSensitivity = 1.0f;
+
     UPROPERTY(EditAnywhere, Category="NEXORA|Vehicle", meta=(ClampMin="100.0"))
     float VehicleInteractionRange = 450.0f;
 
@@ -60,6 +66,8 @@ private:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void MoveSwimVertical(float Value);
+    void TurnCamera(float Value);
+    void LookCamera(float Value);
     void StartSprint();
     void StopSprint();
     void ToggleCameraPerspective();
