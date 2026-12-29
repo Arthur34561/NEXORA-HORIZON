@@ -82,6 +82,26 @@ struct FHorizonSavedNPCMilestoneState
     FString LastRoutineActivity;
 };
 
+USTRUCT()
+struct FHorizonSavedNPCFinanceState
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame)
+    FString NPCId;
+    UPROPERTY(SaveGame)
+    float Balance = 500.0f;
+};
+
+USTRUCT()
+struct FHorizonSavedBusinessFinanceState
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame)
+    FString BusinessId;
+    UPROPERTY(SaveGame)
+    float CashBalance = 2500.0f;
+};
+
 UCLASS()
 class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 {
@@ -89,7 +109,7 @@ class NEXORAHORIZON_API UHorizonPopulationSaveGame : public USaveGame
 
 public:
     UPROPERTY(SaveGame)
-    int32 SaveVersion = 3;
+    int32 SaveVersion = 4;
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedSocialBond> SavedSocialBonds;
@@ -99,4 +119,13 @@ public:
 
     UPROPERTY(SaveGame)
     TArray<FHorizonSavedNPCMilestoneState> SavedNPCMilestoneStates;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedNPCFinanceState> SavedNPCFinanceStates;
+
+    UPROPERTY(SaveGame)
+    TArray<FHorizonSavedBusinessFinanceState> SavedBusinessFinanceStates;
+
+    UPROPERTY(SaveGame)
+    int64 EconomyDayNumber = 0;
 };
