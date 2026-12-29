@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "HorizonResidentNPC.generated.h"
 
+class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
