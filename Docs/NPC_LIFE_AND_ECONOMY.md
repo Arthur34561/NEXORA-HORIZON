@@ -45,3 +45,14 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Os 7 moradores iniciais são posicionados próximos às residências demonstrativas.
 - A silhueta geométrica é provisória; modelos, roupas, animações e variações visuais serão adicionados depois.
 - Esta etapa não simula deslocamento. A próxima camada é agenda por horário e movimentação com navegação, limitada por distância para proteger o desempenho móvel.
+
+
+## Segunda camada: rotinas e deslocamento inicial
+- O gerenciador atualiza agendas em intervalos de 10 segundos, não a cada frame.
+- Se existir um `AHorizonDayNightCycle` no mundo, a agenda usa o horário dele. Sem esse ator, usa relógio simulado de 20 minutos por dia (fallback configurável).
+- Estudantes matriculados vão ao ponto provisório da Escola Horizonte entre 07:30 e 14:00.
+- Adultos com empregador ou empresa própria vão ao ponto provisório do trabalho entre 08:00 e 17:00.
+- Fora desses horários, os moradores retornam às coordenadas de suas residências.
+- Os atores caminham em linha reta a velocidade constante, atualizam a orientação e mostram a atividade atual na placa.
+- Limitação importante: ainda não há NavMesh, desvio de obstáculos, animação de caminhada, calendário semanal, interiores escolares/comerciais funcionais ou streaming por distância. Os destinos são pontos de teste; o movimento pode atravessar prédios e deve ser substituído por navegação real antes de considerar a rotina pronta.
+- O protótipo mantém somente os 7 atores demonstrativos ativos. Para dezenas/centenas, será necessário ativação por proximidade e simulação abstrata para moradores distantes.
