@@ -8,7 +8,7 @@ license = "MIT"
 [dependencies]
 # Explicit feature selection avoids pulling native audio/ALSA into headless CI.
 # Rendering, windowing, UI and PBR remain enabled for the game prototype.
-bevy = { version = "0.15", default-features = false, features = [
+bevy = { version = "0.14.2", default-features = false, features = [
     "bevy_asset",
     "bevy_color",
     "bevy_core_pipeline",
