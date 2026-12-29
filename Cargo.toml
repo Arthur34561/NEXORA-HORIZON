@@ -6,7 +6,24 @@ description = "NEXORA: HORIZON - Rust prototype"
 license = "MIT"
 
 [dependencies]
-bevy = { version = "0.15", default-features = true }
+# Explicit feature selection avoids pulling native audio/ALSA into headless CI.
+# Rendering, windowing, UI and PBR remain enabled for the game prototype.
+bevy = { version = "0.15", default-features = false, features = [
+    "bevy_asset",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_winit",
+    "bevy_window",
+    "bevy_ui",
+    "bevy_text",
+    "default_font",
+    "multi_threaded",
+    "png",
+    "tonemapping_luts",
+    "x11",
+] }
 
 [profile.dev]
 opt-level = 1
