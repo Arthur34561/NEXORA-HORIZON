@@ -4,6 +4,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "HorizonGameMode.generated.h"
 
+class APlayerStart;
+
 UCLASS()
 class NEXORAHORIZON_API AHorizonGameMode : public AGameModeBase
 {
@@ -11,4 +13,12 @@ class NEXORAHORIZON_API AHorizonGameMode : public AGameModeBase
 
 public:
     AHorizonGameMode();
+
+protected:
+    virtual void BeginPlay() override;
+    virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
+private:
+    UPROPERTY(Transient)
+    TObjectPtr<APlayerStart> RuntimePlayerStart;
 };
