@@ -69,11 +69,21 @@ void AHorizonWeatherController::ApplySettings()
 
     if (SunToControl)
     {
-        SunToControl->SetIntensity(SunToControl->Intensity * SunMultiplier);
+        if (CapturedSun != SunToControl)
+        {
+            CapturedSun = SunToControl;
+            BaseSunIntensity = SunToControl->Intensity;
+        }
+        SunToControl->SetIntensity(BaseSunIntensity * SunMultiplier);
     }
 
     if (SkyToControl)
     {
-        SkyToControl->SetIntensity(SkyToControl->Intensity * SkyMultiplier);
+        if (CapturedSky != SkyToControl)
+        {
+            CapturedSky = SkyToControl;
+            BaseSkyIntensity = SkyToControl->Intensity;
+        }
+        SkyToControl->SetIntensity(BaseSkyIntensity * SkyMultiplier);
     }
 }
