@@ -43,8 +43,12 @@ cargo run
 
 Requires a Rust toolchain and a supported development environment. Android packaging is a separate later task.
 
-## Android ARM64 validation
+## Android application and APK pipeline
 
-The CI workflow now includes a separate cross-target check for `aarch64-linux-android` and enables Bevy 0.14's `android-native-activity` feature only on Android. Desktop X11 support is scoped to Linux so it is not enabled for Android builds.
+- The game runtime is shared through `src/lib.rs`; `src/main.rs` remains the desktop launcher.
+- The Android library exports Bevy 0.14.2's `#[bevy_main]` entrypoint and is configured as `staticlib` + `cdylib`.
+- Cargo Android metadata defines the package ID `com.nexora.horizon`, landscape orientation, fullscreen theme, and ARM64 target.
+- `.github/workflows/android-apk.yml` installs `cargo-apk`, locates the runner's Android SDK/NDK, builds a release APK, checks that the APK exists, and uploads it as a workflow artifact.
+- The APK workflow uses Bevy 0.14.2's legacy NativeActivity-compatible packaging path. This is a prototype packaging route, not a Play Store release pipeline.
 
-This stage verifies Rust/Bevy source compatibility for Android ARM64; it does **not** produce an APK, link a native Android library, or prove runtime compatibility on a physical phone. APK packaging still requires the Android application wrapper and native build pipeline, followed by installation and device testing.
+The workflow must complete successfully and publish its artifact before an installable APK can be claimed. A successful source cross-check alone does not prove the APK runs on a phone. The Galaxy A16 still needs a manual install and runtime test.
