@@ -222,7 +222,7 @@ jobs:
           grep -q 'Preparando o jantar' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Jantando' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Descansando na sala' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'rotinas domésticas autônomas' Docs/NPC_LIFE_AND_ECONOMY.md
+          grep -q 'interações domésticas autônomas' Docs/NPC_LIFE_AND_ECONOMY.md
           grep -q 'ApplyDetailLevel' Source/NexoraHorizon/Private/HorizonResidentialHouse.cpp
           grep -q 'ShadowQuality' Source/NexoraHorizon/Public/HorizonMobileHUD.h
           grep -q 'FpsLimit' Source/NexoraHorizon/Public/HorizonMobileHUD.h
