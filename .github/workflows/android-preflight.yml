@@ -156,13 +156,25 @@ jobs:
           grep -q 'FHorizonNPCNeedsState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SavedNPCNeedsStates' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'GetNPCNeeds' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetNPCWellbeing' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'float Hygiene = 100.0f' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'float Fun = 75.0f' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'float Comfort = 75.0f' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'float Health = 100.0f' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'float Mood = 75.0f' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'Needs->Hygiene + 28.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Needs->Fun + 8.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Needs->Comfort + 5.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'Needs->Health - 1.0f' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'WellbeingAverage' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'bem-estar' Docs/NPC_LIFE_AND_ECONOMY.md
           grep -q 'UpdateNPCNeeds' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSleeping' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SleepStartHour = 22.0f' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'WakeUpHour = 6.0f' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'Dormindo' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveVersion > 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveVersion > 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveVersion > 9' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveVersion > 9' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Indo ao Mercado Silva' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Compra autônoma' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'SavedBusinessStocks' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
@@ -174,11 +186,11 @@ jobs:
           grep -q 'MaxEconomyTransactions = 100' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FHorizonSavedNPCFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedBusinessFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
-          grep -q 'SaveVersion = 8' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SaveVersion = 9' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
-          grep -q 'SaveData->SaveVersion = 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 9' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveData->SaveVersion = 8' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 9' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
