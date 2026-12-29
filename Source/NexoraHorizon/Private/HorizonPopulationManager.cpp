@@ -49,6 +49,13 @@ void AHorizonPopulationManager::Tick(float DeltaSeconds)
         ScheduleRefreshAccumulator = 0.0f;
         UpdateResidentSchedules();
     }
+
+    SocialRefreshAccumulator += DeltaSeconds;
+    if (SocialRefreshAccumulator >= 6.0f)
+    {
+        SocialRefreshAccumulator = 0.0f;
+        UpdateSocialInteractions();
+    }
 }
 
 FVector AHorizonPopulationManager::GetHomeLocation(const FHorizonNPCProfile& Profile) const
@@ -88,6 +95,64 @@ bool AHorizonPopulationManager::GetWorkLocation(const FHorizonNPCProfile& Profil
         return true;
     }
     return false;
+}
+
+void AHorizonPopulationManager::UpdateSocialInteractions()
+{
+    UWorld* World = GetWorld();
+    if (!World || SpawnedResidents.Num() < 2) return;
+
+    const float Now = World->GetTimeSeconds();
+    for (int32 IndexA = 0; IndexA < SpawnedResidents.Num(); ++IndexA)
+    {
+        AHorizonResidentNPC* ResidentA = SpawnedResidents[IndexA];
+        if (!IsValid(ResidentA) || !ResidentA->IsAvailableForSocial()) continue;
+
+        for (int32 IndexB = IndexA + 1; IndexB < SpawnedResidents.Num(); ++IndexB)
+        {
+            AHorizonResidentNPC* ResidentB = SpawnedResidents[IndexB];
+            if (!IsValid(ResidentB) || !ResidentB->IsAvailableForSocial()) continue;
+
+            if (FVector::DistSquared2D(ResidentA->GetActorLocation(), ResidentB->GetActorLocation()) > FMath::Square(350.0f))
+            {
+                continue;
+            }
+
+            const FString IdA = ResidentA->GetNPCId();
+            const FString IdB = ResidentB->GetNPCId();
+            const FString PairKey = IdA < IdB ? IdA + TEXT("|") + IdB : IdB + TEXT("|") + IdA;
+            const float* LastInteraction = LastSocialInteractionTimes.Find(PairKey);
+            if (LastInteraction && Now - *LastInteraction < 30.0f) continue;
+
+            ResidentA->StartSocialInteraction(ResidentB->GetResidentName(), ResidentB->GetActorLocation());
+            ResidentB->StartSocialInteraction(ResidentA->GetResidentName(), ResidentA->GetActorLocation());
+            LastSocialInteractionTimes.Add(PairKey, Now);
+
+            FHorizonSocialBond* Bond = SocialBonds.FindByPredicate(
+                [&IdA, &IdB](const FHorizonSocialBond& Candidate)
+                {
+                    return (Candidate.NPCIdA == IdA && Candidate.NPCIdB == IdB)
+                        || (Candidate.NPCIdA == IdB && Candidate.NPCIdB == IdA);
+                });
+
+            if (!Bond)
+            {
+                FHorizonSocialBond NewBond;
+                NewBond.NPCIdA = IdA < IdB ? IdA : IdB;
+                NewBond.NPCIdB = IdA < IdB ? IdB : IdA;
+                SocialBonds.Add(NewBond);
+                Bond = &SocialBonds.Last();
+            }
+
+            Bond->Familiarity = FMath::Min(100.0f, Bond->Familiarity + 5.0f);
+            Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 2.0f);
+            ++Bond->InteractionCount;
+
+            UE_LOG(LogTemp, Log, TEXT("HORIZON social interaction: %s <-> %s (friendship %.0f)"),
+                *IdA, *IdB, Bond->Friendship);
+            break;
+        }
+    }
 }
 
 void AHorizonPopulationManager::UpdateResidentSchedules()
