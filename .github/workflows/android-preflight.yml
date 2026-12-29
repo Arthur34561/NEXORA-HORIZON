@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   android-preflight:
-    name: Validate Android project configuration
+    name: Validate Android prototype source
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -29,31 +29,77 @@ jobs:
           data = json.loads(p.read_text(encoding="utf-8"))
           if data.get("EngineAssociation") != "5.4":
               raise SystemExit("ERROR: Expected Unreal Engine 5.4")
-          modules = data.get("Modules", [])
-          if not any(m.get("Name") == "NexoraHorizon" for m in modules):
+          if not any(m.get("Name") == "NexoraHorizon" for m in data.get("Modules", [])):
               raise SystemExit("ERROR: NexoraHorizon module missing")
-          print("OK: UE 5.4 project descriptor and module are present")
+          print("OK: UE 5.4 descriptor and module")
           PY
 
-      - name: Validate Android ARM64 target
+      - name: Validate Android and startup configuration
         run: |
           grep -q 'bBuildForArm64=True' Config/DefaultEngine.ini
           grep -q 'bBuildForArmV7=False' Config/DefaultEngine.ini
-          echo "OK: Android ARM64 enabled; ARMv7 disabled"
+          grep -q 'DefaultTouchInterface=/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks' Config/DefaultEngine.ini
+          grep -q 'GameDefaultMap=/Engine/Maps/Entry' Config/DefaultEngine.ini
+          grep -q 'GlobalDefaultGameMode=/Script/NexoraHorizon.HorizonGameMode' Config/DefaultEngine.ini
+          echo "OK: ARM64, virtual joystick, startup map and GameMode"
 
-      - name: Validate C++ project structure
+      - name: Validate C++ prototype wiring
         run: |
           test -f Source/NexoraHorizon/NexoraHorizon.Build.cs
           test -f Source/NexoraHorizon.Target.cs
-          test -d Source/NexoraHorizon/Public
-          test -d Source/NexoraHorizon/Private
-          echo "OK: Unreal C++ module structure exists"
+          test -f Source/NexoraHorizon/Public/HorizonGameMode.h
+          test -f Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          test -f Source/NexoraHorizon/Private/HorizonCityGenerator.cpp
+          grep -q 'DefaultPawnClass = AHorizonCharacter::StaticClass()' Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          grep -q 'SpawnActorDeferred<AHorizonCityGenerator>' Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          grep -q 'FinishSpawning(FTransform::Identity)' Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          grep -q 'ChoosePlayerStart_Implementation' Source/NexoraHorizon/Private/HorizonGameMode.cpp
+          echo "OK: runtime pawn, city and player start wiring"
+
+      - name: Check source delimiters and configuration syntax
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          files = [
+              Path("Source/NexoraHorizon/Private/HorizonGameMode.cpp"),
+              Path("Source/NexoraHorizon/Public/HorizonGameMode.h"),
+              Path("Source/NexoraHorizon/Private/HorizonCityGenerator.cpp"),
+          ]
+          pairs = {"{": "}", "(": ")", "[": "]"}
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              stack = []
+              in_string = False
+              escaped = False
+              for ch in text:
+                  if in_string:
+                      if escaped:
+                          escaped = False
+                      elif ch == "\\\\":
+                          escaped = True
+                      elif ch == '"':
+                          in_string = False
+                      continue
+                  if ch == '"':
+                      in_string = True
+                  elif ch in pairs:
+                      stack.append(ch)
+                  elif ch in pairs.values():
+                      if not stack or pairs[stack.pop()] != ch:
+                          raise SystemExit(f"Unbalanced delimiter in {path}")
+              if stack or in_string:
+                  raise SystemExit(f"Unclosed delimiter/string in {path}")
+              print(f"OK: delimiters {path}")
+          json.loads(Path("NEXORA_HORIZON.uproject").read_text(encoding="utf-8"))
+          print("OK: project JSON")
+          PY
 
       - name: Report packaging prerequisites
         run: |
           if [ -d Content ] && find Content -type f | grep -q .; then
             echo "Content assets are present."
           else
-            echo "::warning::No Content assets/map detected. APK packaging is not ready."
+            echo "::warning::No project Content assets/map yet. APK packaging readiness is incomplete."
           fi
-          echo "::notice::This workflow is a repository preflight only. It does not compile Unreal Engine, cook assets, or generate an APK."
+          echo "::notice::Static preflight only. This workflow does not compile Unreal Engine, cook assets, or generate an APK."
