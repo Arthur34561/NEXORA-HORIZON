@@ -63,6 +63,8 @@ void AHorizonGameMode::PostLogin(APlayerController* NewPlayer)
         if (UHorizonMobileHUD* MobileHUD = CreateWidget<UHorizonMobileHUD>(NewPlayer, UHorizonMobileHUD::StaticClass()))
         {
             MobileHUD->AddToPlayerScreen(10);
+            NewPlayer->SetInputMode(FInputModeGameAndUI());
+            NewPlayer->bShowMouseCursor = false;
         }
     }
 }
