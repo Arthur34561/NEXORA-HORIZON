@@ -145,6 +145,10 @@ jobs:
           grep -q 'GetDailySalary' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'GetNPCBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
           grep -q 'GetBusinessBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetEconomyTransactions' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'RecordEconomyTransaction' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SavedEconomyTransactions' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'MaxEconomyTransactions = 100' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'FHorizonSavedNPCFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedBusinessFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SaveVersion = 4' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
