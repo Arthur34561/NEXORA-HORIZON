@@ -44,7 +44,14 @@ jobs:
           set -euo pipefail
           SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           test -n "$SDKMANAGER"
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platforms;android-32" "build-tools;32.0.0"
+          sdk_status=${PIPESTATUS[1]}
+          set -o pipefail
+          if [ "$sdk_status" -ne 0 ]; then
+            echo "sdkmanager failed with exit code $sdk_status"
+            exit "$sdk_status"
+          fi
 
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
