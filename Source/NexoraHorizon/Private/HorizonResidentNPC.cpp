@@ -128,7 +128,7 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
     bHasRoutineDestination = FVector::DistSquared2D(GetActorLocation(), RoutineDestination) > FMath::Square(20.0f);
 }
 
-void AHorizonResidentNPC::StartSocialInteraction(const FText& PartnerName, const FVector& PartnerLocation)
+void AHorizonResidentNPC::StartSocialInteraction(const FText& PartnerName, const FText& DialogueLine, const FVector& PartnerLocation)
 {
     if (!IsAvailableForSocial()) return;
 
@@ -136,7 +136,7 @@ void AHorizonResidentNPC::StartSocialInteraction(const FText& PartnerName, const
     SocialInteractionTimeRemaining = 8.0f;
     SocialPartnerLocation = PartnerLocation;
     CurrentActivity = FText::FromString(FString::Printf(
-        TEXT("Conversando com %s"), *PartnerName.ToString()));
+        TEXT("%s: %s"), *PartnerName.ToString(), *DialogueLine.ToString()));
     UpdateNameplate();
 }
 
