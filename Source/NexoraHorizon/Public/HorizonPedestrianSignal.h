@@ -5,6 +5,7 @@
 #include "HorizonPedestrianSignal.generated.h"
 
 class UStaticMeshComponent;
+class USceneComponent;
 
 UENUM(BlueprintType)
 enum class EHorizonPedestrianSignalState : uint8
@@ -29,6 +30,8 @@ public:
     EHorizonPedestrianSignalState GetPedestrianState() const { return SignalState; }
 
 protected:
+    virtual void BeginPlay() override;
+
     UPROPERTY(VisibleAnywhere, Category="Pedestrians")
     TObjectPtr<USceneComponent> SceneRoot;
 
