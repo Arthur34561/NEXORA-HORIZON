@@ -66,3 +66,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - Para habilitar desvio de obstáculos no editor, é necessário colocar um `NavMeshBoundsVolume` cobrindo ruas e calçadas, gerar a navegação e confirmar a área navegável com a tecla P.
 - A busca de caminho é feita quando o destino muda, não em todo Tick. O gerenciador continua recalculando agendas em intervalos de 10 segundos.
 - Ainda faltam colisão física adequada, prevenção de colisões entre NPCs, rotas de pedestres por calçadas, animações esqueléticas, streaming por proximidade e testes reais de desempenho.
+
+
+## Quarta camada: convivência e amizades
+- O gerenciador procura pares de moradores ativos a cada 6 segundos.
+- Dois NPCs disponíveis e a até 350 cm podem iniciar uma conversa curta; ambos param e viram um para o outro.
+- Cada par mantém um vínculo identificado pelos dois NPCIds, com familiaridade, amizade e quantidade de conversas.
+- A amizade aumenta gradualmente por interações repetidas e tem limite de 100.
+- O mesmo par aguarda 30 segundos antes de uma nova conversa automática.
+- A interação é social e não romântica; não altera estado civil nem cria parentesco.
+- Limite atual: somente atores visíveis participam; não há diálogo por texto/voz, memória de conversas, emoções complexas ou simulação social para NPCs distantes. É uma primeira camada de protótipo.
