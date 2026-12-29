@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 
 AHorizonStarField::AHorizonStarField()
@@ -22,6 +23,7 @@ AHorizonStarField::AHorizonStarField()
     Stars->SetMobility(EComponentMobility::Movable);
     Stars->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Stars->SetCastShadow(false);
+    Stars->SetVisibility(false, true);
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(
         TEXT("/Engine/BasicShapes/Sphere.Sphere"));
