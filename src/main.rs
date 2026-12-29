@@ -414,7 +414,7 @@ fn spawn_world_systems(
     }
 
     // Simple drivable greybox car near the player start.
-    let car_material = materials.add(Color::rgb(0.78, 0.16, 0.12).into());
+    let car_material = materials.add(Color::rgb(0.78, 0.16, 0.12));
     commands.spawn((
         PbrBundle {
             mesh: meshes.add(Cuboid::new(2.2, 1.0, 4.0)),
