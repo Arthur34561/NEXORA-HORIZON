@@ -38,6 +38,14 @@ jobs:
           echo "Using SDK: $SDK_ROOT"
           echo "Using NDK: $NDK_DIR"
 
+      - name: Install Android SDK platform and build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platforms;android-32" "build-tools;32.0.0"
+
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
