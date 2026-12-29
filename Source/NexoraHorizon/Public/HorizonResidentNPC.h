@@ -34,14 +34,22 @@ class NEXORAHORIZON_API AHorizonResidentNPC : public AActor
 public:
     AHorizonResidentNPC();
 
+    virtual void Tick(float DeltaSeconds) override;
+
     UFUNCTION(BlueprintCallable, Category="NEXORA|NPC")
     void InitializeResident(const FHorizonResidentVisualData& Data);
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|NPC|Routine")
+    void SetRoutineDestination(const FVector& Destination, const FText& Activity);
 
     UFUNCTION(BlueprintPure, Category="NEXORA|NPC")
     FString GetNPCId() const { return ResidentData.NPCId; }
 
     UFUNCTION(BlueprintPure, Category="NEXORA|NPC")
     FText GetResidentName() const { return ResidentData.FullName; }
+
+    UFUNCTION(BlueprintPure, Category="NEXORA|NPC|Routine")
+    FText GetCurrentActivity() const { return CurrentActivity; }
 
 protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|NPC")
@@ -65,4 +73,11 @@ protected:
 private:
     UPROPERTY(VisibleAnywhere, Category="NEXORA|NPC")
     FHorizonResidentVisualData ResidentData;
+
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|NPC|Routine")
+    FText CurrentActivity;
+
+    FVector RoutineDestination = FVector::ZeroVector;
+    float WalkSpeed = 115.0f;
+    bool bHasRoutineDestination = false;
 };
