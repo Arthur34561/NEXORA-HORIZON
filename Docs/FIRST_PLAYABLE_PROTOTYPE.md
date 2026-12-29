@@ -24,7 +24,8 @@
 - SENS - / SENS + ajusta a sensibilidade da câmera (0,2x a 2,0x) no personagem ou veículo atualmente controlado.
 - HUD - / HUD + ajusta o tamanho dos botões de ação (0,7x a 1,4x).
 - GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.
-- Estes ajustes são de sessão; ainda não são gravados em um perfil persistente. O impacto real dos níveis gráficos precisa ser medido no aparelho.
+- Sensibilidade, escala do HUD e nível gráfico são gravados em `Game.ini` na seção `NEXORA.Mobile` e recarregados ao criar o HUD.
+- O nível gráfico também é aplicado e salvo por `UGameUserSettings`. O impacto real dos níveis gráficos precisa ser medido no aparelho.
 
 ## Limites e validação pendente
 - A posição e a aparência dos controles precisam ser conferidas em tela real, especialmente em paisagem e em diferentes proporções.
