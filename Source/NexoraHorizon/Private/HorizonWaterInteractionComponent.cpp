@@ -1,7 +1,9 @@
 #include "HorizonWaterInteractionComponent.h"
 
 #include "HorizonWaterBody.h"
-#include "Components/PostProcessComponent.h"\n#include "Components/InstancedStaticMeshComponent.h"\n#include "Engine/StaticMesh.h"
+#include "Components/PostProcessComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -54,7 +56,8 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
         UpdateWaterState();
     }
 
-    UpdateOxygen(DeltaTime);\n    UpdateBubbleParticles(DeltaTime);
+    UpdateOxygen(DeltaTime);
+    UpdateBubbleParticles(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
