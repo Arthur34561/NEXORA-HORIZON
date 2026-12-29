@@ -124,8 +124,27 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             const float* LastInteraction = LastSocialInteractionTimes.Find(PairKey);
             if (LastInteraction && Now - *LastInteraction < 30.0f) continue;
 
-            ResidentA->StartSocialInteraction(ResidentB->GetResidentName(), ResidentB->GetActorLocation());
-            ResidentB->StartSocialInteraction(ResidentA->GetResidentName(), ResidentA->GetActorLocation());
+            const FHorizonNPCProfile* ProfileA = NPCs.FindByPredicate(
+                [&IdA](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == IdA; });
+            const FHorizonNPCProfile* ProfileB = NPCs.FindByPredicate(
+                [&IdB](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == IdB; });
+            const float Curiosity = ProfileA && ProfileB
+                ? (ProfileA->Curiosity + ProfileB->Curiosity) * 0.5f : 0.5f;
+            const float Humor = ProfileA && ProfileB
+                ? (ProfileA->Humor + ProfileB->Humor) * 0.5f : 0.5f;
+            const FText Topics[] = {
+                FText::FromString(TEXT("Como foi seu dia?")),
+                FText::FromString(TEXT("A cidade está movimentada hoje.")),
+                FText::FromString(TEXT("Conhece algum lugar interessante por aqui?")),
+                FText::FromString(TEXT("O que você gosta de fazer no tempo livre?")),
+                FText::FromString(TEXT("Tem alguma novidade no bairro?"))
+            };
+            const int32 TopicCount = UE_ARRAY_COUNT(Topics);
+            const int32 TopicIndex = (GetTypeHash(PairKey) + (Bond ? Bond->InteractionCount : 0)
+                + (Curiosity > 0.65f ? 2 : 0) + (Humor > 0.65f ? 1 : 0)) % TopicCount;
+            const FText DialogueLine = Topics[TopicIndex];
+            ResidentA->StartSocialInteraction(ResidentB->GetResidentName(), DialogueLine, ResidentB->GetActorLocation());
+            ResidentB->StartSocialInteraction(ResidentA->GetResidentName(), DialogueLine, ResidentA->GetActorLocation());
             LastSocialInteractionTimes.Add(PairKey, Now);
 
             FHorizonSocialBond* Bond = SocialBonds.FindByPredicate(
@@ -147,6 +166,7 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             Bond->Familiarity = FMath::Min(100.0f, Bond->Familiarity + 5.0f);
             Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 2.0f);
             ++Bond->InteractionCount;
+            Bond->LastDialogueLine = DialogueLine;
 
             UE_LOG(LogTemp, Log, TEXT("HORIZON social interaction: %s <-> %s (friendship %.0f)"),
                 *IdA, *IdB, Bond->Friendship);
@@ -320,6 +340,16 @@ void AHorizonPopulationManager::CreateDemoPopulation()
     Helena.JobTitle = FText::FromString(TEXT("Contadora autônoma"));
     Helena.DailyRoutine = FText::FromString(TEXT("Atende clientes em horário comercial e administra as contas da família."));
     NPCs.Add(Helena);
+
+    // Stable traits: the same NPC keeps the same personality between sessions.
+    for (FHorizonNPCProfile& Profile : NPCs)
+    {
+        const uint32 Seed = GetTypeHash(Profile.NPCId);
+        Profile.Sociability = 0.25f + float(Seed & 0xFF) / 255.0f * 0.70f;
+        Profile.Curiosity = 0.20f + float((Seed >> 8) & 0xFF) / 255.0f * 0.75f;
+        Profile.Patience = 0.20f + float((Seed >> 16) & 0xFF) / 255.0f * 0.75f;
+        Profile.Humor = 0.10f + float((Seed >> 24) & 0xFF) / 255.0f * 0.80f;
+    }
 
     FHorizonBusinessRecord Market;
     Market.BusinessId = TEXT("biz_silva_market");
