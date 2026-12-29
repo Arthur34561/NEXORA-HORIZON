@@ -1042,6 +1042,25 @@ bool AHorizonPopulationManager::GetNPCNeeds(const FString& NPCId, float& OutHung
     return true;
 }
 
+bool AHorizonPopulationManager::GetNPCWellbeing(
+    const FString& NPCId,
+    float& OutHygiene,
+    float& OutFun,
+    float& OutComfort,
+    float& OutHealth,
+    float& OutMood) const
+{
+    const FHorizonNPCNeedsState* State = NPCNeedsStates.FindByPredicate(
+        [&NPCId](const FHorizonNPCNeedsState& Candidate) { return Candidate.NPCId == NPCId; });
+    if (!State) return false;
+    OutHygiene = FMath::Clamp(State->Hygiene, 0.0f, 100.0f);
+    OutFun = FMath::Clamp(State->Fun, 0.0f, 100.0f);
+    OutComfort = FMath::Clamp(State->Comfort, 0.0f, 100.0f);
+    OutHealth = FMath::Clamp(State->Health, 0.0f, 100.0f);
+    OutMood = FMath::Clamp(State->Mood, 0.0f, 100.0f);
+    return true;
+}
+
 void AHorizonPopulationManager::UpdateNPCNeeds()
 {
     for (const FHorizonNPCProfile& Profile : NPCs)
@@ -1049,7 +1068,10 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
         FHorizonNPCNeedsState* Needs = NPCNeedsStates.FindByPredicate(
             [&Profile](const FHorizonNPCNeedsState& State) { return State.NPCId == Profile.NPCId; });
         if (!Needs) continue;
+
         Needs->Hunger = FMath::Clamp(Needs->Hunger - 2.5f, 0.0f, 100.0f);
+        Needs->Hygiene = FMath::Clamp(Needs->Hygiene - 1.0f, 0.0f, 100.0f);
+        Needs->Fun = FMath::Clamp(Needs->Fun - 0.8f, 0.0f, 100.0f);
 
         const float TimeOfDay = DayNightCycle
             ? DayNightCycle->CurrentTimeOfDay
@@ -1057,27 +1079,38 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
         const float Hour = FMath::Frac(TimeOfDay) * 24.0f;
         const bool bNightTime = Hour >= SleepStartHour || Hour < WakeUpHour;
 
-        const bool bAtHome = SpawnedResidents.ContainsByPredicate(
-            [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
+        AHorizonResidentNPC* Resident = nullptr;
+        for (AHorizonResidentNPC* Candidate : SpawnedResidents)
+        {
+            if (IsValid(Candidate) && Candidate->GetNPCId() == Profile.NPCId)
             {
-                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
-                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetHomeLocation(Profile)) <= FMath::Square(420.0f);
-            });
-        const bool bAtBed = SpawnedResidents.ContainsByPredicate(
-            [&Profile, this](const TObjectPtr<AHorizonResidentNPC>& Resident)
-            {
-                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
-                    && FVector::DistSquared2D(Resident->GetActorLocation(), GetBedLocation(Profile)) <= FMath::Square(75.0f);
-            });
-        const FVector DiningLocation = GetHomeInteractionLocation(Profile, EHorizonHomeInteraction::Eating);
-        const bool bAtDining = SpawnedResidents.ContainsByPredicate(
-            [&Profile, &DiningLocation](const TObjectPtr<AHorizonResidentNPC>& Resident)
-            {
-                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
-                    && FVector::DistSquared2D(Resident->GetActorLocation(), DiningLocation) <= FMath::Square(100.0f);
-            });
+                Resident = Candidate;
+                break;
+            }
+        }
 
-        if (Needs->Hunger <= 35.0f && bAtDining)
+        const bool bAtHome = Resident
+            && FVector::DistSquared2D(Resident->GetActorLocation(), GetHomeLocation(Profile)) <= FMath::Square(420.0f);
+        const bool bAtBed = Resident
+            && FVector::DistSquared2D(Resident->GetActorLocation(), GetBedLocation(Profile)) <= FMath::Square(75.0f);
+        const bool bAtDining = Resident
+            && FVector::DistSquared2D(Resident->GetActorLocation(),
+                GetHomeInteractionLocation(Profile, EHorizonHomeInteraction::Eating)) <= FMath::Square(100.0f);
+
+        const EHorizonHomeInteraction HomeAction = Resident
+            ? Resident->GetHomeInteraction()
+            : EHorizonHomeInteraction::None;
+        const bool bUsingBathroom = HomeAction == EHorizonHomeInteraction::Bathroom;
+        const bool bSitting = HomeAction == EHorizonHomeInteraction::Sitting;
+        const bool bCooking = HomeAction == EHorizonHomeInteraction::Cooking;
+        const bool bEating = HomeAction == EHorizonHomeInteraction::Eating;
+
+        if (bUsingBathroom)
+        {
+            Needs->Hygiene = FMath::Clamp(Needs->Hygiene + 28.0f, 0.0f, 100.0f);
+        }
+
+        if (bAtDining && Needs->Hunger <= 35.0f)
         {
             FString ProductToConsume;
             float RestoredHunger = 0.0f;
@@ -1108,19 +1141,44 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             }
         }
 
-        Needs->bSleeping = bAtHome && bAtBed && bNightTime;
+        Needs->bSleeping = bAtBed && bNightTime;
         if (Needs->bSleeping)
         {
             Needs->Energy = FMath::Clamp(Needs->Energy + 12.0f, 0.0f, 100.0f);
+            Needs->Comfort = FMath::Clamp(Needs->Comfort + 3.0f, 0.0f, 100.0f);
         }
         else
         {
             Needs->Energy = FMath::Clamp(Needs->Energy - 1.5f, 0.0f, 100.0f);
-            if (bAtHome)
-            {
-                Needs->Energy = FMath::Clamp(Needs->Energy + 2.0f, 0.0f, 100.0f);
-            }
         }
+
+        if (bAtHome)
+        {
+            Needs->Comfort = FMath::Clamp(Needs->Comfort + 4.0f, 0.0f, 100.0f);
+        }
+        if (bSitting)
+        {
+            Needs->Fun = FMath::Clamp(Needs->Fun + 8.0f, 0.0f, 100.0f);
+            Needs->Comfort = FMath::Clamp(Needs->Comfort + 5.0f, 0.0f, 100.0f);
+        }
+        if (bCooking || bEating)
+        {
+            Needs->Comfort = FMath::Clamp(Needs->Comfort + 1.0f, 0.0f, 100.0f);
+        }
+
+        if (Needs->Hunger < 15.0f || Needs->Hygiene < 15.0f)
+        {
+            Needs->Health = FMath::Clamp(Needs->Health - 1.0f, 0.0f, 100.0f);
+        }
+        else if (bAtHome && Needs->Hunger > 45.0f && Needs->Hygiene > 45.0f)
+        {
+            Needs->Health = FMath::Clamp(Needs->Health + 0.5f, 0.0f, 100.0f);
+        }
+
+        const float WellbeingAverage = (
+            Needs->Hunger + Needs->Energy + Needs->Hygiene
+            + Needs->Fun + Needs->Comfort + Needs->Health) / 6.0f;
+        Needs->Mood = FMath::Clamp(WellbeingAverage, 0.0f, 100.0f);
         bSocialDataDirty = true;
     }
 }
