@@ -64,6 +64,7 @@ void UHorizonWaterInteractionComponent::TickComponent(float DeltaTime, ELevelTic
     UpdateOxygen(DeltaTime);
     UpdateBubbleParticles(DeltaTime);
     UpdateBreathAudio(DeltaTime);
+    UpdateSwimAnimation(DeltaTime);
 }
 
 void UHorizonWaterInteractionComponent::SetSwimSpeed(float NewSpeed)
@@ -98,7 +99,7 @@ void UHorizonWaterInteractionComponent::ApplySwimInput(float Forward, float Righ
     }
 
     const FRotator YawRotation(0.0f, ViewRotation.Yaw, 0.0f);
-    const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+    const FVector ForwardDirection = ViewRotation.Vector().GetSafeNormal();
     const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
     Character->AddMovementInput(ForwardDirection, FMath::Clamp(Forward, -1.0f, 1.0f));
@@ -271,6 +272,29 @@ void UHorizonWaterInteractionComponent::UpdateBreathAudio(float DeltaTime)
         {
             UGameplayStatics::PlaySoundAtLocation(this, BreathWarningSound, Character->GetActorLocation());
         }
+    }
+}
+
+void UHorizonWaterInteractionComponent::UpdateSwimAnimation(float DeltaTime)
+{
+    if (!bInWater)
+    {
+        AnimationUpdateAccumulator = 0.0f;
+        return;
+    }
+
+    AnimationUpdateAccumulator += DeltaTime;
+    if (AnimationUpdateAccumulator < FMath::Max(0.02f, AnimationUpdateInterval))
+    {
+        return;
+    }
+    AnimationUpdateAccumulator = 0.0f;
+
+    if (ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    {
+        const FVector Velocity = Character->GetVelocity();
+        const float HorizontalSpeed = FVector(Velocity.X, Velocity.Y, 0.0f).Size();
+        OnSwimAnimationUpdate.Broadcast(HorizontalSpeed, Velocity.Z, bUnderwater);
     }
 }
 
