@@ -96,6 +96,8 @@ void AHorizonResidentNPC::UpdateNameplate()
 
 void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, const FText& Activity)
 {
+    if (bSocializing) return;
+
     const bool bSameDestination = FVector::DistSquared2D(RoutineDestination, Destination) < FMath::Square(50.0f);
     CurrentActivity = Activity;
     UpdateNameplate();
@@ -126,6 +128,18 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
     bHasRoutineDestination = FVector::DistSquared2D(GetActorLocation(), RoutineDestination) > FMath::Square(20.0f);
 }
 
+void AHorizonResidentNPC::StartSocialInteraction(const FText& PartnerName, const FVector& PartnerLocation)
+{
+    if (!IsAvailableForSocial()) return;
+
+    bSocializing = true;
+    SocialInteractionTimeRemaining = 8.0f;
+    SocialPartnerLocation = PartnerLocation;
+    CurrentActivity = FText::FromString(FString::Printf(
+        TEXT("Conversando com %s"), *PartnerName.ToString()));
+    UpdateNameplate();
+}
+
 void AHorizonResidentNPC::UpdateWalkAnimation(float DeltaSeconds, bool bWalking)
 {
     if (bWalking)
@@ -147,6 +161,27 @@ void AHorizonResidentNPC::UpdateWalkAnimation(float DeltaSeconds, bool bWalking)
 void AHorizonResidentNPC::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (bSocializing)
+    {
+        SocialInteractionTimeRemaining -= DeltaSeconds;
+        FVector LookDirection = SocialPartnerLocation - GetActorLocation();
+        LookDirection.Z = 0.0f;
+        if (!LookDirection.IsNearlyZero())
+        {
+            SetActorRotation(FMath::RInterpTo(
+                GetActorRotation(), LookDirection.Rotation(), DeltaSeconds, 5.0f));
+        }
+        UpdateWalkAnimation(DeltaSeconds, false);
+
+        if (SocialInteractionTimeRemaining <= 0.0f)
+        {
+            bSocializing = false;
+            CurrentActivity = FText::FromString(TEXT("Pausa social"));
+            UpdateNameplate();
+        }
+        return;
+    }
 
     if (!bHasRoutineDestination)
     {
