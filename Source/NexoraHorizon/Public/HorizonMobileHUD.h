@@ -6,6 +6,7 @@
 
 class UButton;
 class UCanvasPanel;
+class UTextBlock;
 
 UCLASS()
 class NEXORAHORIZON_API UHorizonMobileHUD : public UUserWidget
@@ -21,6 +22,18 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> InteractButton;
     UPROPERTY(Transient) TObjectPtr<UButton> BrakeButton;
     UPROPERTY(Transient) TObjectPtr<UButton> ExitVehicleButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> SettingsButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> SensitivityDownButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> SensitivityUpButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> HudScaleDownButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> HudScaleUpButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> GraphicsButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SettingsStatusText;
+    UPROPERTY(Transient) TObjectPtr<UCanvasPanel> RootCanvas;
+    bool bSettingsOpen = false;
+    float CameraSensitivity = 1.0f;
+    float HudButtonScale = 1.0f;
+    int32 GraphicsQuality = 1;
     UFUNCTION() void OnJumpPressed();
     UFUNCTION() void OnJumpReleased();
     UFUNCTION() void OnSprintPressed();
@@ -30,5 +43,13 @@ private:
     UFUNCTION() void OnBrakePressed();
     UFUNCTION() void OnBrakeReleased();
     UFUNCTION() void OnExitVehicleClicked();
+    UFUNCTION() void OnSettingsClicked();
+    UFUNCTION() void OnSensitivityDown();
+    UFUNCTION() void OnSensitivityUp();
+    UFUNCTION() void OnHudScaleDown();
+    UFUNCTION() void OnHudScaleUp();
+    UFUNCTION() void OnGraphicsClicked();
+    void RefreshSettingsUI();
+    void ApplyHudButtonScale();
     UButton* AddActionButton(UCanvasPanel* Canvas, FName Name, const FText& Label, const FVector2D& Position);
 };
