@@ -185,3 +185,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - GetNPCNeeds expõe fome e energia para interfaces Blueprint.
 - Versões 1–6 continuam aceitas; o carregador agora aceita as versões 6 e 7.
 - Ainda não há animações de comer/dormir, efeitos de status ou rotina completa de sono.
+
+
+## Décima sexta camada: sono e descanso noturno
+- Horário padrão de recolher às 22h e despertar às 6h, usando o relógio do mundo.
+- Durante a noite, cada morador recebe destino para sua própria casa. O estado de atividade muda para "Dormindo" quando chega a até 250 cm da residência.
+- O estado bSleeping é salvo por NPC no SaveGame versão 8.
+- Enquanto está em casa no período noturno, recupera 12 pontos de energia por ciclo de 30 segundos; acordado, perde 1,5 ponto. Em casa durante o dia, recupera 2 pontos por ciclo.
+- A rotina noturna gera evento na memória individual quando muda para o estado de sono.
+- A rotina de escola e trabalho tem prioridade durante seus horários; o período noturno substitui as demais atividades quando começa o horário de dormir.
+- Ainda não há cama física, animação de deitar, verificação de cama livre, interrupções por eventos ou calendário de dias letivos.
