@@ -206,6 +206,8 @@ void AHorizonResidentNPC::UpdateHomeInteractionPose(float DeltaSeconds)
     switch (HomeInteraction)
     {
     case EHorizonHomeInteraction::Sitting:
+    case EHorizonHomeInteraction::Reading:
+    case EHorizonHomeInteraction::Hobby:
         BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 78.0f));
         HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeadBase - 27.0f));
         LeftLegMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 18.0f));
