@@ -1,6 +1,6 @@
 # NEXORA: HORIZON — Rust Edition
 
-Separate experimental implementation using Rust and Bevy 0.15. The original Unreal Engine project remains preserved on its existing branches.
+Separate experimental implementation using Rust and Bevy 0.14.2. The original Unreal Engine project remains preserved on its existing branches.
 
 ## Gameplay prototype
 
