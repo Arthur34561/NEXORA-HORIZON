@@ -52,7 +52,7 @@ public:
     FText GetCurrentActivity() const { return CurrentActivity; }
 
     UFUNCTION(BlueprintCallable, Category="NEXORA|NPC|Social")
-    void StartSocialInteraction(const FText& PartnerName, const FVector& PartnerLocation);
+    void StartSocialInteraction(const FText& PartnerName, const FText& DialogueLine, const FVector& PartnerLocation);
 
     UFUNCTION(BlueprintPure, Category="NEXORA|NPC|Social")
     bool IsAvailableForSocial() const { return !bHasRoutineDestination && !bSocializing; }
