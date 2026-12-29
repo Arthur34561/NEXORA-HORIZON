@@ -195,3 +195,13 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - A rotina noturna gera evento na memória individual quando muda para o estado de sono.
 - A rotina de escola e trabalho tem prioridade durante seus horários; o período noturno substitui as demais atividades quando começa o horário de dormir.
 - Ainda não há cama física, animação de deitar, verificação de cama livre, interrupções por eventos ou calendário de dias letivos.
+
+
+## Décima sétima camada: interiores residenciais funcionais
+- As residências usam uma estrutura modular leve, com piso, paredes externas, divisórias internas e entrada frontal central.
+- O interior é dividido visualmente em quarto, banheiro, cozinha, sala e área de refeições.
+- Móveis são instâncias de malha cúbica agrupadas em HISM; a geometria de mobiliário não bloqueia a movimentação. Estrutura e divisórias mantêm colisão.
+- A fachada externa deixou de ser um bloco sólido e passou a ter abertura central para entrada.
+- O ponto doméstico dos moradores foi movido para dentro da residência. Durante a noite, cada NPC recebe um destino correspondente à cama da sua casa; o estado de sono só ativa quando chega ao ponto de descanso.
+- O interior continua carregado por proximidade do jogador e descarregado com histerese, evitando manter todas as casas detalhadas ao mesmo tempo.
+- Limites: móveis ainda são blocos de protótipo sem materiais ou modelos finais; não há interação de abrir portas, usar pia, cozinhar, sentar ou deitar. A navegação dos NPCs dentro das casas depende de NavMesh; o fallback de movimento direto não faz pathfinding real.
