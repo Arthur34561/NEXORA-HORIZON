@@ -91,7 +91,17 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
 {
     RoutineDestination = Destination;
     CurrentActivity = Activity;
-    bHasRoutineDestination = true;
+    const FString Role = ResidentData.Occupation.IsEmpty()
+        ? TEXT("Morador")
+        : ResidentData.Occupation.ToString();
+    const FString Label = FString::Printf(
+        TEXT("%s\\n%d anos | %s\\n%s"),
+        *ResidentData.FullName.ToString(),
+        ResidentData.Age,
+        *Role,
+        *CurrentActivity.ToString());
+    Nameplate->SetText(FText::FromString(Label));
+    bHasRoutineDestination = FVector::DistSquared2D(GetActorLocation(), RoutineDestination) > FMath::Square(20.0f);
 }
 
 void AHorizonResidentNPC::Tick(float DeltaSeconds)
