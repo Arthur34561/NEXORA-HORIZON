@@ -5,6 +5,7 @@
 #include "Blueprint/UserWidget.h"
 #include "GameFramework/PlayerController.h"
 #include "HorizonCityGenerator.h"
+#include "HorizonPopulationManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -51,6 +52,10 @@ void AHorizonGameMode::BeginPlay()
         City->MaxBuildingHeight = 1200.0f;
         City->FinishSpawning(FTransform::Identity);
     }
+
+    // Load a lightweight data-driven demo population and its sample residences.
+    World->SpawnActor<AHorizonPopulationManager>(
+        AHorizonPopulationManager::StaticClass(), FTransform::Identity);
 }
 
 
