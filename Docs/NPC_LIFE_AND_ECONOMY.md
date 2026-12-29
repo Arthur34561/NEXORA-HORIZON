@@ -85,3 +85,11 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O vínculo social guarda a última frase escolhida, além da familiaridade, amizade e contagem de interações.
 - A frase aparece temporariamente na placa do NPC durante a conversa.
 - Limite: não existe geração livre de linguagem, árvore de diálogo, escolhas do jogador, memória semântica ou persistência SaveGame. Os traços de personalidade ainda não alteram rotinas nem decisões fora da seleção de tópicos.
+
+
+## Sexta camada: evolução dos vínculos sociais
+- Os vínculos recebem um estágio legível: primeiro contato, conhecidos, amigos ou amizade próxima.
+- Os estágios avançam conforme a pontuação de amizade acumulada: 0–19, 20–49, 50–79 e 80–100.
+- Sociabilidade influencia o ganho de amizade por conversa; curiosidade, paciência e humor participam da seleção contextual do assunto.
+- O estágio e a última frase ficam armazenados no registro do vínculo durante a sessão.
+- Limites: não há SaveGame, diálogo ramificado ou efeito permanente sobre moradia, emprego e estado civil. Os estágios não significam parentesco nem relação romântica.
