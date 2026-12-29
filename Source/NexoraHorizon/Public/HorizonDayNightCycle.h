@@ -44,7 +44,7 @@ public:
     float SunYaw = -35.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Day Night", meta=(ClampMin="0.0"))
-    float DaySunIntensity = 10.0f;
+    float DaySunIntensity = 100000.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Day Night", meta=(ClampMin="0.0"))
     float NightAmbientIntensity = 0.35f;
