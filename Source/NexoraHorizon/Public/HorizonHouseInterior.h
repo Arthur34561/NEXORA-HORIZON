@@ -18,9 +18,12 @@ protected:
     virtual void BeginPlay() override;
 
 private:
-    UPROPERTY(VisibleAnywhere, Category="NEXORA|House")
-    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> RoomGeometry;
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|House|Structure")
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> StructureGeometry;
 
-    void AddBox(const FVector& Center, const FVector& Size);
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|House|Furniture")
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> FurnitureGeometry;
+
+    void AddBox(UHierarchicalInstancedStaticMeshComponent* Component, const FVector& Center, const FVector& Size);
     void BuildRoom();
 };
