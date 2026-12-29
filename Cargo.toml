@@ -5,6 +5,29 @@ edition = "2021"
 description = "NEXORA: HORIZON - Rust prototype"
 license = "MIT"
 
+[lib]
+name = "nexora_horizon"
+path = "src/main.rs"
+crate-type = ["staticlib", "cdylib"]
+
+[package.metadata.android]
+package = "com.nexora.horizon"
+apk_name = "nexora-horizon"
+build_targets = ["aarch64-linux-android"]
+strip = "strip"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 32
+
+[package.metadata.android.application]
+label = "NEXORA: HORIZON"
+theme = "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+
+[package.metadata.android.application.activity]
+orientation = "landscape"
+launch_mode = "singleTop"
+
 [dependencies]
 # Explicit feature selection avoids pulling native audio/ALSA into headless CI.
 # Rendering, windowing, UI and PBR remain enabled for the game prototype.
