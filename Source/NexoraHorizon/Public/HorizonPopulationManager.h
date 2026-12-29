@@ -263,6 +263,9 @@ private:
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
     TArray<FHorizonSavedNPCInventoryItem> NPCInventories;
 
+    UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Commerce")
+    TArray<FHorizonSavedNPCShoppingState> NPCShoppingStates;
+
     int64 EconomyDayNumber = 0;
     int64 NextEconomyTransactionSequence = 1;
     float PreviousEconomyTimeOfDay = 0.0f;
