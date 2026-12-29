@@ -23,7 +23,7 @@
 - SETTINGS abre/fecha ajustes rápidos durante a partida.
 - SENS - / SENS + ajusta a sensibilidade da câmera (0,2x a 2,0x) no personagem ou veículo atualmente controlado.
 - HUD - / HUD + ajusta o tamanho dos botões de ação (0,7x a 1,4x).
-- GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.
+- GFX alterna qualidade geral entre Low, Medium e High via UGameUserSettings.\n- DIST alterna distância de visão entre Low, Medium e High.\n- SHADOW alterna qualidade de sombras entre Low, Medium e High.\n- FPS alterna limite de quadros entre 30, 45 e 60 FPS; o limite efetivo depende do aparelho, do VSync e da configuração gráfica.\n- Os três ajustes adicionais são gravados em `Game.ini` junto das demais configurações e aplicados pelo `UGameUserSettings`.
 - Sensibilidade, escala do HUD e nível gráfico são gravados em `Game.ini` na seção `NEXORA.Mobile` e recarregados ao criar o HUD.
 - O nível gráfico também é aplicado e salvo por `UGameUserSettings`. O impacto real dos níveis gráficos precisa ser medido no aparelho.
 
@@ -36,5 +36,5 @@
 ## Próximos passos
 1. Compilar no Unreal Engine 5.4 e corrigir erros reais do UHT/C++.
 2. Ajustar layout e escala dos botões após teste em dispositivo.
-3. Empacotar Android Development para ARM64 em ambiente autorizado com UE 5.4 e toolchain compatível.
-4. Instalar no Galaxy A16 e medir inicialização, FPS, temperatura e estabilidade.
+3. Medir no aparelho o custo de distância, sombras e limite de FPS; esses presets não garantem um FPS fixo.\n4. Empacotar Android Development para ARM64 em ambiente autorizado com UE 5.4 e toolchain compatível.
+5. Instalar no Galaxy A16 e medir inicialização, FPS, temperatura e estabilidade.
