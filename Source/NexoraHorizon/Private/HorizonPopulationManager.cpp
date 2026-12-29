@@ -957,6 +957,15 @@ void AHorizonPopulationManager::ProcessDailyEconomy()
             {
                 OwnerState->Balance += OwnerDividend;
                 BusinessState->CashBalance -= OwnerDividend;
+                const FText DividendDescription = FText::Format(
+                    NSLOCTEXT("HorizonEconomy", "OwnerDividend", "Distribuição de lucro da empresa: {0} créditos."),
+                    FText::AsNumber(FMath::RoundToInt(OwnerDividend)));
+                RecordEconomyTransaction(
+                    Business.OwnerNPCId,
+                    Business.BusinessId,
+                    FText::FromString(TEXT("Lucro")),
+                    DividendDescription,
+                    OwnerDividend);
             }
         }
     }
