@@ -4,18 +4,20 @@ Separate experimental implementation using Rust and Bevy. The original Unreal En
 
 ## Prototype code currently present
 
-- Bevy app scaffold and 3D greybox scene: ground, crossing roads, four placeholder buildings, trees, lighting, camera, and temporary player capsule.
-- Keyboard movement (WASD and arrow keys).
-- On-screen touch D-pad and jump button.
-- Third-person follow camera with touch-drag orbit: drag on the right half of the screen to look around.
-- Basic jump and gravity.
-- Approximate horizontal collision checks against the four prototype buildings.
+- 3D greybox scene with ground, roads, placeholder buildings, trees, lighting, camera, and player capsule.
+- Keyboard movement, on-screen touch D-pad, jump, gravity, and approximate building collision.
+- Third-person camera follow with touch-drag look on the right side of the screen.
+- Three prototype NPCs with simple repeating home/work movement routines.
+- One basic drivable greybox vehicle. Approach it and press F to enter or exit; use WASD or arrow keys to drive.
+- One interactive prototype door. Approach it and press E to open or close it.
 
-## Not implemented or verified
+## Important limitations
 
-- No compile or runtime test has been performed.
-- Touch camera-look and touch controls are source-code implementations only; they have not been tested on a phone.
-- No production physics/collision engine, player animation, NPC simulation, vehicles, save system, or Android APK yet.
+- The source has not been compiled or run. The new NPC, vehicle, and door systems are implementation prototypes, not verified gameplay.
+- NPCs currently have simple movement schedules only; no dialogue, family relationships, jobs, school simulation, or persistent individual data yet.
+- Vehicle physics, steering assist, traffic, road navigation, and touch driving controls are not implemented.
+- Door interaction currently uses the E key; full building interiors and room transitions are not implemented.
+- No Android APK or installable build exists yet.
 
 ## Development target
 
