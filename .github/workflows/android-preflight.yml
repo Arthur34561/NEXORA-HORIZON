@@ -1,0 +1,59 @@
+name: Android readiness preflight
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-preflight:
+    name: Validate Android project configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate Unreal project descriptor
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("NEXORA_HORIZON.uproject")
+          if not p.is_file():
+              raise SystemExit("ERROR: NEXORA_HORIZON.uproject not found")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          if data.get("EngineAssociation") != "5.4":
+              raise SystemExit("ERROR: Expected Unreal Engine 5.4")
+          modules = data.get("Modules", [])
+          if not any(m.get("Name") == "NexoraHorizon" for m in modules):
+              raise SystemExit("ERROR: NexoraHorizon module missing")
+          print("OK: UE 5.4 project descriptor and module are present")
+          PY
+
+      - name: Validate Android ARM64 target
+        run: |
+          grep -q 'bBuildForArm64=True' Config/DefaultEngine.ini
+          grep -q 'bBuildForArmV7=False' Config/DefaultEngine.ini
+          echo "OK: Android ARM64 enabled; ARMv7 disabled"
+
+      - name: Validate C++ project structure
+        run: |
+          test -f Source/NexoraHorizon/NexoraHorizon.Build.cs
+          test -f Source/NexoraHorizon.Target.cs
+          test -d Source/NexoraHorizon/Public
+          test -d Source/NexoraHorizon/Private
+          echo "OK: Unreal C++ module structure exists"
+
+      - name: Report packaging prerequisites
+        run: |
+          if [ -d Content ] && find Content -type f | grep -q .; then
+            echo "Content assets are present."
+          else
+            echo "::warning::No Content assets/map detected. APK packaging is not ready."
+          fi
+          echo "::notice::This workflow is a repository preflight only. It does not compile Unreal Engine, cook assets, or generate an APK."
