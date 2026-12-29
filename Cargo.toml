@@ -21,7 +21,6 @@ bevy = { version = "0.14.2", default-features = false, features = [
     "multi_threaded",
     "png",
     "tonemapping_luts",
-    "x11",
 ] }
 
 [profile.dev]
@@ -34,6 +33,10 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 opt-level = 3
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# X11 is only enabled for desktop Linux, not Android.
+bevy = { version = "0.14.2", default-features = false, features = ["x11"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 # Android uses NativeActivity with Bevy 0.14; APK packaging is a separate step.
