@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "HorizonVegetationSpawner.generated.h"
 
+class AHorizonBiomeManager;
 class UHierarchicalInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UStaticMesh;
@@ -34,6 +35,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Vegetation")
     TObjectPtr<UHierarchicalInstancedStaticMeshComponent> GrassInstances;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Vegetation|Biomes")
+    TObjectPtr<AHorizonBiomeManager> BiomeManager;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Vegetation|Meshes")
     TObjectPtr<UStaticMesh> TreeMesh;
