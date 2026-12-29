@@ -273,6 +273,12 @@ private:
     UPROPERTY(VisibleInstanceOnly, Category="NEXORA|Needs")
     TArray<FHorizonNPCNeedsState> NPCNeedsStates;
 
+    UPROPERTY(EditDefaultsOnly, Category="NEXORA|Population|Schedule", meta=(ClampMin="0.0", ClampMax="23.0"))
+    float SleepStartHour = 22.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category="NEXORA|Population|Schedule", meta=(ClampMin="0.0", ClampMax="23.0"))
+    float WakeUpHour = 6.0f;
+
     float NeedsRefreshAccumulator = 0.0f;
     int64 EconomyDayNumber = 0;
     int64 NextEconomyTransactionSequence = 1;
