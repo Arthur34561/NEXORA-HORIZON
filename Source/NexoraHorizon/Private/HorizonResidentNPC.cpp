@@ -98,6 +98,8 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
 {
     if (bSocializing) return;
 
+    HomeInteraction = EHorizonHomeInteraction::None;
+    HomeInteractionTime = 0.0f;
     const bool bSameDestination = FVector::DistSquared2D(RoutineDestination, Destination) < FMath::Square(50.0f);
     CurrentActivity = Activity;
     UpdateNameplate();
@@ -128,10 +130,34 @@ void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, cons
     bHasRoutineDestination = FVector::DistSquared2D(GetActorLocation(), RoutineDestination) > FMath::Square(20.0f);
 }
 
+void AHorizonResidentNPC::SetHomeInteraction(
+    EHorizonHomeInteraction Interaction,
+    const FVector& Target,
+    const FText& Activity)
+{
+    if (bSocializing || Interaction == EHorizonHomeInteraction::None)
+    {
+        return;
+    }
+
+    const bool bSameInteraction = HomeInteraction == Interaction
+        && FVector::DistSquared2D(RoutineDestination, Target) <= FMath::Square(50.0f);
+    SetRoutineDestination(Target, Activity);
+    HomeInteraction = Interaction;
+    if (!bSameInteraction)
+    {
+        HomeInteractionTime = (Interaction == EHorizonHomeInteraction::Sleeping)
+            ? -1.0f : 24.0f;
+        HomeAnimationTime = 0.0f;
+    }
+    UpdateNameplate();
+}
+
 void AHorizonResidentNPC::StartSocialInteraction(const FText& PartnerName, const FText& DialogueLine, const FVector& PartnerLocation)
 {
     if (!IsAvailableForSocial()) return;
 
+    HomeInteraction = EHorizonHomeInteraction::None;
     bSocializing = true;
     SocialInteractionTimeRemaining = 8.0f;
     SocialPartnerLocation = PartnerLocation;
@@ -155,6 +181,75 @@ void AHorizonResidentNPC::UpdateWalkAnimation(float DeltaSeconds, bool bWalking)
         LeftLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
         RightLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
         BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f));
+    }
+}
+
+void AHorizonResidentNPC::UpdateHomeInteractionPose(float DeltaSeconds)
+{
+    if (HomeInteraction == EHorizonHomeInteraction::None || bHasRoutineDestination)
+    {
+        return;
+    }
+
+    HomeAnimationTime += DeltaSeconds;
+    const float HeadBase = ResidentData.Age < 18 ? 154.0f : 174.0f;
+    BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f));
+    BodyMesh->SetRelativeRotation(FRotator::ZeroRotator);
+    HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeadBase));
+    HeadMesh->SetRelativeRotation(FRotator::ZeroRotator);
+    LeftLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+    RightLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+
+    switch (HomeInteraction)
+    {
+    case EHorizonHomeInteraction::Sitting:
+        BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 78.0f));
+        HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeadBase - 27.0f));
+        LeftLegMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 18.0f));
+        RightLegMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -18.0f));
+        break;
+
+    case EHorizonHomeInteraction::Eating:
+        HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f,
+            HeadBase + FMath::Sin(HomeAnimationTime * 3.5f) * 3.0f));
+        break;
+
+    case EHorizonHomeInteraction::Cooking:
+        BodyMesh->SetRelativeRotation(FRotator(0.0f, FMath::Sin(HomeAnimationTime * 1.5f) * 4.0f, 0.0f));
+        HeadMesh->SetRelativeRotation(FRotator(FMath::Sin(HomeAnimationTime * 2.0f) * 3.0f, 0.0f, 0.0f));
+        break;
+
+    case EHorizonHomeInteraction::Sleeping:
+        BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 62.0f));
+        BodyMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
+        HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeadBase - 35.0f));
+        LeftLegMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 8.0f));
+        RightLegMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -8.0f));
+        break;
+
+    case EHorizonHomeInteraction::Bathroom:
+        HeadMesh->SetRelativeRotation(FRotator(FMath::Sin(HomeAnimationTime * 1.2f) * 2.0f, 0.0f, 0.0f));
+        break;
+
+    default:
+        break;
+    }
+
+    if (HomeInteractionTime > 0.0f)
+    {
+        HomeInteractionTime -= DeltaSeconds;
+        if (HomeInteractionTime <= 0.0f)
+        {
+            HomeInteraction = EHorizonHomeInteraction::None;
+            CurrentActivity = FText::FromString(TEXT("Em casa"));
+            BodyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 105.0f));
+            BodyMesh->SetRelativeRotation(FRotator::ZeroRotator);
+            HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeadBase));
+            HeadMesh->SetRelativeRotation(FRotator::ZeroRotator);
+            LeftLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+            RightLegMesh->SetRelativeRotation(FRotator::ZeroRotator);
+            UpdateNameplate();
+        }
     }
 }
 
@@ -186,6 +281,7 @@ void AHorizonResidentNPC::Tick(float DeltaSeconds)
     if (!bHasRoutineDestination)
     {
         UpdateWalkAnimation(DeltaSeconds, false);
+        UpdateHomeInteractionPose(DeltaSeconds);
         return;
     }
 
