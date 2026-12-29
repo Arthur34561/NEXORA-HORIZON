@@ -21,3 +21,18 @@ jobs:
         uses: Swatinem/rust-cache@v2
       - name: Check project
         run: cargo check --all-targets
+  android-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install stable Rust and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+      - name: Check Android ARM64 target
+        run: cargo check --all-targets --target aarch64-linux-android
