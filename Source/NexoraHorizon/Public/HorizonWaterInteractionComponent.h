@@ -8,10 +8,6 @@ class AHorizonWaterBody;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FHorizonWaterStateChanged, bool, bIsInWater, bool, bIsUnderwater);
 
-/**
- * Lightweight prototype detector for characters moving through placed Horizon water bodies.
- * Attach to an ACharacter. Swimming movement is delegated to CharacterMovement.
- */
 UCLASS(ClassGroup=(NEXORA), meta=(BlueprintSpawnableComponent))
 class NEXORAHORIZON_API UHorizonWaterInteractionComponent : public UActorComponent
 {
@@ -29,6 +25,13 @@ public:
     UFUNCTION(BlueprintPure, Category="NEXORA|Water")
     float GetCurrentWaterDepth() const { return CurrentWaterDepth; }
 
+    /** Call from Enhanced Input/Blueprint axis events while swimming. Values are clamped to -1..1. */
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Swimming")
+    void ApplySwimInput(float Forward, float Right, float Vertical);
+
+    UFUNCTION(BlueprintCallable, Category="NEXORA|Water|Swimming")
+    void SetSwimSpeed(float NewSpeed);
+
     UPROPERTY(BlueprintAssignable, Category="NEXORA|Water")
     FHorizonWaterStateChanged OnWaterStateChanged;
 
@@ -40,6 +43,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Detection", meta=(ClampMin="0.0", ClampMax="100.0"))
     float UnderwaterThreshold = 35.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Water|Swimming", meta=(ClampMin="100.0", ClampMax="1200.0"))
+    float SwimSpeed = 300.0f;
 
 protected:
     virtual void BeginPlay() override;
