@@ -128,6 +128,8 @@ FVector AHorizonPopulationManager::GetHomeInteractionLocation(
         Offset = FVector(5.0f, 125.0f, 0.0f);
         break;
     case EHorizonHomeInteraction::Sitting:
+    case EHorizonHomeInteraction::Reading:
+    case EHorizonHomeInteraction::Hobby:
         Offset = FVector(120.0f, -180.0f, 0.0f);
         break;
     case EHorizonHomeInteraction::Bathroom:
@@ -920,10 +922,33 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
                 HomeAction = EHorizonHomeInteraction::Eating;
                 Activity = FText::FromString(TEXT("Jantando"));
             }
-            else if (Hour >= 19.5f && Hour < 21.0f && Energy < 100.0f)
+            else if (Hour >= 19.5f && Hour < 21.0f)
             {
-                HomeAction = EHorizonHomeInteraction::Sitting;
-                Activity = FText::FromString(TEXT("Descansando na sala"));
+                const float RestNeed = 100.0f - Energy;
+                const float CuriosityScore = FMath::Clamp(Profile->Curiosity, 0.0f, 1.0f);
+                const float HumorScore = FMath::Clamp(Profile->Humor, 0.0f, 1.0f);
+                const float PatienceScore = FMath::Clamp(Profile->Patience, 0.0f, 1.0f);
+
+                if (RestNeed >= 65.0f || (PatienceScore >= 0.72f && RestNeed >= 25.0f))
+                {
+                    HomeAction = EHorizonHomeInteraction::Sitting;
+                    Activity = FText::FromString(TEXT("Descansando na sala"));
+                }
+                else if (CuriosityScore >= 0.58f)
+                {
+                    HomeAction = EHorizonHomeInteraction::Reading;
+                    Activity = FText::FromString(TEXT("Lendo ou aprendendo algo"));
+                }
+                else if (HumorScore >= 0.58f)
+                {
+                    HomeAction = EHorizonHomeInteraction::Hobby;
+                    Activity = FText::FromString(TEXT("Praticando um passatempo"));
+                }
+                else
+                {
+                    HomeAction = EHorizonHomeInteraction::Sitting;
+                    Activity = FText::FromString(TEXT("Passando um tempo tranquilo"));
+                }
             }
             else if (Hour >= 21.0f && Hour < 22.0f)
             {
@@ -1101,7 +1126,9 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
             ? Resident->GetHomeInteraction()
             : EHorizonHomeInteraction::None;
         const bool bUsingBathroom = HomeAction == EHorizonHomeInteraction::Bathroom;
-        const bool bSitting = HomeAction == EHorizonHomeInteraction::Sitting;
+        const bool bSitting = HomeAction == EHorizonHomeInteraction::Sitting
+            || HomeAction == EHorizonHomeInteraction::Reading
+            || HomeAction == EHorizonHomeInteraction::Hobby;
         const bool bCooking = HomeAction == EHorizonHomeInteraction::Cooking;
         const bool bEating = HomeAction == EHorizonHomeInteraction::Eating;
 
@@ -1158,7 +1185,10 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
         }
         if (bSitting)
         {
-            Needs->Fun = FMath::Clamp(Needs->Fun + 8.0f, 0.0f, 100.0f);
+            const float FunRecovery = HomeAction == EHorizonHomeInteraction::Hobby
+                ? 11.0f
+                : (HomeAction == EHorizonHomeInteraction::Reading ? 6.0f : 8.0f);
+            Needs->Fun = FMath::Clamp(Needs->Fun + FunRecovery, 0.0f, 100.0f);
             Needs->Comfort = FMath::Clamp(Needs->Comfort + 5.0f, 0.0f, 100.0f);
         }
         if (bCooking || bEating)
