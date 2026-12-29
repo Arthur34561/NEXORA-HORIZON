@@ -2,12 +2,19 @@ use bevy::prelude::*;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::pbr::{VolumetricFog, VolumetricLight};
 use bevy::post_process::bloom::Bloom;
+use bevy::render::camera::RenderTarget;
+use bevy::render::view::visibility::RenderLayers;
+use bevy::render::render_asset::RenderAssetUsages;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 #[derive(Component)]
 struct Player;
 
 #[derive(Component)]
 struct FollowCamera;
+
+#[derive(Component)]
+struct ReflectionCamera;
 
 #[derive(Component)]
 struct MoveControl(Vec2);
@@ -65,7 +72,7 @@ fn main() {
             ..default()
         }))
         .add_systems(Startup, setup_world)
-        .add_systems(Update, (player_movement, camera_touch_look, camera_follow, npc_routines, vehicle_system, door_interaction))
+        .add_systems(Update, (player_movement, camera_touch_look, camera_follow, update_reflection_camera, npc_routines, vehicle_system, door_interaction))
         .run();
 }
 
@@ -73,6 +80,7 @@ fn setup_world(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
 ) {
     commands.spawn((
         Camera3dBundle {
@@ -85,9 +93,28 @@ fn setup_world(
         Bloom::NATURAL,
         VolumetricFog { step_count: 24, ambient_intensity: 0.0, ..default() },
         FollowCamera,
+        RenderLayers::layer(0).with(1),
     ));
 
-    commands.spawn(DirectionalLightBundle {
+    let reflection_image = images.add(Image::new_target_texture(
+        512, 512, TextureFormat::Rgba8UnormSrgb, None,
+    ));
+    commands.spawn((
+        Camera3dBundle {
+            camera: Camera {
+                target: RenderTarget::Image(reflection_image.clone()),
+                order: -1,
+                ..default()
+            },
+            transform: Transform::from_xyz(0.0, -9.0, 14.0)
+                .looking_at(Vec3::new(0.0, -1.0, 0.0), Vec3::NEG_Y),
+            ..default()
+        },
+        ReflectionCamera,
+        RenderLayers::layer(0),
+    ));
+
+    commands.spawn((DirectionalLightBundle {
         directional_light: DirectionalLight {
             illuminance: 12_000.0,
             shadows_enabled: true,
@@ -97,7 +124,7 @@ fn setup_world(
         transform: Transform::from_xyz(-30.0, 45.0, 20.0)
             .looking_at(Vec3::ZERO, Vec3::Y),
         ..default()
-    });
+    }, RenderLayers::layer(0).with(1));
 
     let grass = materials.add(StandardMaterial {
         base_color: Color::rgb(0.16, 0.34, 0.19),
@@ -110,7 +137,7 @@ fn setup_world(
         material: grass,
         transform: Transform::from_xyz(0.0, -0.15, 0.0),
         ..default()
-    });
+    }, RenderLayers::layer(1));
 
     let road = materials.add(StandardMaterial {
         base_color: Color::rgb(0.12, 0.13, 0.15),
@@ -131,10 +158,15 @@ fn setup_world(
         ..default()
     });
 
+    let (building_albedo, building_normal, building_metal_rough) =
+        create_brick_pbr_maps(&mut images);
     let building_material = materials.add(StandardMaterial {
-        base_color: Color::rgb(0.48, 0.53, 0.59),
-        perceptual_roughness: 0.68,
-        metallic: 0.12,
+        base_color: Color::WHITE,
+        base_color_texture: Some(building_albedo),
+        normal_map_texture: Some(building_normal),
+        metallic_roughness_texture: Some(building_metal_rough),
+        perceptual_roughness: 0.72,
+        metallic: 0.05,
         ..default()
     });
     let building_specs = [
@@ -201,6 +233,85 @@ fn setup_world(
         Player,
         PlayerPhysics::default(),
     ));
+}
+
+
+fn create_brick_pbr_maps(
+    images: &mut Assets<Image>,
+) -> (Handle<Image>, Handle<Image>, Handle<Image>) {
+    const SIZE: usize = 64;
+    let mut albedo = Vec::with_capacity(SIZE * SIZE * 4);
+    let mut heights = vec![0.0_f32; SIZE * SIZE];
+    let mut metal_rough = Vec::with_capacity(SIZE * SIZE * 4);
+
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let row = y / 16;
+            let stagger = if row % 2 == 0 { 0 } else { 16 };
+            let local_x = (x + stagger) % 32;
+            let mortar = y % 16 < 2 || local_x < 2;
+            let noise = ((x * 17 + y * 31 + x * y * 7) % 19) as i16 - 9;
+            let (base, height, roughness) = if mortar {
+                ([105_i16, 111_i16, 116_i16], 72.0_f32, 238_u8)
+            } else {
+                ([142_i16, 78_i16, 58_i16], 210.0_f32, 205_u8)
+            };
+            let i = y * SIZE + x;
+            heights[i] = height;
+            albedo.extend([
+                (base[0] + noise).clamp(0, 255) as u8,
+                (base[1] + noise).clamp(0, 255) as u8,
+                (base[2] + noise).clamp(0, 255) as u8,
+                255,
+            ]);
+            // glTF-style packed channels: G=roughness, B=metallic.
+            metal_rough.extend([255, roughness, 12, 255]);
+        }
+    }
+
+    let mut normal = Vec::with_capacity(SIZE * SIZE * 4);
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let left = heights[y * SIZE + x.saturating_sub(1)];
+            let right = heights[y * SIZE + (x + 1).min(SIZE - 1)];
+            let up = heights[y.saturating_sub(1) * SIZE + x];
+            let down = heights[(y + 1).min(SIZE - 1) * SIZE + x];
+            let n = Vec3::new((left - right) / 255.0, (up - down) / 255.0, 1.0).normalize();
+            normal.extend([
+                ((n.x * 0.5 + 0.5) * 255.0) as u8,
+                ((n.y * 0.5 + 0.5) * 255.0) as u8,
+                ((n.z * 0.5 + 0.5) * 255.0) as u8,
+                255,
+            ]);
+        }
+    }
+
+    let size = Extent3d { width: SIZE as u32, height: SIZE as u32, depth_or_array_layers: 1 };
+    let albedo = images.add(Image::new(size, TextureDimension::D2, albedo, TextureFormat::Rgba8UnormSrgb, RenderAssetUsages::default()));
+    let normal = images.add(Image::new(size, TextureDimension::D2, normal, TextureFormat::Rgba8Unorm, RenderAssetUsages::default()));
+    let metal_rough = images.add(Image::new(size, TextureDimension::D2, metal_rough, TextureFormat::Rgba8Unorm, RenderAssetUsages::default()));
+    (albedo, normal, metal_rough)
+}
+
+fn update_reflection_camera(
+    main_camera: Query<&Transform, (With<FollowCamera>, Without<ReflectionCamera>)>,
+    mut reflection_camera: Query<&mut Transform, (With<ReflectionCamera>, Without<FollowCamera>)>,
+) {
+    const WATER_Y: f32 = -0.105;
+    let (Ok(source), Ok(mut reflected)) =
+        (main_camera.get_single(), reflection_camera.get_single_mut())
+    else {
+        return;
+    };
+
+    let p = source.translation;
+    let mirrored_position = Vec3::new(p.x, WATER_Y * 2.0 - p.y, p.z);
+    let forward = source.rotation * Vec3::NEG_Z;
+    let up = source.rotation * Vec3::Y;
+    let mirrored_forward = Vec3::new(forward.x, -forward.y, forward.z);
+    let mirrored_up = Vec3::new(up.x, -up.y, up.z);
+    *reflected = Transform::from_translation(mirrored_position)
+        .looking_to(mirrored_forward, mirrored_up);
 }
 
 fn player_movement(
@@ -305,20 +416,23 @@ fn spawn_world_systems(
         Vehicle,
     ));
 
-    // Reflective water-like plane: polished PBR surface is a reflection-ready
-    // approximation; a true dynamic planar render-to-texture pass remains pending.
     let reflective_water = materials.add(StandardMaterial {
-        base_color: Color::rgb(0.035, 0.16, 0.22),
-        metallic: 0.92,
-        perceptual_roughness: 0.075,
+        base_color: Color::WHITE,
+        base_color_texture: Some(reflection_image),
+        metallic: 0.12,
+        perceptual_roughness: 0.12,
+        reflectance: 0.8,
         ..default()
     });
-    commands.spawn(PbrBundle {
-        mesh: meshes.add(Plane3d::default().mesh().size(22.0, 16.0)),
-        material: reflective_water,
-        transform: Transform::from_xyz(0.0, -0.105, -18.0),
-        ..default()
-    });
+    commands.spawn((
+        PbrBundle {
+            mesh: meshes.add(Plane3d::default().mesh().size(22.0, 16.0)),
+            material: reflective_water,
+            transform: Transform::from_xyz(0.0, -0.105, -18.0),
+            ..default()
+        },
+        RenderLayers::layer(1),
+    ));
 
     // Emissive landmark strip for bloom/post-processing validation.
     let glow_material = materials.add(StandardMaterial {
