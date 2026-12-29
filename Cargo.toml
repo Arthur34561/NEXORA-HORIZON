@@ -1,0 +1,20 @@
+[package]
+name = "nexora-horizon"
+version = "0.1.0"
+edition = "2021"
+description = "NEXORA: HORIZON - Rust prototype"
+license = "MIT"
+
+[dependencies]
+bevy = { version = "0.15", default-features = true }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
