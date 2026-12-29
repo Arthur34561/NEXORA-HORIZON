@@ -31,6 +31,12 @@ public:
     UPROPERTY(EditAnywhere, Category="NEXORA|City")
     int32 RandomSeed = 2026;
 
+    UPROPERTY(EditAnywhere, Category="NEXORA|Street Furniture")
+    bool bGenerateStreetLights = true;
+
+    UPROPERTY(EditAnywhere, Category="NEXORA|Street Furniture", meta=(ClampMin="300.0"))
+    float StreetLightSpacing = 700.0f;
+
     UPROPERTY(EditAnywhere, Category="NEXORA|Buildings", meta=(ClampMin="300.0"))
     float MinBuildingHeight = 350.0f;
 
@@ -49,6 +55,15 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category="NEXORA|City")
     TObjectPtr<UHierarchicalInstancedStaticMeshComponent> Buildings;
+
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|Street Furniture")
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> StreetLightPoles;
+
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|Street Furniture")
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> StreetLightArms;
+
+    UPROPERTY(VisibleAnywhere, Category="NEXORA|Street Furniture")
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> StreetLightHeads;
 
     void AddBox(UHierarchicalInstancedStaticMeshComponent* Component, const FVector& Center, const FVector& Size) const;
 };
