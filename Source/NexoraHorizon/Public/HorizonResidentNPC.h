@@ -78,6 +78,13 @@ private:
     FText CurrentActivity;
 
     FVector RoutineDestination = FVector::ZeroVector;
+    TArray<FVector> NavigationPoints;
+    int32 CurrentNavigationPoint = 0;
     float WalkSpeed = 115.0f;
+    float WalkAnimationTime = 0.0f;
     bool bHasRoutineDestination = false;
+    bool bUsingNavigationPath = false;
+
+    void UpdateNameplate();
+    void UpdateWalkAnimation(float DeltaSeconds, bool bWalking);
 };
