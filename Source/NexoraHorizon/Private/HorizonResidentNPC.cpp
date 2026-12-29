@@ -8,7 +8,8 @@
 
 AHorizonResidentNPC::AHorizonResidentNPC()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = 0.0f;
 
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
     SetRootComponent(SceneRoot);
@@ -67,6 +68,7 @@ AHorizonResidentNPC::AHorizonResidentNPC()
 void AHorizonResidentNPC::InitializeResident(const FHorizonResidentVisualData& Data)
 {
     ResidentData = Data;
+    CurrentActivity = FText::FromString(TEXT("Em casa"));
 
     const FString Role = Data.Occupation.IsEmpty()
         ? TEXT("Morador")
@@ -78,10 +80,43 @@ void AHorizonResidentNPC::InitializeResident(const FHorizonResidentVisualData& D
         *Role);
     Nameplate->SetText(FText::FromString(Label));
 
-    // Children use a shorter placeholder silhouette; authored character meshes can replace it later.
     const bool bIsYoungerResident = Data.Age < 18;
     const float BodyHeight = bIsYoungerResident ? 0.48f : 0.58f;
     BodyMesh->SetRelativeScale3D(FVector(0.34f, 0.24f, BodyHeight));
     HeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, bIsYoungerResident ? 154.0f : 174.0f));
     Nameplate->SetRelativeLocation(FVector(0.0f, 0.0f, bIsYoungerResident ? 195.0f : 215.0f));
+}
+
+void AHorizonResidentNPC::SetRoutineDestination(const FVector& Destination, const FText& Activity)
+{
+    RoutineDestination = Destination;
+    CurrentActivity = Activity;
+    bHasRoutineDestination = true;
+}
+
+void AHorizonResidentNPC::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    if (!bHasRoutineDestination) return;
+
+    FVector Current = GetActorLocation();
+    FVector Target = RoutineDestination;
+    Target.Z = Current.Z;
+
+    const FVector Next = FMath::VInterpConstantTo(Current, Target, DeltaSeconds, WalkSpeed);
+    const FVector Direction = Target - Current;
+    SetActorLocation(Next, false);
+
+    if (!Direction.IsNearlyZero(1.0f))
+    {
+        const FRotator DesiredRotation = Direction.Rotation();
+        SetActorRotation(FMath::RInterpTo(GetActorRotation(), DesiredRotation, DeltaSeconds, 4.0f));
+    }
+
+    if (FVector::DistSquared2D(Next, Target) <= FMath::Square(20.0f))
+    {
+        SetActorLocation(Target, false);
+        bHasRoutineDestination = false;
+    }
 }
