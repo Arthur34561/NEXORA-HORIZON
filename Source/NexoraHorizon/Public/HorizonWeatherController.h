@@ -14,12 +14,14 @@ enum class EHorizonWeather : uint8
 {
     Clear UMETA(DisplayName="Clear"),
     Overcast UMETA(DisplayName="Overcast"),
-    Fog UMETA(DisplayName="Fog")
+    Fog UMETA(DisplayName="Fog"),
+    Rain UMETA(DisplayName="Rain"),
+    Storm UMETA(DisplayName="Storm")
 };
 
 /**
- * First-pass weather controller. It adjusts atmospheric fog and available
- * light components without requiring Niagara or third-party plugins.
+ * Weather state and atmospheric lighting controller.
+ * Rain visuals are provided by AHorizonRainEffect.
  */
 UCLASS()
 class NEXORAHORIZON_API AHorizonWeatherController : public AActor
@@ -43,6 +45,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather")
     EHorizonWeather Weather = EHorizonWeather::Clear;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="NEXORA|Weather")
+    float RainStrength = 0.0f;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather", meta=(ClampMin="0.0", ClampMax="0.1"))
     float ClearFogDensity = 0.002f;
 
@@ -51,6 +56,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather", meta=(ClampMin="0.0", ClampMax="0.1"))
     float HeavyFogDensity = 0.035f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather", meta=(ClampMin="0.0", ClampMax="0.1"))
+    float RainFogDensity = 0.009f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather", meta=(ClampMin="0.0"))
     float FogHeightFalloff = 0.2f;
@@ -63,6 +71,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather")
     FLinearColor FogWeatherColor = FLinearColor(0.58f, 0.62f, 0.66f, 1.0f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather")
+    FLinearColor RainFogColor = FLinearColor(0.38f, 0.45f, 0.54f, 1.0f);
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="NEXORA|Weather")
     TObjectPtr<UDirectionalLightComponent> SunToControl;
