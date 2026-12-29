@@ -13,6 +13,8 @@
 - RUN: correr enquanto o botão estiver pressionado.
 - CAM: alternar primeira e terceira pessoa.
 - USE: tentar entrar em um veículo apontado pela câmera.
+- Ao assumir um veículo, o HUD troca automaticamente para BRAKE (pressionar para frear) e EXIT (sair do veículo).
+- O joystick virtual padrão continua fornecendo os eixos MoveForward/MoveRight usados pela direção; esse comportamento precisa ser validado em Android.
 - A marca NEXORA aparece no canto superior esquerdo.
 
 ## Limites e validação pendente
