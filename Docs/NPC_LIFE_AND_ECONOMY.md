@@ -113,3 +113,11 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - A memória pode ser consultada pelo ID com GetNPCMemoryEvents; o retorno apresenta os eventos mais recentes primeiro.
 - O formato SaveGame foi atualizado para versão 2, mantendo leitura dos salvamentos versão 1 (que continham somente vínculos sociais).
 - Esta camada ainda registra acontecimentos sociais, não memórias narrativas livres, decisões, emoções, eventos de trabalho, escola ou vida familiar.
+
+
+## Nona camada: memória de convivência familiar
+- O gerenciador reconhece vínculos familiares usando os IDs de cônjuge, pais e filhos; irmãos são identificados por pais em comum.
+- Quando dois familiares estão próximos no mundo, registra um acontecimento individual para cada um, citando o outro participante.
+- O registro exige proximidade de até 260 cm e respeita um intervalo de 300 segundos por dupla para evitar repetição contínua.
+- A verificação roda em intervalo próprio de 12 segundos e reutiliza a linha do tempo SaveGame versão 2.
+- Os registros indicam convivência próxima observada pelo sistema; não representam ainda diálogos familiares específicos, animações, conflitos, aniversários ou decisões narrativas.
