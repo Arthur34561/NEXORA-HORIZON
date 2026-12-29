@@ -16,13 +16,21 @@ AHorizonTrafficLight::AHorizonTrafficLight()
 void AHorizonTrafficLight::BeginPlay()
 {
     Super::BeginPlay();
-    SignalState = bStartGreen ? EHorizonTrafficSignal::Green : EHorizonTrafficSignal::Red;
-    PhaseTime = 0.0f;
+    if (!bExternallyControlled)
+    {
+        SignalState = bStartGreen ? EHorizonTrafficSignal::Green : EHorizonTrafficSignal::Red;
+        PhaseTime = 0.0f;
+    }
 }
 
 void AHorizonTrafficLight::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (bExternallyControlled)
+    {
+        return;
+    }
+
     PhaseTime += DeltaSeconds;
     const float Duration = SignalState == EHorizonTrafficSignal::Green
         ? FMath::Max(1.0f, GreenDuration)
@@ -45,6 +53,13 @@ void AHorizonTrafficLight::AdvanceSignal()
         case EHorizonTrafficSignal::Yellow: SignalState = EHorizonTrafficSignal::Red; break;
         default: SignalState = EHorizonTrafficSignal::Green; break;
     }
+}
+
+void AHorizonTrafficLight::SetCoordinatedSignal(EHorizonTrafficSignal NewState)
+{
+    bExternallyControlled = true;
+    PhaseTime = 0.0f;
+    SignalState = NewState;
 }
 
 bool AHorizonTrafficLight::ShouldStopForTraffic(const FVector& VehicleLocation, const FVector& VehicleForward, float DetectionDistance) const
