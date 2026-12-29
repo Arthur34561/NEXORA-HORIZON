@@ -1025,6 +1025,65 @@ bool AHorizonPopulationManager::GetBusinessBalance(const FString& BusinessId, fl
     return true;
 }
 
+void AHorizonPopulationManager::RecordEconomyTransaction(
+    const FString& AccountId,
+    const FString& RelatedAccountId,
+    const FText& Category,
+    const FText& Description,
+    float Amount)
+{
+    if (AccountId.IsEmpty() || Description.IsEmpty() || FMath::IsNearlyZero(Amount))
+    {
+        return;
+    }
+
+    const bool bKnownNPC = NPCs.ContainsByPredicate([&AccountId](const FHorizonNPCProfile& Profile)
+        { return Profile.NPCId == AccountId; });
+    const bool bKnownBusiness = Businesses.ContainsByPredicate([&AccountId](const FHorizonBusinessRecord& Business)
+        { return Business.BusinessId == AccountId; });
+    if (!bKnownNPC && !bKnownBusiness)
+    {
+        return;
+    }
+
+    FHorizonEconomyTransaction& Transaction = EconomyTransactions.AddDefaulted_GetRef();
+    Transaction.AccountId = AccountId;
+    Transaction.RelatedAccountId = RelatedAccountId;
+    Transaction.Category = Category;
+    Transaction.Description = Description;
+    Transaction.Amount = Amount;
+    Transaction.DayNumber = EconomyDayNumber;
+    Transaction.Sequence = NextEconomyTransactionSequence++;
+
+    constexpr int32 MaxEconomyTransactions = 100;
+    if (EconomyTransactions.Num() > MaxEconomyTransactions)
+    {
+        EconomyTransactions.RemoveAt(0, EconomyTransactions.Num() - MaxEconomyTransactions, EAllowShrinking::No);
+    }
+    bSocialDataDirty = true;
+}
+
+TArray<FHorizonEconomyTransaction> AHorizonPopulationManager::GetEconomyTransactions(
+    const FString& AccountId,
+    int32 MaxTransactions) const
+{
+    TArray<FHorizonEconomyTransaction> Result;
+    const int32 SafeMax = FMath::Clamp(MaxTransactions, 0, 50);
+    if (AccountId.IsEmpty() || SafeMax == 0)
+    {
+        return Result;
+    }
+
+    for (int32 Index = EconomyTransactions.Num() - 1; Index >= 0 && Result.Num() < SafeMax; --Index)
+    {
+        if (EconomyTransactions[Index].AccountId == AccountId)
+        {
+            Result.Add(EconomyTransactions[Index]);
+        }
+    }
+    return Result;
+}
+
 void AHorizonPopulationManager::CreateDemoPopulation()
 {
     if (NPCs.Num() > 0) return;
