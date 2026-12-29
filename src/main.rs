@@ -18,6 +18,12 @@ struct PlayerPhysics {
 }
 
 #[derive(Resource)]
+struct CameraOrbit {
+    yaw: f32,
+    pitch: f32,
+}
+
+#[derive(Resource)]
 struct MovementSettings {
     speed: f32,
 }
@@ -25,6 +31,7 @@ struct MovementSettings {
 fn main() {
     App::new()
         .insert_resource(MovementSettings { speed: 8.0 })
+        .insert_resource(CameraOrbit { yaw: 0.0, pitch: 0.0 })
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: "NEXORA: HORIZON — Rust Edition | Movement Prototype".to_string(),
@@ -34,7 +41,7 @@ fn main() {
             ..default()
         }))
         .add_systems(Startup, setup_world)
-        .add_systems(Update, (player_movement, camera_follow))
+        .add_systems(Update, (player_movement, camera_touch_look, camera_follow))
         .run();
 }
 
@@ -270,8 +277,30 @@ fn hits_building(x: f32, z: f32) -> bool {
     })
 }
 
+fn camera_touch_look(
+    touches: Res<Touches>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut orbit: ResMut<CameraOrbit>,
+) {
+    let Ok(window) = windows.get_single() else {
+        return;
+    };
+
+    // Drag on the right half of the screen to rotate the view.
+    // The left half remains dedicated to the movement D-pad.
+    for touch in touches.iter() {
+        if touch.position().x > window.width() * 0.48 {
+            let delta = touch.delta();
+            orbit.yaw -= delta.x * 0.006;
+            orbit.pitch = (orbit.pitch - delta.y * 0.004)
+                .clamp(-0.65, 0.55);
+        }
+    }
+}
+
 fn camera_follow(
     time: Res<Time>,
+    orbit: Res<CameraOrbit>,
     player_query: Query<&Transform, (With<Player>, Without<FollowCamera>)>,
     mut camera_query: Query<&mut Transform, (With<FollowCamera>, Without<Player>)>,
 ) {
@@ -281,8 +310,11 @@ fn camera_follow(
         return;
     };
 
-    let target = player.translation + Vec3::new(0.0, 8.0, 12.0);
+    let target = player.translation + Vec3::Y * 1.2;
+    let orbit_rotation = Quat::from_euler(EulerRot::YXZ, orbit.yaw, orbit.pitch, 0.0);
+    let offset = orbit_rotation * Vec3::new(0.0, 7.0, 11.0);
+    let desired_position = target + offset;
     let smoothing = 1.0 - (-5.0 * time.delta_seconds()).exp();
-    camera.translation = camera.translation.lerp(target, smoothing);
-    camera.look_at(player.translation + Vec3::Y, Vec3::Y);
+    camera.translation = camera.translation.lerp(desired_position, smoothing);
+    camera.look_at(target, Vec3::Y);
 }
