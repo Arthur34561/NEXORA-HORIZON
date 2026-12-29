@@ -76,3 +76,12 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O mesmo par aguarda 30 segundos antes de uma nova conversa automática.
 - A interação é social e não romântica; não altera estado civil nem cria parentesco.
 - Limite atual: somente atores visíveis participam; não há diálogo por texto/voz, memória de conversas, emoções complexas ou simulação social para NPCs distantes. É uma primeira camada de protótipo.
+
+
+## Quinta camada: personalidade e diálogos contextuais
+- Cada perfil demonstrativo recebe quatro traços estáveis entre 0 e 1: sociabilidade, curiosidade, paciência e humor.
+- Os valores são derivados do ID do NPC, portanto permanecem determinísticos entre execuções; ainda não são atributos ajustáveis por jogador.
+- Conversas selecionam uma frase curta de um conjunto local de tópicos cotidianos. Curiosidade e humor influenciam a seleção.
+- O vínculo social guarda a última frase escolhida, além da familiaridade, amizade e contagem de interações.
+- A frase aparece temporariamente na placa do NPC durante a conversa.
+- Limite: não existe geração livre de linguagem, árvore de diálogo, escolhas do jogador, memória semântica ou persistência SaveGame. Os traços de personalidade ainda não alteram rotinas nem decisões fora da seleção de tópicos.
