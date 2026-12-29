@@ -144,8 +144,12 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
                 [&IdA](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == IdA; });
             const FHorizonNPCProfile* ProfileB = NPCs.FindByPredicate(
                 [&IdB](const FHorizonNPCProfile& Candidate) { return Candidate.NPCId == IdB; });
+            const float Sociability = ProfileA && ProfileB
+                ? (ProfileA->Sociability + ProfileB->Sociability) * 0.5f : 0.5f;
             const float Curiosity = ProfileA && ProfileB
                 ? (ProfileA->Curiosity + ProfileB->Curiosity) * 0.5f : 0.5f;
+            const float Patience = ProfileA && ProfileB
+                ? (ProfileA->Patience + ProfileB->Patience) * 0.5f : 0.5f;
             const float Humor = ProfileA && ProfileB
                 ? (ProfileA->Humor + ProfileB->Humor) * 0.5f : 0.5f;
             const FText Topics[] = {
@@ -157,16 +161,33 @@ void AHorizonPopulationManager::UpdateSocialInteractions()
             };
             const int32 TopicCount = UE_ARRAY_COUNT(Topics);
             const int32 TopicIndex = (GetTypeHash(PairKey) + (Bond ? Bond->InteractionCount : 0)
-                + (Curiosity > 0.65f ? 2 : 0) + (Humor > 0.65f ? 1 : 0)) % TopicCount;
+                + (Sociability > 0.65f ? 1 : 0) + (Curiosity > 0.65f ? 2 : 0)
+                + (Patience > 0.65f ? 3 : 0) + (Humor > 0.65f ? 1 : 0)) % TopicCount;
             const FText DialogueLine = Topics[TopicIndex];
             ResidentA->StartSocialInteraction(ResidentB->GetResidentName(), DialogueLine, ResidentB->GetActorLocation());
             ResidentB->StartSocialInteraction(ResidentA->GetResidentName(), DialogueLine, ResidentA->GetActorLocation());
             LastSocialInteractionTimes.Add(PairKey, Now);
 
             Bond->Familiarity = FMath::Min(100.0f, Bond->Familiarity + 5.0f);
-            Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 2.0f);
+            Bond->Friendship = FMath::Min(100.0f, Bond->Friendship + 1.0f + Sociability);
             ++Bond->InteractionCount;
             Bond->LastDialogueLine = DialogueLine;
+            if (Bond->Friendship >= 80.0f)
+            {
+                Bond->RelationshipStage = FText::FromString(TEXT("Amizade próxima"));
+            }
+            else if (Bond->Friendship >= 50.0f)
+            {
+                Bond->RelationshipStage = FText::FromString(TEXT("Amigos"));
+            }
+            else if (Bond->Friendship >= 20.0f)
+            {
+                Bond->RelationshipStage = FText::FromString(TEXT("Conhecidos"));
+            }
+            else
+            {
+                Bond->RelationshipStage = FText::FromString(TEXT("Primeiro contato"));
+            }
 
             UE_LOG(LogTemp, Log, TEXT("HORIZON social interaction: %s <-> %s (friendship %.0f)"),
                 *IdA, *IdB, Bond->Friendship);
