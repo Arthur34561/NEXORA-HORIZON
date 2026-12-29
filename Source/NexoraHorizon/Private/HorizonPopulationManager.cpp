@@ -781,6 +781,8 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
 
         FVector Destination = GetHomeLocation(*Profile);
         FText Activity = FText::FromString(TEXT("Em casa"));
+        EHorizonHomeInteraction HomeAction = EHorizonHomeInteraction::None;
+        bool bShoppingTrip = false;
 
         // Adult residents make at most one autonomous grocery visit per simulated day.
         if (Profile->Age >= 18 && !bWorkHours && Hour >= 17.0f && Hour < 21.0f)
@@ -817,6 +819,7 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
 
             if (!ShoppingState->PendingProductId.IsEmpty())
             {
+                bShoppingTrip = true;
                 const FVector MarketLocation(-850.0f, -250.0f, 0.0f);
                 Destination = MarketLocation;
                 Activity = FText::FromString(TEXT("Indo ao Mercado Silva"));
@@ -830,6 +833,7 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
                     ShoppingState->LastShoppingDay = EconomyDayNumber;
                     ShoppingState->PendingProductId.Reset();
                     bSocialDataDirty = true;
+                    bShoppingTrip = false;
 
                     if (bPurchased)
                     {
@@ -849,7 +853,9 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
         }
 
         const bool bStudent = Profile->Age >= 5 && Profile->Age <= 17 && !Profile->SchoolId.IsEmpty();
-        if (bStudent && bSchoolHours)
+        const bool bGoingToSchool = bStudent && bSchoolHours;
+        bool bGoingToWork = false;
+        if (bGoingToSchool)
         {
             Destination = FVector(0.0f, 1050.0f, 0.0f);
             Activity = FText::FromString(TEXT("Indo para a escola / estudando"));
@@ -861,6 +867,7 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
             {
                 Destination = WorkLocation;
                 Activity = FText::FromString(TEXT("Indo para o trabalho / trabalhando"));
+                bGoingToWork = true;
             }
         }
 
@@ -873,10 +880,50 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
             Activity = bAtBed
                 ? FText::FromString(TEXT("Dormindo"))
                 : FText::FromString(TEXT("Indo para o quarto"));
+            HomeAction = EHorizonHomeInteraction::Sleeping;
+        }
+        else if (!bGoingToSchool && !bGoingToWork && !bShoppingTrip)
+        {
+            const int32 FoodOnHand = GetNPCItemQuantity(Profile->NPCId, TEXT("food_bread"))
+                + GetNPCItemQuantity(Profile->NPCId, TEXT("food_apple"));
+            float Hunger = 100.0f;
+            float Energy = 100.0f;
+            GetNPCNeeds(Profile->NPCId, Hunger, Energy);
+
+            if (Hour >= 6.0f && Hour < 6.5f)
+            {
+                HomeAction = EHorizonHomeInteraction::Bathroom;
+                Activity = FText::FromString(TEXT("Usando o banheiro"));
+            }
+            else if (Hour >= 6.5f && Hour < 7.5f && FoodOnHand > 0)
+            {
+                HomeAction = EHorizonHomeInteraction::Eating;
+                Activity = FText::FromString(TEXT("Tomando café da manhã"));
+            }
+            else if (Hour >= 17.0f && Hour < 18.0f && FoodOnHand > 0)
+            {
+                HomeAction = EHorizonHomeInteraction::Cooking;
+                Activity = FText::FromString(TEXT("Preparando o jantar"));
+            }
+            else if (Hour >= 18.0f && Hour < 19.5f && FoodOnHand > 0 && Hunger < 90.0f)
+            {
+                HomeAction = EHorizonHomeInteraction::Eating;
+                Activity = FText::FromString(TEXT("Jantando"));
+            }
+            else if (Hour >= 19.5f && Hour < 21.0f)
+            {
+                HomeAction = EHorizonHomeInteraction::Sitting;
+                Activity = FText::FromString(TEXT("Descansando na sala"));
+            }
+            else if (Hour >= 21.0f && Hour < 22.0f)
+            {
+                HomeAction = EHorizonHomeInteraction::Bathroom;
+                Activity = FText::FromString(TEXT("Preparando-se para dormir"));
+            }
         }
 
         FString ActivityKey = TEXT("home");
-        if (Activity.ToString().Contains(TEXT("dormindo")))
+        if (HomeAction == EHorizonHomeInteraction::Sleeping)
         {
             ActivityKey = TEXT("sleep");
         }
@@ -931,10 +978,17 @@ void AHorizonPopulationManager::UpdateResidentSchedules()
             RoutineState->LastRoutineActivity = ActivityKey;
         }
 
-        Resident->SetRoutineDestination(Destination, Activity);
+        if (HomeAction != EHorizonHomeInteraction::None)
+        {
+            Resident->SetHomeInteraction(HomeAction, Destination, Activity);
+        }
+        else
+        {
+            Resident->SetRoutineDestination(Destination, Activity);
+        }
     }
 }
- 
+
 EHorizonLifeStage AHorizonPopulationManager::GetLifeStage(int32 Age)
 {
     if (Age < 13) return EHorizonLifeStage::Child;
