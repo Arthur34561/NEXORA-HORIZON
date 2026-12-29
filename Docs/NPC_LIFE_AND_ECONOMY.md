@@ -155,3 +155,14 @@ O gerenciador de dados não usa Tick. A próxima camada deve simular rotinas por
 - O livro-caixa registra renda, despesas pessoais, resultado operacional das empresas e distribuição de lucro aos proprietários.
 - Cada conta mantém as 20 movimentações mais recentes na consulta Blueprint; o arquivo guarda até 100 transações globais.
 - A consulta é feita por GetEconomyTransactions(AccountId, MaxTransactions).
+
+
+## Décima terceira camada: comércio, estoque e inventário
+- Catálogo fictício do Mercado Silva: pão, leite, maçã, água e sabão.
+- Catálogo fictício da Oficina Costa: pneu, bateria e peça de motor.
+- Cada loja mantém estoque inicial de 20 unidades por produto; estoque e inventário dos moradores são persistidos.
+- PurchaseProduct valida morador, empresa, categoria do produto, quantidade (1–20), estoque e saldo antes de concluir a compra.
+- Uma compra aprovada debita o morador, credita a loja, reduz o estoque e adiciona os itens ao inventário individual.
+- O livro-caixa registra a saída do morador e a entrada da empresa.
+- SaveGame versão 5; versões anteriores continuam aceitas. Consultas Blueprint: GetShopCatalog, GetNPCItemQuantity e GetBusinessStock.
+- A API está pronta para ser conectada a uma interface Blueprint; ainda não existem balcões físicos, animação, UI de loja ou compras autônomas dos NPCs.
