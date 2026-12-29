@@ -1,21 +1,28 @@
-# NEXORA: HORIZON — primeiro protótipo de inicialização
+# NEXORA: HORIZON — protótipo inicial e controles móveis
 
-## O que esta etapa prepara
-- O GameMode cria um piso temporário com colisão ao iniciar a partida.
-- O GameMode gera um pequeno distrito greybox: 2 × 2 quadras, sem postes para reduzir o custo inicial.
-- O GameMode cria um PlayerStart em runtime, antes de existir um mapa de conteúdo.
-- A configuração Android habilita o joystick virtual padrão da Unreal e mantém o alvo ARM64.
-- Os mapeamentos de teclado continuam disponíveis; foram acrescentados eixos básicos de natação e a ação de interação.
+## Cena de inicialização
+- O GameMode cria um piso temporário com colisão ao iniciar.
+- O distrito greybox usa 2 × 2 quadras, sem postes para reduzir o custo inicial.
+- Um PlayerStart é criado em runtime.
+- O mapa de entrada é o mapa básico da Unreal; a cena de teste é montada pelo GameMode.
 
-## Limites conhecidos
-- Esta é uma cena temporária gerada por C++, não um mapa artístico final.
-- O personagem ainda não tem malha, esqueleto ou animações atribuídos; câmera e cápsula servem para validar inicialização e movimento.
-- O joystick virtual padrão precisa ser verificado no dispositivo; câmera, corrida e interação ainda não têm botões táteis personalizados.
-- Não há assets próprios, materiais finais, áudio ou streaming de mundo aberto nesta etapa.
-- Nenhuma compilação Unreal, cook, APK ou instalação foi executada nesta alteração. O runner GitHub comum não possui Unreal Engine 5.4 configurada.
+## Controles Android
+- Joystick virtual padrão da Unreal: movimento e direção.
+- HUD UMG criado em C++ depois do login do jogador.
+- JUMP: pressionar/saltar.
+- RUN: correr enquanto o botão estiver pressionado.
+- CAM: alternar primeira e terceira pessoa.
+- USE: tentar entrar em um veículo apontado pela câmera.
+- A marca NEXORA aparece no canto superior esquerdo.
 
-## Próxima validação
-1. Compilar o módulo no Unreal Engine 5.4.
-2. Abrir em Standalone e verificar spawn, colisão do piso e geração da cidade.
-3. Empacotar Android Development para ARM64 em um runner autorizado com UE 5.4 e toolchain Android compatível.
-4. Instalar no Galaxy A16 e verificar joystick, câmera, desempenho e estabilidade.
+## Limites e validação pendente
+- A posição e a aparência dos controles precisam ser conferidas em tela real, especialmente em paisagem e em diferentes proporções.
+- O joystick padrão, os botões UMG e o movimento da câmera ainda não foram testados em Android.
+- Não existe ainda malha/esqueleto/animação final do personagem, veículos posicionados, mapa artístico, materiais ou streaming de mundo.
+- O projeto ainda não foi compilado pelo Unreal Engine 5.4. O workflow GitHub é apenas uma verificação estática de arquivos e configuração; não gera APK.
+
+## Próximos passos
+1. Compilar no Unreal Engine 5.4 e corrigir erros reais do UHT/C++.
+2. Ajustar layout e escala dos botões após teste em dispositivo.
+3. Empacotar Android Development para ARM64 em ambiente autorizado com UE 5.4 e toolchain compatível.
+4. Instalar no Galaxy A16 e medir inicialização, FPS, temperatura e estabilidade.
