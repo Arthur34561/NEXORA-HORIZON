@@ -2,11 +2,14 @@
 
 #include "HorizonResidentialHouse.h"
 #include "HorizonResidentNPC.h"
+#include "HorizonDayNightCycle.h"
+#include "EngineUtils.h"
 #include "Engine/World.h"
 
 AHorizonPopulationManager::AHorizonPopulationManager()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = 2.0f;
 }
 
 void AHorizonPopulationManager::BeginPlay()
@@ -15,9 +18,116 @@ void AHorizonPopulationManager::BeginPlay()
     CreateDemoPopulation();
     SpawnDemoResidences();
     SpawnDemoResidents();
+    for (TActorIterator<AHorizonDayNightCycle> It(World); It; ++It)
+    {
+        DayNightCycle = *It;
+        break;
+    }
+    UpdateResidentSchedules();
     ValidateRelationships();
 }
 
+void AHorizonPopulationManager::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    if (!DayNightCycle)
+    {
+        const float SafeDayLength = FMath::Max(30.0f, FallbackDayLengthSeconds);
+        FallbackTimeOfDay = FMath::Frac(FallbackTimeOfDay + DeltaSeconds / SafeDayLength);
+    }
+
+    ScheduleRefreshAccumulator += DeltaSeconds;
+    if (ScheduleRefreshAccumulator >= 10.0f)
+    {
+        ScheduleRefreshAccumulator = 0.0f;
+        UpdateResidentSchedules();
+    }
+}
+
+FVector AHorizonPopulationManager::GetHomeLocation(const FHorizonNPCProfile& Profile) const
+{
+    if (Profile.HouseId == TEXT("house_silva")) return FVector(1290.0f, -470.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_beatriz")) return FVector(1250.0f, 830.0f, 0.0f);
+    if (Profile.HouseId == TEXT("house_costa")) return FVector(2340.0f, -470.0f, 0.0f);
+    return FVector(0.0f, 0.0f, 0.0f);
+}
+
+bool AHorizonPopulationManager::GetWorkLocation(const FHorizonNPCProfile& Profile, FVector& OutLocation) const
+{
+    FString BusinessId = Profile.EmployerBusinessId;
+    if (BusinessId.IsEmpty() && Profile.OwnedBusinessIds.Num() > 0)
+    {
+        BusinessId = Profile.OwnedBusinessIds[0];
+    }
+
+    if (BusinessId == TEXT("biz_silva_market"))
+    {
+        OutLocation = FVector(-850.0f, -250.0f, 0.0f);
+        return true;
+    }
+    if (BusinessId == TEXT("biz_horizon_school"))
+    {
+        OutLocation = FVector(0.0f, 1050.0f, 0.0f);
+        return true;
+    }
+    if (BusinessId == TEXT("biz_horizon_clinic"))
+    {
+        OutLocation = FVector(-1050.0f, 850.0f, 0.0f);
+        return true;
+    }
+    if (BusinessId == TEXT("biz_costa_garage"))
+    {
+        OutLocation = FVector(2300.0f, 950.0f, 0.0f);
+        return true;
+    }
+    return false;
+}
+
+void AHorizonPopulationManager::UpdateResidentSchedules()
+{
+    const float TimeOfDay = DayNightCycle
+        ? DayNightCycle->CurrentTimeOfDay
+        : FallbackTimeOfDay;
+    const float Hour = FMath::Frac(TimeOfDay) * 24.0f;
+
+    const bool bSchoolHours = Hour >= 7.5f && Hour < 14.0f;
+    const bool bWorkHours = Hour >= 8.0f && Hour < 17.0f;
+
+    for (AHorizonResidentNPC* Resident : SpawnedResidents)
+    {
+        if (!IsValid(Resident)) continue;
+
+        const FHorizonNPCProfile* Profile = NPCs.FindByPredicate(
+            [Resident](const FHorizonNPCProfile& Candidate)
+            {
+                return Candidate.NPCId == Resident->GetNPCId();
+            });
+        if (!Profile) continue;
+
+        FVector Destination = GetHomeLocation(*Profile);
+        FText Activity = FText::FromString(TEXT("Em casa"));
+
+        const bool bStudent = Profile->Age >= 5 && Profile->Age <= 17 && !Profile->SchoolId.IsEmpty();
+        if (bStudent && bSchoolHours)
+        {
+            Destination = FVector(0.0f, 1050.0f, 0.0f);
+            Activity = FText::FromString(TEXT("Indo para a escola / estudando"));
+        }
+        else if (Profile->Age >= 18 && bWorkHours)
+        {
+            FVector WorkLocation;
+            if (GetWorkLocation(*Profile, WorkLocation))
+            {
+                Destination = WorkLocation;
+                Activity = FText::FromString(TEXT("Indo para o trabalho / trabalhando"));
+            }
+        }
+
+        Resident->SetRoutineDestination(Destination, Activity);
+    }
+}
+ 
 EHorizonLifeStage AHorizonPopulationManager::GetLifeStage(int32 Age)
 {
     if (Age < 13) return EHorizonLifeStage::Child;
