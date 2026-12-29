@@ -1,11 +1,12 @@
 use bevy::prelude::*;
 use bevy::core_pipeline::tonemapping::Tonemapping;
-use bevy::pbr::{VolumetricFog, VolumetricLight};
-use bevy::post_process::bloom::Bloom;
+use bevy::pbr::{VolumetricFogSettings, VolumetricLight};
+use bevy::core_pipeline::bloom::BloomSettings;
+use bevy::window::PrimaryWindow;
 use bevy::render::camera::RenderTarget;
 use bevy::render::view::visibility::RenderLayers;
 use bevy::render::render_asset::RenderAssetUsages;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
 #[derive(Component)]
 struct Player;
@@ -90,15 +91,23 @@ fn setup_world(
             ..default()
         },
         Tonemapping::AcesFitted,
-        Bloom::NATURAL,
-        VolumetricFog { step_count: 24, ambient_intensity: 0.0, ..default() },
+        BloomSettings::NATURAL,
+        VolumetricFogSettings { step_count: 24, ambient_intensity: 0.0, ..default() },
         FollowCamera,
         RenderLayers::layer(0).with(1),
     ));
 
-    let reflection_image = images.add(Image::new_target_texture(
-        512, 512, TextureFormat::Rgba8UnormSrgb, None,
-    ));
+    let reflection_size = Extent3d { width: 512, height: 512, depth_or_array_layers: 1 };
+    let mut reflection_target = Image::new_fill(
+        reflection_size,
+        TextureDimension::D2,
+        &[0, 0, 0, 255],
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    reflection_target.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT;
+    let reflection_image = images.add(reflection_target);
     commands.spawn((
         Camera3dBundle {
             camera: Camera {
@@ -120,11 +129,10 @@ fn setup_world(
             shadows_enabled: true,
             ..default()
         },
-        VolumetricLight,
         transform: Transform::from_xyz(-30.0, 45.0, 20.0)
             .looking_at(Vec3::ZERO, Vec3::Y),
         ..default()
-    }, RenderLayers::layer(0).with(1)));
+    }, VolumetricLight, RenderLayers::layer(0).with(1)));
 
     let grass = materials.add(StandardMaterial {
         base_color: Color::rgb(0.16, 0.34, 0.19),
@@ -393,7 +401,7 @@ fn spawn_world_systems(
         ("Maya", Vec3::new(-39.0, 1.0, 36.0), Vec3::new(-18.0, 1.0, 9.0), Color::rgb(0.88, 0.68, 0.28)),
     ];
     for (index, (_name, home, workplace, color)) in npc_specs.into_iter().enumerate() {
-        let material = materials.add(color.into());
+        let material = materials.add(color);
         commands.spawn((
             PbrBundle {
                 mesh: meshes.add(Capsule3d::new(0.45, 1.0)),
