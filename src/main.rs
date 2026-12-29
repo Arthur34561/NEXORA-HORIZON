@@ -214,7 +214,7 @@ fn setup_world(
         }
     }
 
-    spawn_world_systems(&mut commands, &mut meshes, &mut materials);
+    spawn_world_systems(&mut commands, &mut meshes, &mut materials, reflection_image.clone());
     spawn_mobile_controls(&mut commands);
 
     let player_material = materials.add(StandardMaterial {
@@ -384,6 +384,7 @@ fn spawn_world_systems(
     commands: &mut Commands,
     meshes: &mut ResMut<Assets<Mesh>>,
     materials: &mut ResMut<Assets<StandardMaterial>>,
+    reflection_image: Handle<Image>,
 ) {
     // Three named prototype residents with simple home/work routines.
     let npc_specs = [
