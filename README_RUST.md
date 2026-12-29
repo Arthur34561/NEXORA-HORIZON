@@ -52,3 +52,5 @@ Requires a Rust toolchain and a supported development environment. Android packa
 - The APK workflow uses Bevy 0.14.2's legacy NativeActivity-compatible packaging path. This is a prototype packaging route, not a Play Store release pipeline.
 
 The workflow must complete successfully and publish its artifact before an installable APK can be claimed. A successful source cross-check alone does not prove the APK runs on a phone. The Galaxy A16 still needs a manual install and runtime test.
+## Android APK packaging retry
+The Android APK workflow now handles the SDK license-pipe exit status explicitly. A fresh push triggers the packaging workflow; success is only confirmed when a non-empty APK artifact is uploaded.
