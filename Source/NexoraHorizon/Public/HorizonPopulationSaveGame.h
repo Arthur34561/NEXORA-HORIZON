@@ -77,6 +77,9 @@ struct FHorizonSavedNPCMilestoneState
 
     UPROPERTY(SaveGame)
     FText SchoolName;
+
+    UPROPERTY(SaveGame)
+    FString LastRoutineActivity;
 };
 
 UCLASS()
