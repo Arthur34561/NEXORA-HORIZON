@@ -1059,8 +1059,15 @@ void AHorizonPopulationManager::UpdateNPCNeeds()
                 return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
                     && FVector::DistSquared2D(Resident->GetActorLocation(), GetBedLocation(Profile)) <= FMath::Square(75.0f);
             });
+        const FVector DiningLocation = GetHomeInteractionLocation(Profile, EHorizonHomeInteraction::Eating);
+        const bool bAtDining = SpawnedResidents.ContainsByPredicate(
+            [&Profile, &DiningLocation](const TObjectPtr<AHorizonResidentNPC>& Resident)
+            {
+                return IsValid(Resident.Get()) && Resident->GetNPCId() == Profile.NPCId
+                    && FVector::DistSquared2D(Resident->GetActorLocation(), DiningLocation) <= FMath::Square(100.0f);
+            });
 
-        if (Needs->Hunger <= 35.0f)
+        if (Needs->Hunger <= 35.0f && bAtDining)
         {
             FString ProductToConsume;
             float RestoredHunger = 0.0f;
