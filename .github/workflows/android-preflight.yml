@@ -141,10 +141,17 @@ jobs:
           grep -q 'StartedSchoolRoutine' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'StartedWorkRoutine' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Rotina diária' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'ProcessDailyEconomy' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'GetDailySalary' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'GetNPCBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'GetBusinessBalance' Source/NexoraHorizon/Public/HorizonPopulationManager.h
+          grep -q 'FHorizonSavedNPCFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'FHorizonSavedBusinessFinanceState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
+          grep -q 'SaveVersion = 4' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'FHorizonSavedNPCMilestoneState' Source/NexoraHorizon/Public/HorizonPopulationSaveGame.h
           grep -q 'SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'MaxEventsPerNPC = 12' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
-          grep -q 'SaveData->SaveVersion = 3' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
+          grep -q 'SaveData->SaveVersion = 4' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'LoadGameFromSlot' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'bSocialDataDirty' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
           grep -q 'Amizade próxima' Source/NexoraHorizon/Private/HorizonPopulationManager.cpp
